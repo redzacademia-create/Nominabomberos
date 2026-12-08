@@ -59,14 +59,14 @@ var EX={fecha:'08 de diciembre de 2026',jefe:'S04',
  dia:{inc:'B515 x B614 de 8:00 a 16:00',sal:[
   {k:'sal',n:'1ª salida',cabo:'C05',b:['B613','B619','B310','B618'],bc:'BC308'},
   {k:'sal',n:'2ª salida',cabo:'C10',b:['B614','B623','B511','B624'],bc:'BC303'},
-  {k:'esc',n:'Escala',cabo:'C10',b:['B318','B321'],bc:'B616',nota:'I. Vivienda'},
+  {k:'esc',n:'Escala',cabo:'C10',b:['B318','B321'],bc:'B616',nota:'Incendio en vivienda'},
   {k:'poli',n:'Polisocorro',cabo:'',b:['B311'],bc:'B616'},
   {k:'disp',n:'Disponibles',cabo:'C10',b:['B623','B511'],bc:'BC303'}],
   extra:[{t:'Entrega de material de comunicación e iluminación',p:['C05','B221']},{t:'Recogida de incidencias de revisión',p:['C10']}]},
  noche:{inc:'',sal:[
   {k:'sal',n:'1ª salida',cabo:'C10',b:['B614','B623','B511','B624'],bc:'B616'},
   {k:'sal',n:'2ª salida',cabo:'C05',b:['B613','B619','B310','B618'],bc:'BC308'},
-  {k:'esc',n:'Escala',cabo:'C05',b:['B311','B321'],bc:'BC303',nota:'I. Vivienda'},
+  {k:'esc',n:'Escala',cabo:'C05',b:['B311','B321'],bc:'BC303',nota:'Incendio en vivienda'},
   {k:'poli',n:'Polisocorro',cabo:'',b:['B318'],bc:'BC303'},
   {k:'disp',n:'Disponibles',cabo:'C05',b:['B619','B310'],bc:'BC308'}],
   extra:[{t:'Recogida de material de comunicación e iluminación',p:['B310','C05']}]},
@@ -84,7 +84,7 @@ function pick(k){sel=k;D=ST[k]||null}
 pick(sel);
 function save(){if(D)ST[sel]=D;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fromParse(o){var ex=function(p){return {inc:p.inc||'',sal:p.sal.map(function(s){var r={k:s.k,n:s.n,cabo:s.cabo||'',b:s.b||[],bc:s.bc||''};if(s.k==='esc')r.nota='I. Vivienda';return r})}};
+function fromParse(o){var ex=function(p){return {inc:p.inc||'',sal:p.sal.map(function(s){var r={k:s.k,n:s.n,cabo:s.cabo||'',b:s.b||[],bc:s.bc||''};if(s.k==='esc')r.nota='Incendio en vivienda';return r})}};
   var d=ex(o.dia),n=ex(o.noche);
   d.extra=[{t:'Entrega de material de comunicación e iluminación',p:o.dia.ent||[]},{t:'Recogida de incidencias de revisión',p:o.dia.rinc||[]}];
   n.extra=[{t:'Recogida de material de comunicación e iluminación',p:o.noche.rmat||[]}];
@@ -128,10 +128,11 @@ function pitch(x,y,w,h,s,th){var dark=th==='n',g='<g>';
   return g+'</g>'}
 function strip(x,y,w,s,th,kind){var dark=th==='n',h=96,g='<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="'+(dark?'#1e2a55':'#fff')+'" fill-opacity="'+(dark?.9:.88)+'"/>';
   g+=T(x+12,y+20,s.n.toUpperCase(),{a:'start',s:12,w:800,c:dark?'#fff':'#0f172a',ls:.6});
-  if(s.nota)g+=T(x+12,y+34,s.nota,{a:'start',s:10,w:600,c:dark?'#c7d2fe':'#64748b'});
   g+=engine(x+10,y+46,.82,kind);
   var items=[];if(s.cabo||kind!=='poli')items.push([s.cabo,'CABO']);var lb=kind==='esc'?['b5','b6']:null;(s.b||[]).forEach(function(c,i){items.push([c,lb?lb[i]||'b':'BOMB.'])});if(kind==='esc'&&(s.b||[]).length<2)for(var k=(s.b||[]).length;k<2;k++)items.push(['',lb[k]]);items.push([s.bc,'BC']);
   var x0=x+112,sp=Math.min(50,(w-124)/items.length);items.forEach(function(it,i){g+=token(x0+sp/2+i*sp,y+52,it[0],it[1],th)});
+  if(kind==='esc'&&s.nota){var nt=/^I\.?\s*vivienda$/i.test(s.nota)?'Incendio en vivienda':s.nota,i6=items.findIndex(function(it){return it[1]==='b6'});if(i6<0)i6=items.length-2;var nx=x0+sp/2+i6*sp,nw=nt.length*5.2+16;nx=Math.min(nx,x+w-8-nw/2);
+    g+='<rect x="'+(nx-nw/2)+'" y="'+(y+8)+'" width="'+nw+'" height="17" rx="8.5" fill="#f97316"/>'+T(nx,y+20,nt,{s:9.5,w:800,c:'#fff'})+'<path d="M'+(x0+sp/2+i6*sp-4)+' '+(y+25)+'l4 4 4-4z" fill="#f97316"/>'}
   return g+'</g>'}
 function chipsRow(x,y,w,ic,title,list,th){var dark=th==='n',g='<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="46" rx="12" fill="'+(dark?'#1e2a55':'#fff')+'" fill-opacity="'+(dark?.9:.88)+'"/>'+ic(x+22,y+23);
   var t=title.length>56?title.slice(0,55)+'…':title;g+=T(x+44,y+19,t,{a:'start',s:10.5,w:600,c:dark?'#c7d2fe':'#475569'});
