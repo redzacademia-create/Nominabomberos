@@ -343,6 +343,15 @@ button.pri svg{width:18px;height:18px}
 .rtg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rtg3{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.rtg3>b{font-size:13px}
 .rtfoot{margin-top:14px;text-align:right}
+
+.redbus{position:relative}.redqw{position:relative}.redqw svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
+#redq{width:100%;text-align:left;padding:12px 12px 12px 38px;font-size:16px;border-radius:12px}
+.redsug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.redsug:empty{display:none}
+.redsug button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;background:var(--soft);border:0;min-height:44px}
+.redsug button b{min-width:56px}.redsug button span{color:var(--muted);font-size:14px}
+.redtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.redtwo select{width:100%;text-align:left;padding:10px;font-size:14px}
+@media(max-width:380px){.redtwo{grid-template-columns:minmax(0,1fr)}}
 /* ===== app: inicio con tres botones ===== */
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:7px 13px 7px 10px;font-weight:600;flex:none}
 .homebtn svg{width:18px;height:18px}
@@ -1064,7 +1073,10 @@ function redView(){
   if(REDD.cmp)return redCmpView(Y,imp);
   var yr=REDD.yr,P=Y.p,p=P[REDD.sel],ids=redOrder(Y),mon=REDD.mon,typ=REDD.typ;
   Y.n=ids.length;
-  var sel='<section class="card redsel"><label class="lab" for="redp">Bombero</label><select id="redp">'+ids.map(function(k){return '<option value="'+esc(k)+'"'+(k===REDD.sel?" selected":"")+'>'+esc((P[k].n||"—")+" · "+k)+'</option>'}).join("")+'</select>'+
+  var idsN=ids.slice().sort(function(a,b){var r=/^([A-Z]+)(\d+)$/,x=r.exec(a)||[0,a,0],y=r.exec(b)||[0,b,0];return x[1]===y[1]?(+x[2])-(+y[2]):x[1].localeCompare(y[1])});
+  var sel='<section class="card redsel"><div class="redbus"><label class="lab" for="redq">Buscar bombero</label><div class="redqw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="redq" type="search" placeholder="Escribe número o nombre (ej. B513 o Alberto)" autocomplete="off" autocapitalize="characters"></div><div id="redsug" class="redsug" role="listbox"></div></div>'+
+    '<div class="redtwo"><div><label class="lab" for="redp">Por número</label><select id="redp">'+idsN.map(function(k){return '<option value="'+esc(k)+'"'+(k===REDD.sel?" selected":"")+'>'+esc(k+" · "+(P[k].n||"—"))+'</option>'}).join("")+'</select></div>'+
+    '<div><label class="lab" for="redp2">Por nombre</label><select id="redp2">'+ids.map(function(k){return '<option value="'+esc(k)+'"'+(k===REDD.sel?" selected":"")+'>'+esc((P[k].n||"—")+" · "+k)+'</option>'}).join("")+'</select></div></div>'+
     '<button class="cmpbtn" data-redcmp="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/><path d="M4 12l5 3 4-6 7 4" opacity=".55"/></svg>Comparar con compañeros</button>'+
     '<div class="redrow"><div><label class="lab" for="redy">Año</label><select id="redy">'+redYears().map(function(y){return '<option'+(y===yr?" selected":"")+'>'+y+'</option>'}).join("")+'</select></div><div class="redtyp">'+[["all","Todo"],["g","24 h"],["s","Sueltas"]].map(function(t){return '<button data-redtyp="'+t[0]+'" aria-pressed="'+(typ===t[0])+'" class="t'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div></div>'+
     '<div class="redmon"><button data-redmon="0" aria-pressed="'+(!mon)+'">Año</button>'+RMES.map(function(m,i){return '<button data-redmon="'+(i+1)+'" aria-pressed="'+(mon===i+1)+'">'+m+'</button>'}).join("")+'</div></section>';
@@ -1111,8 +1123,13 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-redm
   if(t.dataset.redacc!=null){REDD.acc=t.dataset.redacc==="1";render();return}
   if(t.dataset.redpick){REDD.sel=t.dataset.redpick;redSave();render();window.scrollTo(0,0);return}
   if(t.dataset.redall){REDD.all=!REDD.all;render()}});
+document.addEventListener("input",function(e){if(e.target.id!=="redq")return;var q=e.target.value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),box=$("redsug"),Y=redCur();if(!box)return;if(!q||!Y){box.innerHTML="";return}
+  var nm=function(k){return String(Y.p[k].n||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")};
+  var hit=redOrder(Y).filter(function(k){return k.toUpperCase().indexOf(q)>=0||nm(k).indexOf(q)>=0}).sort(function(a,b){return (a.toUpperCase().indexOf(q)===0?0:1)-(b.toUpperCase().indexOf(q)===0?0:1)}).slice(0,8);
+  box.innerHTML=hit.length?hit.map(function(k){return '<button type="button" data-redpick="'+esc(k)+'"><b>'+esc(k)+'</b><span>'+esc(Y.p[k].n||"—")+'</span></button>'}).join(""):'<p class="hint">Nadie coincide con «'+esc(e.target.value)+'».</p>'});
+document.addEventListener("keydown",function(e){if(e.target.id==="redq"&&e.key==="Enter"){var b=document.querySelector("#redsug [data-redpick]");if(b){e.preventDefault();b.click()}}});
 document.addEventListener("change",function(e){var id=e.target.id;
-  if(id==="redp"){REDD.sel=e.target.value;REDD.all=false;redSave();render();return}
+  if(id==="redp"||id==="redp2"){REDD.sel=e.target.value;REDD.all=false;redSave();render();return}
   if(id==="redadd2"){var v=e.target.value;if(v){REDD.cl=(REDD.cl||[]);if(REDD.cl.indexOf(v)<0&&REDD.cl.length<4)REDD.cl.push(v)}render();return}
   if(id==="redy"){REDD.yr=e.target.value;REDD.all=false;redSave();render();return}
   if(id==="redyr"){RP.yr=e.target.value;return}
