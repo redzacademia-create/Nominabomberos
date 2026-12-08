@@ -355,6 +355,8 @@ button.pri svg{width:18px;height:18px}
 
 .rkmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:44px;border-radius:12px;background:var(--soft);border:0;font-weight:700;color:var(--navy)}
 .rkmore svg{width:18px;height:18px;transition:transform .2s}.rkmore[aria-expanded=true] svg{transform:rotate(180deg)}
+
+.rrk .rn .medal{width:24px;height:28px;display:block;margin:-4px auto -4px}
 /* ===== app: inicio con tres botones ===== */
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:7px 13px 7px 10px;font-weight:600;flex:none}
 .homebtn svg{width:18px;height:18px}
@@ -1062,6 +1064,8 @@ function redCmpView(Y,imp){
   var ch='<section class="card"><div class="cmph"><h2>Horas por mes</h2><div class="redtyp cmpacc"><button data-redacc="0" aria-pressed="'+!acc+'">Por mes</button><button data-redacc="1" aria-pressed="'+acc+'">Acumulado</button></div></div>'+svg+'<p class="cmpleg"><span><i style="border-color:#9aa0ad;border-style:dashed"></i>Media del equipo</span>'+cl.map(function(k,i){return '<span><i style="border-color:'+RCOL[i]+'"></i>'+esc(k)+'</span>'}).join("")+'</p></section>';
   var sm='<section class="card"><h2>Resumen '+esc(yr)+'</h2>'+bars("all","Total horas")+bars("g","Horas en guardias de 24 h")+bars("s","Horas sueltas")+'<p class="note">La raya gris marca la media del equipo. Solo informativo.</p></section>';
   return imp+top+ch+sm}
+var MEDC=[["#f5c518","#b8860b","#fff3b0"],["#d9dde3","#8a929c","#ffffff"],["#e09a5b","#9a5a26","#ffd9b5"]];
+function redMedal(q){var c=MEDC[q-1];return '<svg class="medal" viewBox="0 0 28 32" role="img" aria-label="Puesto '+q+'"><path d="M8 0h5l3 9H11z" fill="#d7262b"/><path d="M15 0h5l-3 9h-5z" fill="#1d4ed8"/><circle cx="14" cy="19" r="11" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2"/><circle cx="14" cy="19" r="7.5" fill="none" stroke="'+c[2]+'" stroke-opacity=".8" stroke-width="1.2"/><text x="14" y="23" text-anchor="middle" font-size="11" font-weight="800" fill="'+c[1]+'" font-family="system-ui,sans-serif">'+q+'</text></svg>'}
 function redView(){
   var imp='<section class="card redhead"><div><h2>RED · horas extra</h2><p class="hint">Panel informativo: no cambia nada del cálculo de la nómina.</p></div><p class="note" id="redmsg"></p></section>';
   if(RP){var pk=Object.keys(RP.p),tot=0,mis=[];pk.forEach(function(k){var p=RP.p[k],a=redSum(redEnts(p,0,"g")),b=redSum(redEnts(p,0,"s"));tot+=p.e.length;if((p.a!=null&&p.a!==a)||(p.b!=null&&p.b!==b))mis.push(p.n||k)});
@@ -1105,7 +1109,7 @@ function redView(){
     (ren?'<p class="note">Horas renunciadas'+(mon?" en "+RMES[mon-1]:"")+': <b>'+redH(ren)+' h</b> (no cuentan arriba).</p>':'')+'</section>';
   var top=REDD.rkall?rk.slice():rk.slice(0,8);if(!REDD.rkall&&pos>8)top.push(rk[pos-1]);var rmx=rk[0]?rk[0].v:1;
   var rkh='<section class="card"><h2>Ranking del equipo</h2><p class="hint" style="margin-bottom:8px">Con el mismo filtro de mes y tipo. Toca a alguien para verlo. Tú: puesto '+pos+' de '+ids.length+'.</p>'+
-    top.map(function(r){var q=rk.indexOf(r)+1;return '<button class="rrk'+(r.k===REDD.sel?" me":"")+'" data-redpick="'+esc(r.k)+'"><span class="rn">'+q+'</span><span class="rl">'+esc(P[r.k].n||r.k)+'</span><span class="rt"><i style="width:'+(rmx?r.v/rmx*100:0)+'%"></i></span><b>'+redH(r.v)+'</b></button>'}).join("")+'<button class="rkmore" data-redrk="1" aria-expanded="'+!!REDD.rkall+'">'+(REDD.rkall?'Ver solo los 8 primeros':'Ver a todos ('+rk.length+')')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></section>';
+    top.map(function(r){var q=rk.indexOf(r)+1;return '<button class="rrk'+(r.k===REDD.sel?" me":"")+'" data-redpick="'+esc(r.k)+'"><span class="rn">'+(q<=3?redMedal(q):q)+'</span><span class="rl">'+esc(P[r.k].n||r.k)+'</span><span class="rt"><i style="width:'+(rmx?r.v/rmx*100:0)+'%"></i></span><b>'+redH(r.v)+'</b></button>'}).join("")+'<button class="rkmore" data-redrk="1" aria-expanded="'+!!REDD.rkall+'">'+(REDD.rkall?'Ver solo los 8 primeros':'Ver a todos ('+rk.length+')')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></section>';
   // lista
   var ls=es.slice().sort(function(a,b){return a[0]<b[0]?1:-1}),lim=REDD.all?ls.length:40,rows="",cm="";
   ls.slice(0,lim).forEach(function(e){var mm=e[0].slice(0,2);if(mm!==cm){cm=mm;var mt=redSum(ls.filter(function(x){return x[0].slice(0,2)===mm}));rows+='<div class="rgh"><b>'+RMES[+mm-1]+' '+yr+'</b><span>'+redH(mt)+' h</span></div>'}
