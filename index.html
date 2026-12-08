@@ -352,6 +352,9 @@ button.pri svg{width:18px;height:18px}
 .redtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
 .redtwo select{width:100%;text-align:left;padding:10px;font-size:14px}
 @media(max-width:380px){.redtwo{grid-template-columns:minmax(0,1fr)}}
+
+.rkmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:44px;border-radius:12px;background:var(--soft);border:0;font-weight:700;color:var(--navy)}
+.rkmore svg{width:18px;height:18px;transition:transform .2s}.rkmore[aria-expanded=true] svg{transform:rotate(180deg)}
 /* ===== app: inicio con tres botones ===== */
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:7px 13px 7px 10px;font-weight:600;flex:none}
 .homebtn svg{width:18px;height:18px}
@@ -1100,9 +1103,9 @@ function redView(){
     '<h3 class="rh">Horas sueltas por duración</h3>'+redBars(bk.map(function(b){return {l:b.l,v:b.v,t:b.v,c:RCSU}}),bmx)+
     (best?'<p class="note">Día con más horas: <b>'+redD(best[0],yr)+'</b> ('+redH(best[1])+' h'+(best[2]==="g"?", guardia 24 h":"")+').</p>':'')+
     (ren?'<p class="note">Horas renunciadas'+(mon?" en "+RMES[mon-1]:"")+': <b>'+redH(ren)+' h</b> (no cuentan arriba).</p>':'')+'</section>';
-  var top=rk.slice(0,8);if(pos>8)top.push(rk[pos-1]);var rmx=rk[0]?rk[0].v:1;
+  var top=REDD.rkall?rk.slice():rk.slice(0,8);if(!REDD.rkall&&pos>8)top.push(rk[pos-1]);var rmx=rk[0]?rk[0].v:1;
   var rkh='<section class="card"><h2>Ranking del equipo</h2><p class="hint" style="margin-bottom:8px">Con el mismo filtro de mes y tipo. Toca a alguien para verlo. Tú: puesto '+pos+' de '+ids.length+'.</p>'+
-    top.map(function(r){var q=rk.indexOf(r)+1;return '<button class="rrk'+(r.k===REDD.sel?" me":"")+'" data-redpick="'+esc(r.k)+'"><span class="rn">'+q+'</span><span class="rl">'+esc(P[r.k].n||r.k)+'</span><span class="rt"><i style="width:'+(rmx?r.v/rmx*100:0)+'%"></i></span><b>'+redH(r.v)+'</b></button>'}).join("")+'</section>';
+    top.map(function(r){var q=rk.indexOf(r)+1;return '<button class="rrk'+(r.k===REDD.sel?" me":"")+'" data-redpick="'+esc(r.k)+'"><span class="rn">'+q+'</span><span class="rl">'+esc(P[r.k].n||r.k)+'</span><span class="rt"><i style="width:'+(rmx?r.v/rmx*100:0)+'%"></i></span><b>'+redH(r.v)+'</b></button>'}).join("")+'<button class="rkmore" data-redrk="1" aria-expanded="'+!!REDD.rkall+'">'+(REDD.rkall?'Ver solo los 8 primeros':'Ver a todos ('+rk.length+')')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></section>';
   // lista
   var ls=es.slice().sort(function(a,b){return a[0]<b[0]?1:-1}),lim=REDD.all?ls.length:40,rows="",cm="";
   ls.slice(0,lim).forEach(function(e){var mm=e[0].slice(0,2);if(mm!==cm){cm=mm;var mt=redSum(ls.filter(function(x){return x[0].slice(0,2)===mm}));rows+='<div class="rgh"><b>'+RMES[+mm-1]+' '+yr+'</b><span>'+redH(mt)+' h</span></div>'}
@@ -1111,7 +1114,7 @@ function redView(){
   var ck="";var da=redSum(redEnts(p,0,"g")),db2=redSum(redEnts(p,0,"s"));if((p.a!=null&&p.a!==da)||(p.b!=null&&p.b!==db2))ck='<p class="note warn">Aviso: el PDF imprime '+(p.a!=null?redH(p.a):"—")+' h en 24 h y '+(p.b!=null?redH(p.b):"—")+' h sueltas; las líneas leídas suman '+redH(da)+' y '+redH(db2)+'. Revisa este bombero en el PDF.</p>';
   return imp+precioCard()+sel+kp+ck+ch+'<div class="grid2">'+st+rkh+'</div>'+lst}
 function redD(md,yr){var d=new Date(Date.UTC(+yr,+md.slice(0,2)-1,+md.slice(3)));return RDIA[(d.getUTCDay()+6)%7]+" "+(+md.slice(3))+" "+RMES[+md.slice(0,2)-1].toLowerCase()}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-redmon],[data-redtyp],[data-redpick],[data-redall],[data-redcmp],[data-redrm],[data-redacc],#redadd,#redok,#redno");if(!t||tab!=="red")return;
+document.addEventListener("click",function(e){var t=e.target.closest("[data-redmon],[data-redtyp],[data-redpick],[data-redall],[data-redcmp],[data-redrm],[data-redacc],[data-redrk],#redadd,#redok,#redno");if(!t||tab!=="red")return;
   if(t.id==="redadd"){var f=$("redf");if(f)f.click();return}
   if(t.id==="redno"){RP=null;render();return}
   if(t.id==="redok"){var y=String(($("redyr")||{}).value||RP.yr).trim();if(!/^20\d\d$/.test(y)){$("redmsg").textContent="Escribe un año válido (por ejemplo 2026).";return}
@@ -1120,6 +1123,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-redm
   if(t.dataset.redtyp){REDD.typ=t.dataset.redtyp;render();return}
   if(t.dataset.redcmp!=null){REDD.cmp=t.dataset.redcmp==="1";if(REDD.cmp&&!(REDD.cl&&REDD.cl.length))REDD.cl=[REDD.sel];render();window.scrollTo(0,0);return}
   if(t.dataset.redrm){REDD.cl=(REDD.cl||[]).filter(function(k){return k!==t.dataset.redrm});render();return}
+  if(t.dataset.redrk){REDD.rkall=!REDD.rkall;render();return}
   if(t.dataset.redacc!=null){REDD.acc=t.dataset.redacc==="1";render();return}
   if(t.dataset.redpick){REDD.sel=t.dataset.redpick;redSave();render();window.scrollTo(0,0);return}
   if(t.dataset.redall){REDD.all=!REDD.all;render()}});
