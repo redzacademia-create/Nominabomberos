@@ -1182,15 +1182,15 @@ render();initStore();
 const norm=p=>p.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g,"");
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let ENC=null;
-async function getEnc(){if(ENC)return ENC;const r=await fetch("datos.enc",{cache:"no-cache"});if(!r.ok)throw new Error("net");ENC=await r.json();return ENC}
-async function dec(pw){const j=await getEnc();const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(norm(pw)),"PBKDF2",false,["deriveKey"]);
+async function getEnc(fresh){if(ENC&&!fresh)return ENC;const r=await fetch(fresh?"datos.enc?t="+Date.now():"datos.enc",{cache:fresh?"reload":"no-cache"});if(!r.ok)throw new Error("net");ENC=await r.json();return ENC}
+async function dec(pw,fresh){const j=await getEnc(fresh);const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(norm(pw)),"PBKDF2",false,["deriveKey"]);
   const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(j.s),iterations:j.it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.i)},k,b64(j.c));return JSON.parse(new TextDecoder().decode(pt))}
 function openApp(d){window.__DATA=d;try{REDSEED=d.red;redSeed()}catch(e){}G.remove();document.documentElement.classList.remove("locked");
   try{render()}catch(e){}const f=document.getElementById("cuadF");if(f&&f.getAttribute("src"))try{f.contentWindow.location.reload()}catch(e){}}
 const M=document.getElementById("gmsg"),B=document.getElementById("gok"),I=document.getElementById("gpw");
 async function tryPw(pw,silent){B.disabled=true;B.textContent="Comprobando…";
-  try{const d=await dec(pw);try{localStorage.setItem("appClave",pw)}catch(e){}openApp(d);return}
+  try{let d;try{d=await dec(pw)}catch(e1){if(e1&&e1.message==="net")throw e1;d=await dec(pw,true)}try{localStorage.setItem("appClave",pw)}catch(e){}openApp(d);return}
   catch(e){B.disabled=false;B.textContent="Entrar";if(e&&e.message==="net"||e instanceof TypeError){M.textContent="Sin conexión. Conéctate a internet la primera vez.";return}
     try{localStorage.removeItem("appClave")}catch(x){}if(!silent){M.textContent="Clave incorrecta. Revísala y vuelve a probar.";I.select()}}}
 document.getElementById("gform").addEventListener("submit",e=>{e.preventDefault();M.textContent="";if(!I.value.trim()){M.textContent="Escribe la clave.";return}tryPw(I.value,false)});
