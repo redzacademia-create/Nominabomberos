@@ -55,23 +55,7 @@ function parseReten(A,B,W){
   return o}
 
 
-var EX={fecha:'08 de diciembre de 2026',jefe:'S04',
- dia:{inc:'B515 x B614 de 8:00 a 16:00',sal:[
-  {k:'sal',n:'1ª salida',cabo:'C05',b:['B613','B619','B310','B618'],bc:'BC308'},
-  {k:'sal',n:'2ª salida',cabo:'C10',b:['B614','B623','B511','B624'],bc:'BC303'},
-  {k:'esc',n:'Escala',cabo:'C10',b:['B318','B321'],bc:'B616',nota:'Incendio en vivienda'},
-  {k:'poli',n:'Polisocorro',cabo:'',b:['B311'],bc:'B616'},
-  {k:'disp',n:'Disponibles',cabo:'C10',b:['B623','B511'],bc:'BC303'}],
-  extra:[{t:'Entrega de material de comunicación e iluminación',p:['C05','B221']},{t:'Recogida de incidencias de revisión',p:['C10']}]},
- noche:{inc:'',sal:[
-  {k:'sal',n:'1ª salida',cabo:'C10',b:['B614','B623','B511','B624'],bc:'B616'},
-  {k:'sal',n:'2ª salida',cabo:'C05',b:['B613','B619','B310','B618'],bc:'BC308'},
-  {k:'esc',n:'Escala',cabo:'C05',b:['B311','B321'],bc:'BC303',nota:'Incendio en vivienda'},
-  {k:'poli',n:'Polisocorro',cabo:'',b:['B318'],bc:'BC303'},
-  {k:'disp',n:'Disponibles',cabo:'C05',b:['B619','B310'],bc:'BC308'}],
-  extra:[{t:'Recogida de material de comunicación e iluminación',p:['B310','C05']}]},
- control:['B221','B306'],segunda:[],convivencia:['B311'],
- loc:{mandos:['S03','B206'],bomberos:['B601','B602','B620','B222'],conductor:['BC422'],segunda:['B319']}};
+var EX=null;
 var MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function ymdOf(f){var m=/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/i.exec(f||'');if(!m)return '';var i=MESN.indexOf(m[2].toLowerCase().replace('setiembre','septiembre'));return i<0?'':m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -80,7 +64,6 @@ var ME='';try{ME=localStorage.getItem('retenYo')||''}catch(e){}
 var KEY='retenDias',ST={},sel=today(),D=null,busy='',msg='',root=null;
 try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ST={}}
 try{var old=JSON.parse(localStorage.getItem('retenDiario')||'null');if(old&&old.dia){var ko=ymdOf(old.fecha);if(ko&&!ST[ko])ST[ko]=old;localStorage.removeItem('retenDiario')}}catch(e){}
-if(!ST['2026-12-08'])ST['2026-12-08']=JSON.parse(JSON.stringify(EX));
 function pick(k){sel=k;D=ST[k]||null}
 pick(sel);
 function save(){if(D)ST[sel]=D;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
@@ -242,6 +225,6 @@ function draw(){if(!root)return;var open=root.querySelector('details.rtrev');ope
   if(!D)return;
   root.querySelector('.rtform').addEventListener('change',function(e){var p=e.target.dataset.rtp;if(!p)return;setPath(p,e.target.value);save();var po=root.querySelector('.rtposter');po.innerHTML=svg();var fm=root.querySelector('.rtform');var sy=window.scrollY;fm.innerHTML=form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Borrar este día</button></div>';fm.querySelector('#rtex').onclick=delDay;window.scrollTo(0,sy)})}
 var delArm=false;function delDay(e){if(!delArm){delArm=true;e.target.textContent='Pulsa otra vez para borrar';setTimeout(function(){delArm=false;var b=root&&root.querySelector('#rtex');if(b)b.textContent='Borrar este día'},3000);return}delArm=false;delete ST[sel];D=null;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(x){}msg='';draw()}
-window.RETEN={mount:function(el){root=el;draw()}};
+window.RETEN={mount:function(el){root=el;if(!EX&&window.__DATA&&window.__DATA.retenEx){EX=window.__DATA.retenEx;if(!ST['2026-12-08']&&!localStorage.getItem('retenEjemploVisto')){ST['2026-12-08']=JSON.parse(JSON.stringify(EX));try{localStorage.setItem('retenEjemploVisto','1')}catch(e){}save()}pick(sel)}draw()}};
 })();
 (function(){var r=document.getElementById('retenRoot');if(r&&window.RETEN)window.RETEN.mount(r)})();
