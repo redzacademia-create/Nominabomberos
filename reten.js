@@ -72,10 +72,17 @@ var EX={fecha:'08 de diciembre de 2026',jefe:'S04',
   extra:[{t:'Recogida de material de comunicación e iluminación',p:['B310','C05']}]},
  control:['B221','B306'],segunda:[],convivencia:['B311'],
  loc:{mandos:['S03','B206'],bomberos:['B601','B602','B620','B222'],conductor:['BC422'],segunda:['B319']}};
-var KEY='retenDiario',D=null,busy='',msg='',root=null;
-try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-if(!D||!D.dia)D=JSON.parse(JSON.stringify(EX));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+var MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function ymdOf(f){var m=/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/i.exec(f||'');if(!m)return '';var i=MESN.indexOf(m[2].toLowerCase().replace('setiembre','septiembre'));return i<0?'':m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nice(k){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+' '+(+p[2])+' de '+MESN[+p[1]-1]+' de '+p[0]}
+var KEY='retenDias',ST={},sel=today(),D=null,busy='',msg='',root=null;
+try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ST={}}
+try{var old=JSON.parse(localStorage.getItem('retenDiario')||'null');if(old&&old.dia){var ko=ymdOf(old.fecha);if(ko&&!ST[ko])ST[ko]=old;localStorage.removeItem('retenDiario')}}catch(e){}
+if(!ST['2026-12-08'])ST['2026-12-08']=JSON.parse(JSON.stringify(EX));
+function pick(k){sel=k;D=ST[k]||null}
+pick(sel);
+function save(){if(D)ST[sel]=D;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fromParse(o){var ex=function(p){return {inc:p.inc||'',sal:p.sal.map(function(s){var r={k:s.k,n:s.n,cabo:s.cabo||'',b:s.b||[],bc:s.bc||''};if(s.k==='esc')r.nota='I. Vivienda';return r})}};
   var d=ex(o.dia),n=ex(o.noche);
@@ -182,14 +189,14 @@ function prep(file){return new Promise(function(res,rej){var u=URL.createObjectU
    var tot=w*h,a=0,lo=0,hi=255;for(lo=0;lo<255&&(a+=hist[lo])<tot*.02;lo++);a=0;for(hi=255;hi>0&&(a+=hist[hi])<tot*.02;hi--);var k=255/Math.max(1,hi-lo);
    for(i=0;i<p.length;i+=4){var g=Math.max(0,Math.min(255,(p[i]-lo)*k));p[i]=p[i+1]=p[i+2]=g;p[i+3]=255}x.putImageData(d,0,0);var gray=c.toDataURL('image/png');
    for(i=0;i<p.length;i+=4){var b=p[i]>140?255:0;p[i]=p[i+1]=p[i+2]=b}x.putImageData(d,0,0);res({gray:gray,bw:c.toDataURL('image/png'),w:w})};im.onerror=function(){rej(new Error('No se pudo abrir la imagen.'))};im.src=u})}
-async function readPhoto(file){busy='Preparando la foto…';msg='';draw();
+async function readPhoto(file){var sel0=sel;busy='Preparando la foto…';msg='';draw();
   try{var im=await prep(file);busy='Cargando el lector (la primera vez tarda un poco)…';draw();var Ts=await loadTess();
    var w=await Ts.createWorker('spa',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int',logger:function(m){if(m.status==='recognizing text'){busy='Leyendo la foto… '+Math.round(m.progress*100)+' %';var b=root&&root.querySelector('.rtbusy');if(b)b.textContent=busy}}});
    var map=function(d){return d.words.map(function(x){return {t:x.text,x0:x.bbox.x0,x1:x.bbox.x1,y0:x.bbox.y0,y1:x.bbox.y1,y:(x.bbox.y0+x.bbox.y1)/2}})};
    await w.setParameters({tessedit_pageseg_mode:'11'});var A=map((await w.recognize(im.bw)).data);
    busy='Buscando los códigos…';draw();await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:'BCSJ0123456789'});var B=map((await w.recognize(im.gray)).data);await w.terminate();
    var o=parseReten(A,B,im.w);if(!o.ok){busy='';msg='No he podido encontrar las tablas en la foto. Prueba con una foto más recta y de frente, o corrige los datos a mano abajo.';draw();return}
-   D=fromParse(o);save();busy='';msg='Foto leída. Revisa los campos marcados en amarillo: la lectura automática puede fallar en algún código.';draw();var d=root.querySelector('details.rtrev');if(d)d.open=true}
+   var nd=fromParse(o),k=ymdOf(nd.fecha)||sel;if(!nd.fecha)nd.fecha=nice(k).replace(/^\S+ /,'');ST[k]=nd;pick(k);save();busy='';msg=(k!==sel0?'La foto es del '+nice(k)+', así que la he guardado en ese día. ':'')+'Foto leída. Revisa los campos marcados en amarillo: la lectura automática puede fallar en algún código.';draw();var d=root.querySelector('details.rtrev');if(d)d.open=true}
   catch(e){busy='';msg=e.message||'Error al leer la foto.';draw()}}
 
 /* ---------- exportar ---------- */
@@ -200,14 +207,24 @@ async function share(){var bl=await toPng(),name='reten-'+(D.fecha||'diario').re
 
 /* ---------- vista ---------- */
 function draw(){if(!root)return;var open=root.querySelector('details.rtrev');open=open&&open.open;
-  root.innerHTML='<section class="card rtcard"><div class="rth"><div><h2>Retén diario</h2><p class="hint">Sube la foto del tablón y se dibuja la alineación de día y de noche.</p></div></div>'+
+  var days=Object.keys(ST).sort(),idx=days.indexOf(sel);
+  root.innerHTML='<section class="card rtcard"><div class="rth"><div><h2>Retén diario</h2><p class="hint">Elige el día. Si no está, sube la foto del tablón.</p></div></div>'+
+   '<div class="rtday"><button type="button" class="rtnav" data-rtd="-1" aria-label="Día anterior">‹</button><label class="rtdate"><span>'+E(nice(sel).replace(/^./,function(c){return c.toUpperCase()}))+'</span><input type="date" id="rtdate" value="'+sel+'"></label><button type="button" class="rtnav" data-rtd="1" aria-label="Día siguiente">›</button></div>'+
+   (days.length?'<div class="rtsaved"><span>Subidos:</span>'+days.slice(-6).reverse().map(function(k){return '<button type="button" data-rtk="'+k+'"'+(k===sel?' class="on"':'')+'>'+(+k.slice(8))+'/'+(+k.slice(5,7))+'</button>'}).join('')+'</div>':'')+
    '<div class="rtbtns"><label class="rtup"><input type="file" accept="image/*" id="rtfile" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir foto</label><button class="rtsh" id="rtshare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>Compartir imagen</button></div>'+
    (busy?'<p class="rtbusy">'+E(busy)+'</p>':'')+(msg?'<p class="rtmsg">'+E(msg)+'</p>':'')+'</section>'+
-   '<div class="rtposter">'+svg()+'</div>'+
-   '<details class="card rtrev"'+(open?' open':'')+'><summary>Revisar y corregir datos <small>si la lectura ha fallado en algo</small></summary><div class="rtform">'+form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Volver al ejemplo</button></div></div></details>';
+   (D?'<div class="rtposter">'+svg()+'</div>'+
+   '<details class="card rtrev"'+(open?' open':'')+'><summary>Revisar y corregir datos <small>si la lectura ha fallado en algo</small></summary><div class="rtform">'+form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Borrar este día</button></div></div></details>'
+   :'<section class="card rtnone"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="40" rx="6" fill="#eef1f7" stroke="#94a3b8" stroke-width="2"/><path d="M10 24h44" stroke="#94a3b8" stroke-width="2"/><path d="M22 9v9M42 9v9" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><path d="M26 34l12 12M38 34L26 46" stroke="#e0362c" stroke-width="3.5" stroke-linecap="round"/></svg><div><b>Ese día no se subió la foto del retén</b><p>No hay retén guardado para el '+E(nice(sel))+'. Si tienes la foto del tablón, pulsa «Subir foto».</p></div></section>');
   var f=root.querySelector('#rtfile');f.onchange=function(){if(f.files&&f.files[0])readPhoto(f.files[0])};
-  root.querySelector('#rtshare').onclick=share;root.querySelector('#rtex').onclick=function(){D=JSON.parse(JSON.stringify(EX));save();msg='';draw()};
-  root.querySelector('.rtform').addEventListener('change',function(e){var p=e.target.dataset.rtp;if(!p)return;setPath(p,e.target.value);save();var po=root.querySelector('.rtposter');po.innerHTML=svg();var fm=root.querySelector('.rtform');var sy=window.scrollY;fm.innerHTML=form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Volver al ejemplo</button></div>';fm.querySelector('#rtex').onclick=function(){D=JSON.parse(JSON.stringify(EX));save();msg='';draw()};window.scrollTo(0,sy)})}
+  var sh=root.querySelector('#rtshare');sh.disabled=!D;sh.onclick=share;
+  var bx=root.querySelector('#rtex');if(bx)bx.onclick=delDay;
+  root.querySelector('#rtdate').onchange=function(e){if(e.target.value){pick(e.target.value);msg='';draw()}};
+  root.querySelectorAll('[data-rtd]').forEach(function(b){b.onclick=function(){var p=sel.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+(+b.dataset.rtd));pick(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));msg='';draw()}});
+  root.querySelectorAll('[data-rtk]').forEach(function(b){b.onclick=function(){pick(b.dataset.rtk);msg='';draw()}});
+  if(!D)return;
+  root.querySelector('.rtform').addEventListener('change',function(e){var p=e.target.dataset.rtp;if(!p)return;setPath(p,e.target.value);save();var po=root.querySelector('.rtposter');po.innerHTML=svg();var fm=root.querySelector('.rtform');var sy=window.scrollY;fm.innerHTML=form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Borrar este día</button></div>';fm.querySelector('#rtex').onclick=delDay;window.scrollTo(0,sy)})}
+var delArm=false;function delDay(e){if(!delArm){delArm=true;e.target.textContent='Pulsa otra vez para borrar';setTimeout(function(){delArm=false;var b=root&&root.querySelector('#rtex');if(b)b.textContent='Borrar este día'},3000);return}delArm=false;delete ST[sel];D=null;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(x){}msg='';draw()}
 window.RETEN={mount:function(el){root=el;draw()}};
 })();
 (function(){var r=document.getElementById('retenRoot');if(r&&window.RETEN)window.RETEN.mount(r)})();
