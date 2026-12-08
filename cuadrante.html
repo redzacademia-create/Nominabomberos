@@ -12,7 +12,7 @@
    PICTURE: el propio calendario, con la ficha del día debajo
    COLOUR/TYPE: rojo bombero dominante, pizarra para localizaciones, amarillo/azul/verde del original; Barlow Condensed + Barlow
    LAYOUT: calendario arriba, ficha del día con guardia y localización; dos columnas en pantallas anchas */
-:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#121214);--card:light-dark(#fff,#1c1c20);--ink:light-dark(#18181b,#f1f0ee);--mute:light-dark(#6b6b73,#a1a1aa);--line:light-dark(#e4e1dc,#2e2e34);--red:#c8102e;--redsoft:light-dark(#fde8eb,#3a1419);--loc:light-dark(#0e6e84,#3fb6cf);--locsoft:light-dark(#e2f3f7,#0f2a31);--y:#f5c400;--b:#2563eb;--g:#16a34a}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#121214);--card:light-dark(#fff,#1c1c20);--ink:light-dark(#18181b,#f1f0ee);--mute:light-dark(#6b6b73,#a1a1aa);--line:light-dark(#e4e1dc,#2e2e34);--red:#c8102e;--redsoft:light-dark(#fde8eb,#3a1419);--loc:light-dark(#0e6e84,#3fb6cf);--locsoft:light-dark(#e2f3f7,#0f2a31);--y:#f5c400;--b:#2563eb;--g:#16a34a;--o:#ea6a0a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -95,6 +95,7 @@ button,input{font:inherit;color:inherit}
     <span><span class="sw" style="background:var(--y)"></span>Red</span>
     <span><span class="sw" style="background:var(--b)"></span>Vacaciones</span>
     <span><span class="sw" style="background:var(--g)"></span>Libranza</span>
+    <span><span class="sw" style="background:var(--o)"></span>Retén</span>
   </div>
   <div class="mine" id="mine"></div>
 </section>
@@ -108,7 +109,11 @@ button,input{font:inherit;color:inherit}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;color:#fff}
 .bh h3{font-size:24px}.bh small{font-size:14px;opacity:.9;white-space:nowrap}
-.g .bh{background:var(--red)}.x .bh{background:var(--y);color:#2b2200}.l .bh{background:var(--loc)}
+.g .bh{background:var(--red)}.x .bh{background:var(--y);color:#2b2200}.o .bh{background:var(--o);color:#fff}
+.rn{margin:8px 0 4px;font-size:14px;color:var(--mute)}.rn b{color:var(--ink)}
+.c.o{background:#ffe6d1;border-color:var(--o);color:#5a2400}.c.o em{background:var(--o);color:#fff}
+.d.mt{background:var(--o);color:#fff;border-color:transparent}.d.mt .n{color:#fff}.d.mt .tg,.d.mt .tl{background:rgba(255,255,255,.25);color:#fff}
+.d.ret{box-shadow:inset 0 0 0 3px var(--o)}.l .bh{background:var(--loc)}
 :root[data-theme=dark] .l .bh{color:#062026}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .l .bh{color:#062026}}
 .rows{padding:6px 14px 12px}
@@ -129,6 +134,7 @@ button,input{font:inherit;color:inherit}
 <section class="det" aria-live="polite">
   <div class="dhead"><h2 id="dt"></h2><div class="nav"><button id="pv" type="button" aria-label="Día anterior">‹</button><button id="nx" type="button" aria-label="Día siguiente">›</button></div></div>
   <div class="box g"><div class="bh"><h3>De guardia</h3><small id="gt"></small></div><div class="rows" id="gr"></div></div>
+  <div class="box o" id="rb" hidden><div class="bh"><h3>Retenes</h3><small id="rt"></small></div><div class="rows" id="rr"></div></div>
   <div class="box x" id="xb" hidden><div class="bh"><h3>RED fuera del cuadrante</h3><small id="xt"></small></div><div class="rows"><div class="chips" id="xr" style="padding:10px 0"></div><p class="note" style="margin:6px 0 4px">Sacado del PDF de horas extra (pestaña RED). Son guardias avisadas aparte, por SMS, que no salen en la planilla.</p></div></div>
   <div class="box l"><div class="bh"><h3>Localizados (24 h)</h3><small id="lt"></small></div><div class="rows" id="lr"></div></div>
   <p class="note">Transcrito de las planillas de guardias ordinarias y localizaciones de diciembre 2026 (firmadas el 21 de octubre). Ante cualquier duda, manda el cuadrante oficial y el libro de guardia. Las localizaciones no siempre coinciden con el día siguiente a la guardia. Toca un código para marcar sus días en el mes.</p>
@@ -213,10 +219,16 @@ try{me=localStorage.getItem('guardias-mi-codigo')||''}catch(e){}
 const q=document.getElementById('q');q.value=me;
 const has=(day,code)=>day.r.some(a=>a.some(p=>p.c===code));
 // estado en guardia: g=ordinaria, r=red, v=vacaciones, b=libranza, ''=nada
+// Retenes y servicios de prevención (fotos del tablón)
+const RET=[
+ {d:22,h:'16:30',lugar:'En el parque',nom:'Prevención Papá Noel · Navidad 2026',v:[['BUL-2',['C11','BC320','B604','B621','B513','B321']],['UPC-2',['BC411','B612']]]}
+];
+const retDay=d=>RET.filter(r=>r.d===d);
+const inRet=(d,c)=>retDay(d).find(r=>r.v.some(v=>v[1].includes(c)));
 // RED extra (PDF de la pestaña RED de la app): guardias que no salen en el cuadrante
 function redP(){try{const R=window.parent!==window&&window.parent.REDD;return R&&R.yrs&&R.yrs['2026']?R.yrs['2026'].p:null}catch(e){return null}}
 function rx(d){const P=redP();if(!P)return[];const k='12-'+String(d).padStart(2,'0'),gd=g[d-1],o=[];
-  Object.keys(P).forEach(c=>{if(has(gd,c))return;(P[c].e||[]).forEach(e=>{if(e[0]===k&&'gsrf'.includes(e[2]))o.push({c,n:P[c].n||'',h:e[1],t:e[2]})})});
+  Object.keys(P).forEach(c=>{if(has(gd,c))return;(P[c].e||[]).forEach(e=>{if(e[0]===k&&'gsrf'.includes(e[2])&&!(e[2]==='r'&&inRet(d,c)))o.push({c,n:P[c].n||'',h:e[1],t:e[2]})})});
   return o.sort((a,b)=>(a.t==='g'?0:1)-(b.t==='g'?0:1)||a.c.localeCompare(b.c))}
 const st0=(day,code)=>{const f=day.r.flat().filter(p=>p.c===code).map(p=>p.f);return f.includes('')?'g':f.includes('y')?'r':f.includes('b')?'v':f.includes('g')?'b':''};
 const st=(day,code)=>{const s=st0(day,code);if(s)return s;const d=g.indexOf(day)+1;return d&&rx(d).some(x=>x.c===code)?'r':''};
@@ -228,17 +240,21 @@ function grid(){
   for(let d=1;d<=31;d++){
     const wd=new Date(2026,11,d).getDay(),s=me?st(g[d-1],me):'',inL=me&&has(l[d-1],me);
     const mk=s?' '+ST[s][inL?2:0]:inL?' ml':(me?' dim':'');
-    const kt=s?ST[s][inL?3:1]:inL?'LOCALIZ.':'';
-    h+=`<button type="button" class="d${mk}${d===sel?' sel':''}${d===todayD?' today':''}${wd===0||wd===6?' we':''}" data-d="${d}" aria-label="${d} de diciembre, guardia turno ${g[d-1].t}, localización turno ${l[d-1].t}${kt?', '+kt:''}">
+    const rt=me&&inRet(d,me);
+    let kt=s?ST[s][inL?3:1]:inL?'LOCALIZ.':'';
+    const mk2=rt?(mk.trim()&&mk!==' dim'?mk+' ret':' mt'):mk;
+    kt=rt?(kt?kt+' +RET '+rt.h:'RETÉN '+rt.h):kt;
+    h+=`<button type="button" class="d${mk2}${d===sel?' sel':''}${d===todayD?' today':''}${wd===0||wd===6?' we':''}" data-d="${d}" aria-label="${d} de diciembre, guardia turno ${g[d-1].t}, localización turno ${l[d-1].t}${kt?', '+kt:''}">
       <span class="n">${d}</span>${kt?`<span class="k">${kt}</span>`:''}
       <span class="t"><span class="tg">${g[d-1].t}</span><span class="tl">${l[d-1].t}</span></span></button>`;
   }
   document.getElementById('grid').innerHTML=h;
   const m=document.getElementById('mine');
   if(me){
+    const dt=[];for(let d=1;d<=31;d++){const r=inRet(d,me);if(r)dt.push(d+' ('+r.h+')')}
     const dg=[],dr=[],dv=[],db=[],dl=[];g.forEach((x,i)=>{const s=st(x,me);s==='g'?dg.push(i+1):s==='r'?dr.push(i+1):s==='v'?dv.push(i+1):s==='b'&&db.push(i+1)});l.forEach((x,i)=>has(x,me)&&dl.push(i+1));
     const off=(dv.length?`<br><span class="sw" style="background:var(--b);vertical-align:-2px"></span> <span style="font-weight:600">Vacaciones (no trabaja):</span> ${dv.join(', ')}`:'')+(db.length?`<br><span class="sw" style="background:var(--g);vertical-align:-2px"></span> <span style="font-weight:600">Libranza (no trabaja):</span> ${db.join(', ')}`:'');
-    m.innerHTML=`<b>${esc(me)}</b> · ${new Set([...dg,...dr,...dl]).size} días de trabajo${off}<br><span class="sw dg" style="vertical-align:-2px"></span> <span style="color:var(--red);font-weight:600">Guardia:</span> ${dg.length?dg.join(', '):'ningún día'}<br><span class="sw" style="background:var(--y);vertical-align:-2px"></span> <span style="font-weight:600">Guardia de red:</span> ${dr.length?dr.join(', '):'ningún día'}<br><span class="sw dl" style="vertical-align:-2px"></span> <span style="color:var(--loc);font-weight:600">Localizado:</span> ${dl.length?dl.join(', '):'ningún día'}`;
+    m.innerHTML=`<b>${esc(me)}</b> · ${new Set([...dg,...dr,...dl,...dt.map(x=>parseInt(x))]).size} días de trabajo${off}<br><span class="sw dg" style="vertical-align:-2px"></span> <span style="color:var(--red);font-weight:600">Guardia:</span> ${dg.length?dg.join(', '):'ningún día'}<br><span class="sw" style="background:var(--y);vertical-align:-2px"></span> <span style="font-weight:600">Guardia de red:</span> ${dr.length?dr.join(', '):'ningún día'}<br><span class="sw dl" style="vertical-align:-2px"></span> <span style="color:var(--loc);font-weight:600">Localizado:</span> ${dl.length?dl.join(', '):'ningún día'}${dt.length?`<br><span class="sw" style="background:var(--o);vertical-align:-2px"></span> <span style="font-weight:600">Retén:</span> ${dt.join(', ')}`:''}`;
     m.classList.add('on');
   }else m.classList.remove('on');
 }
@@ -258,6 +274,9 @@ function detail(){
   document.getElementById('gr').innerHTML=a.h;document.getElementById('lr').innerHTML=b.h;
   document.getElementById('gt').textContent=`Turno ${g[sel-1].t} · ${a.n} en planilla`;
   document.getElementById('lt').textContent=`Turno ${l[sel-1].t} · ${b.n} en planilla`;
+  const rs=retDay(sel),rb=document.getElementById('rb');rb.hidden=!rs.length;
+  if(rs.length){document.getElementById('rt').textContent=rs.map(r=>'Citación '+r.h).join(' · ');
+    document.getElementById('rr').innerHTML=rs.map(r=>`<p class="rn"><b>${esc(r.nom)}</b><br>${esc(r.h)} · ${esc(r.lugar)}</p>`+r.v.map(v=>`<div class="row"><span>${esc(v[0])}</span><div class="chips">${v[1].map(c=>`<button type="button" class="c o${c===me?' me':''}" data-c="${esc(c)}">${esc(c)}<em>${esc(r.h)}</em></button>`).join('')}</div></div>`).join('')).join('')}
   const xs=rx(sel),xb=document.getElementById('xb');xb.hidden=!xs.length;
   if(xs.length){const lab=x=>x.t==='g'?'24 h':x.t==='r'?'Retén '+x.h+' h':x.t==='f'?'Prevista':x.h+' h';
     document.getElementById('xt').textContent=xs.length+(xs.length===1?' persona':' personas');
