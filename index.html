@@ -291,13 +291,15 @@ button.pri svg{width:18px;height:18px}
 .note.warn{color:var(--warn)}.note.ok{color:var(--ok)}
 
 
-.precios .ptab{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
-.precios .ptab th{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:0 0 6px}
-.precios .ptab th:first-child,.precios .ptab td:first-child{text-align:left}
-.precios .ptab th small{text-transform:none;letter-spacing:0;font-weight:400}
-.precios .ptab td{padding:8px 0 8px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
-.precios .ptab td:first-child{white-space:normal}
-.precios .ptab tr.best td{background:#fff4c2}.precios .ptab tr.best td:first-child{font-weight:700;border-radius:8px 0 0 8px;padding-left:8px}.precios .ptab tr.best td:last-child{border-radius:0 8px 8px 0;padding-right:8px}
+.precios{padding:12px 14px}
+.precios .pt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.precios .pt b{font-size:14px}.precios .pt small{font-size:11px;color:var(--muted)}
+.precios .pr{display:grid;grid-template-columns:62px minmax(0,1fr) 52px;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+.precios .pr span{color:var(--muted)}
+.precios .pr i{display:block;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.precios .pr em{display:block;height:100%;background:#f4c900;border-radius:99px}
+.precios .pr b{text-align:right;font-size:13px;white-space:nowrap}
+.precios .pr.top span,.precios .pr.top b{color:var(--ink);font-weight:700}.precios .pr.top em{background:#e0a800}
 /* ===== app: inicio con tres botones ===== */
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:7px 13px 7px 10px;font-weight:600;flex:none}
 .homebtn svg{width:18px;height:18px}
@@ -971,17 +973,12 @@ function redChart(p,Y){var M=redMonths(p),mx=10,i;M.forEach(function(m){mx=Math.
   h+='<polyline points="'+pts+'" fill="none" stroke="#d92d20" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';return h}
 function redBars(rows,mx,col){return rows.map(function(r){return '<div class="rbar"><span class="rbl">'+esc(r.l)+'</span><div class="rbt"><i style="width:'+(mx?Math.max(r.v?3:0,r.v/mx*100):0)+'%;background:'+(r.c||col)+'"></i></div><b>'+r.t+'</b></div>'}).join("")}
 function precioCard(){
-  var now=new Date(),k=now.getFullYear()+"-"+pad(now.getMonth()+1),c=cfgFor(S,k),n=function(x){return num(x)},R=c.rate||{};
-  var SC=[["Lunes a jueves","n","n"],["Viernes","n","s"],["Víspera de festivo","n","f"],["Domingo o festivo","f","n"],["Sábado","s","f"]];
-  function red(cc,a,b){var p=function(t){return t==="f"?n(cc.sFest):t==="s"?n(cc.sSab):0},Rr=cc.rate||{};return r2(24*n(cc.hx)+8*n(cc.sNoct)+16*p(a)+8*p(b))}
-  function ord(cc,a,b){var Rr=cc.rate||{},p=function(t){return t==="f"?n(Rr[74]):t==="s"?n(Rr[85]):0};return r2(n(Rr[76])+n(Rr[179])+2*p(a)+p(b))}
-  var best=Math.max.apply(null,SC.map(function(s){return red(c,s[1],s[2])}));
-  var rows=SC.map(function(s){var v=red(c,s[1],s[2]);return '<tr'+(v===best?' class="best"':'')+'><td>'+s[0]+'</td><td>'+fmt(ord(c,s[1],s[2]))+'</td><td><b>'+fmt(v)+'</b></td></tr>'}).join('');
-  var nx="";if(k<"2027-01"&&S.tablas&&S.tablas["2027-01"]){var c2=cfgFor(S,"2027-01");nx='<p class="note">Desde enero de 2027 (tablas +5 %): una RED entre semana sale a '+fmt(red(c2,"n","n"))+' y en sábado a '+fmt(red(c2,"s","f"))+'.</p>'}
-  return '<section class="card precios"><h2>¿Cuánto sale 24 h según el día?</h2><p class="hint">Dato curioso, en bruto y orientativo. Guardia empezando a las 08:00 con las tablas actuales.</p>'+
-   '<table class="ptab"><thead><tr><th>Empieza en</th><th>Guardia ordinaria<br><small>solo pluses</small></th><th>Guardia RED</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-   '<p class="note">Localización de 24 h: <b>'+fmt(n(R[3550]))+'</b>. Hora de RED: '+fmt(n(c.hx))+' + '+fmt(n(c.sNoct))+' la nocturna (22-06), '+fmt(n(c.sFest))+' la festiva y '+fmt(n(c.sSab))+' la de sábado.</p>'+
-   '<p class="note">El sábado gana al domingo: son 16 h de sábado y 8 de domingo, y entrando en domingo las 8 h del lunes ya son normales.</p>'+nx+'</section>'}
+  var now=new Date(),k=now.getFullYear()+"-"+pad(now.getMonth()+1),c=cfgFor(S,k),n=function(x){return num(x)};
+  var SC=[["L-J","n","n"],["Vie","n","s"],["Vísp.","n","f"],["Dom/Fest","f","n"],["Sáb","s","f"]];
+  function red(a,b){var q=function(t){return t==="f"?n(c.sFest):t==="s"?n(c.sSab):0};return 24*n(c.hx)+8*n(c.sNoct)+16*q(a)+8*q(b)}
+  var v=SC.map(function(x){return red(x[1],x[2])}),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v);
+  return '<section class="card precios"><div class="pt"><b>¿Cuánto vale una RED de 24 h?</b><small>dato curioso · bruto</small></div><div class="pb">'+
+    SC.map(function(x,i){var w=Math.round(62+38*(v[i]-mn)/((mx-mn)||1));return '<div class="pr'+(v[i]===mx?' top':'')+'"><span>'+x[0]+'</span><i><em style="width:'+w+'%"></em></i><b>'+Math.round(v[i])+' €</b></div>'}).join('')+'</div></section>'}
 function redView(){
   var imp='<section class="card redhead"><div><h2>RED · horas extra</h2><p class="hint">Panel informativo: no cambia nada del cálculo de la nómina.</p></div><p class="note" id="redmsg"></p></section>';
   if(RP){var pk=Object.keys(RP.p),tot=0,mis=[];pk.forEach(function(k){var p=RP.p[k],a=redSum(redEnts(p,0,"g")),b=redSum(redEnts(p,0,"s"));tot+=p.e.length;if((p.a!=null&&p.a!==a)||(p.b!=null&&p.b!==b))mis.push(p.n||k)});
