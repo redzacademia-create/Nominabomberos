@@ -300,6 +300,24 @@ button.pri svg{width:18px;height:18px}
 .precios .pr em{display:block;height:100%;background:#f4c900;border-radius:99px}
 .precios .pr b{text-align:right;font-size:13px;white-space:nowrap}
 .precios .pr.top span,.precios .pr.top b{color:var(--ink);font-weight:700}.precios .pr.top em{background:#e0a800}
+
+.cmpbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:10px;font-weight:700;background:var(--navy);color:#fff;border-color:var(--navy);border-radius:12px}
+.cmpbtn svg{width:20px;height:20px;color:var(--gold)}
+.cmph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.cmph h2{margin:0}
+.cmpcs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cmpc{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--c);border-radius:99px;padding:3px 4px 3px 10px;font-weight:600;font-size:13px;background:var(--surface)}
+.cmpc i{width:10px;height:10px;border-radius:50%;background:var(--c)}.cmpc small{color:var(--muted);font-weight:500}
+.cmpc button{border:0;background:var(--soft);width:26px;height:26px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+#redadd2{width:100%;text-align:left;padding:10px;font-size:15px}
+.cmpacc{flex:0 0 auto;min-width:0}.cmpacc button{padding:6px 10px;font-size:12px}
+.cmpsvg{display:block;width:100%;height:auto;color:var(--ink)}
+.cmpleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:6px 0 0}
+.cmpleg span{display:inline-flex;align-items:center;gap:6px}.cmpleg i{width:18px;border-top:3px solid;display:inline-block}
+.cmpb{margin:10px 0 4px}.cmpbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.cmpbh b{font-size:13px}.cmpbh small{font-size:11px;color:var(--muted)}
+.cmpr{display:grid;grid-template-columns:52px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:12px;padding:3px 0}
+.cmpr span{font-weight:600}.cmpr i{position:relative;display:block;height:12px;background:var(--soft);border-radius:99px}
+.cmpr em{display:block;height:100%;border-radius:99px}.cmpr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#6b7280;border-radius:2px}
+.cmpr b{text-align:right;white-space:nowrap}
 /* ===== app: inicio con tres botones ===== */
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:7px 13px 7px 10px;font-weight:600;flex:none}
 .homebtn svg{width:18px;height:18px}
@@ -979,6 +997,31 @@ function precioCard(){
   var v=SC.map(function(x){return red(x[1],x[2])}),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v);
   return '<section class="card precios"><div class="pt"><b>¿Cuánto vale una RED de 24 h?</b><small>dato curioso · bruto</small></div><div class="pb">'+
     SC.map(function(x,i){var w=Math.round(62+38*(v[i]-mn)/((mx-mn)||1));return '<div class="pr'+(v[i]===mx?' top':'')+'"><span>'+x[0]+'</span><i><em style="width:'+w+'%"></em></i><b>'+Math.round(v[i])+' €</b></div>'}).join('')+'</div></section>'}
+var RCOL=["#e0362c","#1d4ed8","#e59a00","#059669"];
+function redCmpView(Y,imp){
+  var P=Y.p,ids=redOrder(Y),typ=REDD.typ,acc=!!REDD.acc;
+  if(!REDD.cl)REDD.cl=[REDD.sel];REDD.cl=REDD.cl.filter(function(k){return P[k]});
+  var cl=REDD.cl,yr=REDD.yr;
+  var mon=function(pp){var o=[];for(var i=1;i<=12;i++)o.push(redSum(redEnts(pp,i,typ)));if(acc)for(var j=1;j<12;j++)o[j]+=o[j-1];return o};
+  var team=[];for(var i=0;i<12;i++)team.push(0);ids.forEach(function(k){var m=mon(P[k]);m.forEach(function(v,i){team[i]+=v/ids.length})});
+  var S2=cl.map(function(k){return mon(P[k])}),mx=Math.max.apply(null,[1].concat(team,[].concat.apply([],S2)));
+  var W=340,H=170,L=30,R=8,T=10,B=22,iw=W-L-R,ih=H-T-B,x=function(i){return L+iw*i/11},y=function(v){return T+ih-ih*v/mx};
+  var step=mx>800?200:mx>400?100:mx>160?50:mx>60?20:10,gr="";
+  for(var v=0;v<=mx;v+=step)gr+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(L-4)+'" y="'+(y(v)+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".55">'+v+'</text>';
+  RMES.forEach(function(m,i){if(i%2===0||W>300)gr+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="9" fill="currentColor" opacity=".55">'+m.slice(0,1)+'</text>'});
+  var line=function(a,c,dash,wd){return '<polyline fill="none" stroke="'+c+'" stroke-width="'+wd+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="4 4"':'')+' points="'+a.map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1)}).join(" ")+'"/>'};
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" class="cmpsvg" role="img" aria-label="Horas de RED por mes">'+gr+line(team,"#9aa0ad",1,1.6)+S2.map(function(a,i){return line(a,RCOL[i],0,2.6)+a.map(function(v,j){return '<circle cx="'+x(j)+'" cy="'+y(v)+'" r="2.4" fill="'+RCOL[i]+'"/>'}).join("")}).join("")+'</svg>';
+  var tot=function(k,t){return redSum(redEnts(P[k],0,t))},tAvg={all:0,g:0,s:0};ids.forEach(function(k){tAvg.all+=tot(k,"all")/ids.length;tAvg.g+=tot(k,"g")/ids.length;tAvg.s+=tot(k,"s")/ids.length});
+  var bars=function(t,lab){var vals=cl.map(function(k){return tot(k,t)}),m=Math.max.apply(null,[tAvg[t]].concat(vals))||1;
+    return '<div class="cmpb"><div class="cmpbh"><b>'+lab+'</b><small>media equipo '+redH(tAvg[t])+' h</small></div>'+cl.map(function(k,i){return '<div class="cmpr"><span>'+esc(k)+'</span><i><em style="width:'+(100*vals[i]/m).toFixed(1)+'%;background:'+RCOL[i]+'"></em><u style="left:'+(100*tAvg[t]/m).toFixed(1)+'%"></u></i><b>'+redH(vals[i])+' h</b></div>'}).join("")+'</div>'};
+  var chips=cl.map(function(k,i){return '<span class="cmpc" style="--c:'+RCOL[i]+'"><i></i>'+esc((P[k].n||"").split(" ")[0]||k)+' <small>'+esc(k)+'</small>'+(cl.length>1?'<button data-redrm="'+esc(k)+'" aria-label="Quitar '+esc(k)+'">×</button>':'')+'</span>'}).join("");
+  var add=cl.length<4?'<select id="redadd2"><option value="">+ Añadir compañero</option>'+ids.filter(function(k){return cl.indexOf(k)<0}).map(function(k){return '<option value="'+esc(k)+'">'+esc((P[k].n||"—")+" · "+k)+'</option>'}).join("")+'</select>':'<p class="hint">Máximo 4 a la vez.</p>';
+  var top='<section class="card redsel"><div class="cmph"><h2>Comparar compañeros</h2><button class="ghost" data-redcmp="0">← Volver</button></div>'+
+    '<div class="cmpcs">'+chips+'</div>'+add+
+    '<div class="redrow"><div><label class="lab" for="redy">Año</label><select id="redy">'+redYears().map(function(y2){return '<option'+(y2===yr?" selected":"")+'>'+y2+'</option>'}).join("")+'</select></div><div class="redtyp">'+[["all","Todo"],["g","24 h"],["s","Sueltas"]].map(function(t){return '<button data-redtyp="'+t[0]+'" aria-pressed="'+(typ===t[0])+'" class="t'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div></div></section>';
+  var ch='<section class="card"><div class="cmph"><h2>Horas por mes</h2><div class="redtyp cmpacc"><button data-redacc="0" aria-pressed="'+!acc+'">Por mes</button><button data-redacc="1" aria-pressed="'+acc+'">Acumulado</button></div></div>'+svg+'<p class="cmpleg"><span><i style="border-color:#9aa0ad;border-style:dashed"></i>Media del equipo</span>'+cl.map(function(k,i){return '<span><i style="border-color:'+RCOL[i]+'"></i>'+esc(k)+'</span>'}).join("")+'</p></section>';
+  var sm='<section class="card"><h2>Resumen '+esc(yr)+'</h2>'+bars("all","Total horas")+bars("g","Horas en guardias de 24 h")+bars("s","Horas sueltas")+'<p class="note">La raya gris marca la media del equipo. Solo informativo.</p></section>';
+  return imp+top+ch+sm}
 function redView(){
   var imp='<section class="card redhead"><div><h2>RED · horas extra</h2><p class="hint">Panel informativo: no cambia nada del cálculo de la nómina.</p></div><p class="note" id="redmsg"></p></section>';
   if(RP){var pk=Object.keys(RP.p),tot=0,mis=[];pk.forEach(function(k){var p=RP.p[k],a=redSum(redEnts(p,0,"g")),b=redSum(redEnts(p,0,"s"));tot+=p.e.length;if((p.a!=null&&p.a!==a)||(p.b!=null&&p.b!==b))mis.push(p.n||k)});
@@ -990,9 +1033,11 @@ function redView(){
       '<div style="margin-top:10px"><button class="pri" id="redok">Guardar</button> <button class="ghost" id="redno">Cancelar</button></div></section>'}
   var Y=redCur();
   if(!Y)return imp+'<section class="card empty"><h2>Aún no hay datos</h2><p class="hint">Los datos de RED aún no están cargados.</p></section>';
+  if(REDD.cmp)return redCmpView(Y,imp);
   var yr=REDD.yr,P=Y.p,p=P[REDD.sel],ids=redOrder(Y),mon=REDD.mon,typ=REDD.typ;
   Y.n=ids.length;
   var sel='<section class="card redsel"><label class="lab" for="redp">Bombero</label><select id="redp">'+ids.map(function(k){return '<option value="'+esc(k)+'"'+(k===REDD.sel?" selected":"")+'>'+esc((P[k].n||"—")+" · "+k)+'</option>'}).join("")+'</select>'+
+    '<button class="cmpbtn" data-redcmp="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/><path d="M4 12l5 3 4-6 7 4" opacity=".55"/></svg>Comparar con compañeros</button>'+
     '<div class="redrow"><div><label class="lab" for="redy">Año</label><select id="redy">'+redYears().map(function(y){return '<option'+(y===yr?" selected":"")+'>'+y+'</option>'}).join("")+'</select></div><div class="redtyp">'+[["all","Todo"],["g","24 h"],["s","Sueltas"]].map(function(t){return '<button data-redtyp="'+t[0]+'" aria-pressed="'+(typ===t[0])+'" class="t'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div></div>'+
     '<div class="redmon"><button data-redmon="0" aria-pressed="'+(!mon)+'">Año</button>'+RMES.map(function(m,i){return '<button data-redmon="'+(i+1)+'" aria-pressed="'+(mon===i+1)+'">'+m+'</button>'}).join("")+'</div></section>';
   var es=redEnts(p,mon,typ),g=es.filter(function(e){return e[2]==="g"}),s=es.filter(function(e){return e[2]==="s"}),hg=redSum(g),hs=redSum(s),ht=hg+hs;
@@ -1026,17 +1071,21 @@ function redView(){
   var ck="";var da=redSum(redEnts(p,0,"g")),db2=redSum(redEnts(p,0,"s"));if((p.a!=null&&p.a!==da)||(p.b!=null&&p.b!==db2))ck='<p class="note warn">Aviso: el PDF imprime '+(p.a!=null?redH(p.a):"—")+' h en 24 h y '+(p.b!=null?redH(p.b):"—")+' h sueltas; las líneas leídas suman '+redH(da)+' y '+redH(db2)+'. Revisa este bombero en el PDF.</p>';
   return imp+precioCard()+sel+kp+ck+ch+'<div class="grid2">'+st+rkh+'</div>'+lst}
 function redD(md,yr){var d=new Date(Date.UTC(+yr,+md.slice(0,2)-1,+md.slice(3)));return RDIA[(d.getUTCDay()+6)%7]+" "+(+md.slice(3))+" "+RMES[+md.slice(0,2)-1].toLowerCase()}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-redmon],[data-redtyp],[data-redpick],[data-redall],#redadd,#redok,#redno");if(!t||tab!=="red")return;
+document.addEventListener("click",function(e){var t=e.target.closest("[data-redmon],[data-redtyp],[data-redpick],[data-redall],[data-redcmp],[data-redrm],[data-redacc],#redadd,#redok,#redno");if(!t||tab!=="red")return;
   if(t.id==="redadd"){var f=$("redf");if(f)f.click();return}
   if(t.id==="redno"){RP=null;render();return}
   if(t.id==="redok"){var y=String(($("redyr")||{}).value||RP.yr).trim();if(!/^20\d\d$/.test(y)){$("redmsg").textContent="Escribe un año válido (por ejemplo 2026).";return}
     REDD.yrs[y]={p:RP.p,ts:Date.now()};REDD.yr=y;REDD.mon=0;RP=null;redSave();render();return}
   if(t.dataset.redmon!=null){REDD.mon=+t.dataset.redmon;REDD.all=false;render();return}
   if(t.dataset.redtyp){REDD.typ=t.dataset.redtyp;render();return}
+  if(t.dataset.redcmp!=null){REDD.cmp=t.dataset.redcmp==="1";if(REDD.cmp&&!(REDD.cl&&REDD.cl.length))REDD.cl=[REDD.sel];render();window.scrollTo(0,0);return}
+  if(t.dataset.redrm){REDD.cl=(REDD.cl||[]).filter(function(k){return k!==t.dataset.redrm});render();return}
+  if(t.dataset.redacc!=null){REDD.acc=t.dataset.redacc==="1";render();return}
   if(t.dataset.redpick){REDD.sel=t.dataset.redpick;redSave();render();window.scrollTo(0,0);return}
   if(t.dataset.redall){REDD.all=!REDD.all;render()}});
 document.addEventListener("change",function(e){var id=e.target.id;
   if(id==="redp"){REDD.sel=e.target.value;REDD.all=false;redSave();render();return}
+  if(id==="redadd2"){var v=e.target.value;if(v){REDD.cl=(REDD.cl||[]);if(REDD.cl.indexOf(v)<0&&REDD.cl.length<4)REDD.cl.push(v)}render();return}
   if(id==="redy"){REDD.yr=e.target.value;REDD.all=false;redSave();render();return}
   if(id==="redyr"){RP.yr=e.target.value;return}
   if(id==="redcut"){var v=/^(\d{1,2})\/(\d{1,2})$/.exec(e.target.value.trim());RP.cut=v?("0"+v[2]).slice(-2)+"-"+("0"+v[1]).slice(-2):"";RP.p=redPeople(RP.bl,RP.cut);render();return}
