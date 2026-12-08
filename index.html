@@ -318,6 +318,21 @@ button.pri svg{width:18px;height:18px}
 .cmpr span{font-weight:600}.cmpr i{position:relative;display:block;height:12px;background:var(--soft);border-radius:99px}
 .cmpr em{display:block;height:100%;border-radius:99px}.cmpr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#6b7280;border-radius:2px}
 .cmpr b{text-align:right;white-space:nowrap}
+
+.rtcard h2{margin:0}.rtbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rtup,.rtsh{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:700;cursor:pointer;font-size:15px}
+.rtup{background:linear-gradient(135deg,#0f7a3d,#22a35a);color:#fff}.rtsh{background:var(--navy);color:#fff;border:0}
+.rtup svg,.rtsh svg{width:20px;height:20px}
+.rtbusy{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f7ee;color:#0f5f30;font-weight:600}
+.rtmsg{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#7a4b00;font-size:13px}
+.rtposter{margin:14px 0;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}.rtposter svg{display:block;width:100%;height:auto}
+.rtform h3{font:700 14px var(--f-head);margin:16px 0 6px}
+.rtf{display:block;margin:6px 0}.rtf span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.rtf span b{color:#b45309}
+.rtf input{width:100%;text-align:left;font-size:16px;padding:9px 10px;text-transform:uppercase}
+.rtf.warn input{border-color:#f59e0b;background:#fffbeb}
+.rtg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rtg3{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.rtg3>b{font-size:13px}
+.rtfoot{margin-top:14px;text-align:right}
 /* ===== app: inicio con tres botones ===== */
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:7px 13px 7px 10px;font-weight:600;flex:none}
 .homebtn svg{width:18px;height:18px}
@@ -334,6 +349,7 @@ button.pri svg{width:18px;height:18px}
 .hbig.h0{background:linear-gradient(135deg,var(--navy),var(--navy2))}
 .hbig.h1{background:linear-gradient(135deg,#ffe36b,#f4c900);color:#1a1500;box-shadow:0 10px 28px rgba(201,154,0,.32)}
 .hbig.h2{background:linear-gradient(135deg,#b3122a,#e0362c)}
+.hbig.h3{background:linear-gradient(135deg,#0f7a3d,#22a35a);box-shadow:0 10px 28px rgba(15,122,61,.3)}
 .hic{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
 .h1 .hic{background:rgba(255,255,255,.55)}
 .hic svg{width:30px;height:30px}
@@ -341,10 +357,10 @@ button.pri svg{width:18px;height:18px}
 .htx b{display:block;font:700 26px/1.1 var(--f-head);letter-spacing:-.02em}
 .htx small{display:block;font-size:14px;opacity:.85;margin-top:4px}
 .harr{font-size:30px;opacity:.7;flex:none}
-body[data-sec=home] .mes,body[data-sec=cuad] .mes,body[data-sec=red] .mes #prev,body[data-sec=red] .mes #next{display:none}
+body[data-sec=home] .mes,body[data-sec=cuad] .mes,body[data-sec=reten] .mes,body[data-sec=red] .mes #prev,body[data-sec=red] .mes #next{display:none}
 #cuadW{margin-top:6px}
 #cuadF{display:block;width:100%;height:calc(100vh - 120px);min-height:560px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
-@media (max-width:699px){body[data-sec=home],body[data-sec=cuad],body[data-sec=red]{padding-bottom:24px}.hbig{min-height:100px;padding:18px}.htx b{font-size:23px}}
+@media (max-width:699px){body[data-sec=home],body[data-sec=cuad],body[data-sec=red],body[data-sec=reten]{padding-bottom:24px}.hbig{min-height:100px;padding:18px}.htx b{font-size:23px}}
 @media (prefers-reduced-motion:no-preference){.hbig{transition:transform .15s}}
 </style>
 <div class="wrap">
@@ -818,12 +834,13 @@ function savedView(){if(svOpen){var o=savedOne(svOpen);if(o)return o}
   if(!ks.length)return '<section class="card empty">'+STK.stack+'<h2 style="margin-top:8px">Guardadas</h2><p class="hint">Aún no hay nóminas guardadas.</p></section>';
   return '<section class="card"><h2>Nóminas guardadas</h2><div class="list">'+ks.map(function(k){var s=S.saved[k];return '<div class="row"><div class="lb"><b style="text-transform:capitalize">'+lbl(k)+'</b><small>Guardada el '+new Date(s.guardada).toLocaleDateString("es-ES")+'</small></div><div class="amt">Bruto '+fmt(s.total)+'<br><b>Líquido '+fmt(s.net)+'</b></div><div><button data-open="'+k+'">Ver</button> <button class="ghost" data-delsv="'+k+'">Borrar</button></div></div>'}).join("")+'</div></section>';
 }
-var SECT={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuad",home:"home"};
+var SECT={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuad",reten:"reten",home:"home"};
 function homeView(){var it=[["nomina","Nómina","Calcula y guarda tu nómina, calendario personal y ajustes.",'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
  ["red","RED","Horas extra de guardias de red por bombero y por mes.",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
- ["cuad","Cuadrante","Quién está de guardia y quién localizado cada día.",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>']];
+ ["cuad","Cuadrante","Quién está de guardia y quién localizado cada día.",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>'],
+ ["reten","Retén diario","Sube la foto del tablón y mira la alineación de día y de noche.",'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="13" r="2.5"/><path d="M3 21c0-3 2-5 4-5s4 2 4 5M13 21c0-3 2-5 4-5s4 2 4 5"/>']];
  return '<section class="home"><div class="warnb" role="note"><span class="wic" aria-hidden="true">!</span><div><b>¡Atención!</b><p>¡Toda la información de esta app es meramente informativa y no tiene carácter oficial!</p></div></div><p class="hhint">¿Qué quieres ver?</p>'+it.map(function(x,i){return '<button class="hbig h'+i+'" data-go="'+x[0]+'"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span><span class="htx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="harr" aria-hidden="true">›</span></button>'}).join('')+'</section>'}
-var HASH={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuadrante",home:""};
+var HASH={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuadrante",reten:"reten",home:""};
 function go(t){tab=t;svOpen=null;try{var h=HASH[t];if(("#"+h)!==location.hash&&!(h===""&&!location.hash))history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}render();window.scrollTo(0,0)}
 function render(){
   var sec=SECT[tab]||"nomina";document.body.dataset.sec=sec;
@@ -834,6 +851,7 @@ function render(){
   ["prev","mesLbl","next"].forEach(function(i){$(i).hidden=sec!=="nomina"||tab==="cal"});
   if(sec==="home"){$("app").innerHTML=homeView();return}
   if(sec==="cuad")return;
+  if(sec==="reten"){$("app").innerHTML='<div id="retenRoot"></div>';if(window.RETEN)RETEN.mount($("retenRoot"));else $("retenRoot").innerHTML='<section class="card"><p class="hint">Cargando…</p></section>';return}
   document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===tab)});
   $("app").innerHTML=tab==="nomina"?nominaView():tab==="cal"?calView():tab==="cfg"?cfgView():tab==="red"?redView():savedView();
   if(tab==="nomina")refreshSlip();
@@ -901,7 +919,7 @@ document.addEventListener("input",function(e){var q={rep_i:"ini",rep_c:"c",rep_f
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;go(b.dataset.t)});
 $("homeBtn").addEventListener("click",function(){go("home")});
 $("app").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
-function fromHash(){var h=(location.hash||"").slice(1);return h==="nomina"?"nomina":h==="red"?"red":h==="cuadrante"?"cuad":"home"}
+function fromHash(){var h=(location.hash||"").slice(1);return h==="nomina"?"nomina":h==="red"?"red":h==="cuadrante"?"cuad":h==="reten"?"reten":"home"}
 window.addEventListener("hashchange",function(){var t=fromHash();if(SECT[t]!==SECT[tab])go(t)});
 tab=fromHash();
 $("prev").addEventListener("click",function(){ym=prevYM(ym);calM=ym;render()});
@@ -1098,4 +1116,5 @@ render();initStore();
 </script>
 
 <script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script src="reten.js"></script>
 </body></html>
