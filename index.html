@@ -385,7 +385,7 @@ button.pri svg{width:18px;height:18px}
 .htx b{display:block;font:700 26px/1.1 var(--f-head);letter-spacing:-.02em}
 .htx small{display:block;font-size:14px;opacity:.85;margin-top:4px}
 .harr{font-size:30px;opacity:.7;flex:none}
-body[data-sec=home] .mes,body[data-sec=cuad] .mes,body[data-sec=reten] .mes,body[data-sec=red] .mes #prev,body[data-sec=red] .mes #next{display:none}
+body[data-tab=saved] .mes,body[data-sec=home] .mes,body[data-sec=cuad] .mes,body[data-sec=reten] .mes,body[data-sec=red] .mes #prev,body[data-sec=red] .mes #next{display:none}
 #cuadW{margin-top:6px}
 #cuadF{display:block;width:100%;height:calc(100vh - 120px);min-height:560px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
 @media (max-width:699px){body[data-sec=home],body[data-sec=cuad],body[data-sec=red],body[data-sec=reten]{padding-bottom:24px}.hbig{min-height:100px;padding:18px}.htx b{font-size:23px}}
@@ -897,7 +897,7 @@ function render(){
   var cw=$("cuadW");cw.hidden=sec!=="cuad";$("app").hidden=sec==="cuad";
   if(sec==="cuad"&&!$("cuadF").getAttribute("src"))$("cuadF").setAttribute("src","cuadrante.html");
   $("mesLbl").textContent=lbl(ym);
-  ["prev","mesLbl","next"].forEach(function(i){$(i).hidden=sec!=="nomina"||tab==="cal"});
+  document.body.dataset.tab=tab;["prev","mesLbl","next"].forEach(function(i){$(i).hidden=sec!=="nomina"||tab==="cal"||tab==="saved"});
   if(sec==="home"){$("app").innerHTML=homeView();return}
   if(sec==="cuad")return;
   if(sec==="reten"){$("app").innerHTML='<div id="retenRoot"></div>';if(window.RETEN)RETEN.mount($("retenRoot"));else $("retenRoot").innerHTML='<section class="card"><p class="hint">Cargando…</p></section>';return}
