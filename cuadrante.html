@@ -108,7 +108,7 @@ button,input{font:inherit;color:inherit}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;color:#fff}
 .bh h3{font-size:24px}.bh small{font-size:14px;opacity:.9;white-space:nowrap}
-.g .bh{background:var(--red)}.l .bh{background:var(--loc)}
+.g .bh{background:var(--red)}.x .bh{background:var(--y);color:#2b2200}.l .bh{background:var(--loc)}
 :root[data-theme=dark] .l .bh{color:#062026}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .l .bh{color:#062026}}
 .rows{padding:6px 14px 12px}
@@ -129,6 +129,7 @@ button,input{font:inherit;color:inherit}
 <section class="det" aria-live="polite">
   <div class="dhead"><h2 id="dt"></h2><div class="nav"><button id="pv" type="button" aria-label="Día anterior">‹</button><button id="nx" type="button" aria-label="Día siguiente">›</button></div></div>
   <div class="box g"><div class="bh"><h3>De guardia</h3><small id="gt"></small></div><div class="rows" id="gr"></div></div>
+  <div class="box x" id="xb" hidden><div class="bh"><h3>RED fuera del cuadrante</h3><small id="xt"></small></div><div class="rows"><div class="chips" id="xr" style="padding:10px 0"></div><p class="note" style="margin:6px 0 4px">Sacado del PDF de horas extra (pestaña RED). Son guardias avisadas aparte, por SMS, que no salen en la planilla.</p></div></div>
   <div class="box l"><div class="bh"><h3>Localizados (24 h)</h3><small id="lt"></small></div><div class="rows" id="lr"></div></div>
   <p class="note">Transcrito de las planillas de guardias ordinarias y localizaciones de diciembre 2026 (firmadas el 21 de octubre). Ante cualquier duda, manda el cuadrante oficial y el libro de guardia. Las localizaciones no siempre coinciden con el día siguiente a la guardia. Toca un código para marcar sus días en el mes.</p>
 </section>
@@ -212,7 +213,13 @@ try{me=localStorage.getItem('guardias-mi-codigo')||''}catch(e){}
 const q=document.getElementById('q');q.value=me;
 const has=(day,code)=>day.r.some(a=>a.some(p=>p.c===code));
 // estado en guardia: g=ordinaria, r=red, v=vacaciones, b=libranza, ''=nada
-const st=(day,code)=>{const f=day.r.flat().filter(p=>p.c===code).map(p=>p.f);return f.includes('')?'g':f.includes('y')?'r':f.includes('b')?'v':f.includes('g')?'b':''};
+// RED extra (PDF de la pestaña RED de la app): guardias que no salen en el cuadrante
+function redP(){try{const R=window.parent!==window&&window.parent.REDD;return R&&R.yrs&&R.yrs['2026']?R.yrs['2026'].p:null}catch(e){return null}}
+function rx(d){const P=redP();if(!P)return[];const k='12-'+String(d).padStart(2,'0'),gd=g[d-1],o=[];
+  Object.keys(P).forEach(c=>{if(has(gd,c))return;(P[c].e||[]).forEach(e=>{if(e[0]===k&&'gsrf'.includes(e[2]))o.push({c,n:P[c].n||'',h:e[1],t:e[2]})})});
+  return o.sort((a,b)=>(a.t==='g'?0:1)-(b.t==='g'?0:1)||a.c.localeCompare(b.c))}
+const st0=(day,code)=>{const f=day.r.flat().filter(p=>p.c===code).map(p=>p.f);return f.includes('')?'g':f.includes('y')?'r':f.includes('b')?'v':f.includes('g')?'b':''};
+const st=(day,code)=>{const s=st0(day,code);if(s)return s;const d=g.indexOf(day)+1;return d&&rx(d).some(x=>x.c===code)?'r':''};
 const hasR=(day,code)=>st(day,code)==='r';
 const ST={g:['mg','GUARDIA','mb','GUARD+LOC'],r:['mr','RED','mrl','RED+LOC'],v:['mv','VACACIONES','mvl','VAC+LOC'],b:['mlb','LIBRANZA','mlbl','LIBR+LOC']};
 function grid(){
@@ -251,6 +258,10 @@ function detail(){
   document.getElementById('gr').innerHTML=a.h;document.getElementById('lr').innerHTML=b.h;
   document.getElementById('gt').textContent=`Turno ${g[sel-1].t} · ${a.n} en planilla`;
   document.getElementById('lt').textContent=`Turno ${l[sel-1].t} · ${b.n} en planilla`;
+  const xs=rx(sel),xb=document.getElementById('xb');xb.hidden=!xs.length;
+  if(xs.length){const lab=x=>x.t==='g'?'24 h':x.t==='r'?'Retén '+x.h+' h':x.t==='f'?'Prevista':x.h+' h';
+    document.getElementById('xt').textContent=xs.length+(xs.length===1?' persona':' personas');
+    document.getElementById('xr').innerHTML=xs.map(x=>`<button type="button" class="c y${x.c===me?' me':''}" data-c="${esc(x.c)}" title="${esc(x.n)}">${esc(x.c)}${x.n?` <span style="font-weight:500">${esc(x.n.split(' ')[0])}</span>`:''}<em>${esc(lab(x))}</em></button>`).join('')}
 }
 function render(){grid();detail()}
 function setMe(v){me=(v||'').trim().toUpperCase();q.value=me;try{me?localStorage.setItem('guardias-mi-codigo',me):localStorage.removeItem('guardias-mi-codigo')}catch(e){}render()}
