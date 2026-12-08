@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardias diciembre 2026</title>
+<meta name="claude:search" content="Calendario interactivo de diciembre de 2026 con las guardias ordinarias y las localizaciones de 24 horas de un parque de bomberos. Al pulsar un día se ve quién está de guardia y quién localizado, por categorías, con colores para guardia de red, vacaciones y libranzas. Permite buscar un código para marcar sus días en el mes.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: parte de servicio del parque, claro y rápido de consultar en el móvil
+   IDEA: la planilla del tablón convertida en un cuadrante que se toca
+   PICTURE: el propio calendario, con la ficha del día debajo
+   COLOUR/TYPE: rojo bombero dominante, pizarra para localizaciones, amarillo/azul/verde del original; Barlow Condensed + Barlow
+   LAYOUT: calendario arriba, ficha del día con guardia y localización; dos columnas en pantallas anchas */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#121214);--card:light-dark(#fff,#1c1c20);--ink:light-dark(#18181b,#f1f0ee);--mute:light-dark(#6b6b73,#a1a1aa);--line:light-dark(#e4e1dc,#2e2e34);--red:#c8102e;--redsoft:light-dark(#fde8eb,#3a1419);--loc:light-dark(#0e6e84,#3fb6cf);--locsoft:light-dark(#e2f3f7,#0f2a31);--y:#f5c400;--b:#2563eb;--g:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 16px}
+.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,6vw,44px);text-wrap:balance}
+.top p{margin:4px 0 0;opacity:.85;font-size:14px}
+.find{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.find label{font-size:14px;opacity:.9}
+.find input{width:120px;height:44px;border-radius:10px;border:0;padding:0 12px;font-size:16px;text-transform:uppercase;background:#fff;color:#18181b}
+.find button{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;padding:0 12px;cursor:pointer}
+</style>
+<header class="top"><div class="in">
+  <div><h1>Diciembre 2026 · Guardias y localizaciones</h1><p>Pulsa un día para ver quién entra de guardia y quién queda localizado.</p></div>
+  <div class="find"><label for="q">Marcar código</label><input id="q" placeholder="B306" maxlength="6" autocomplete="off"><button id="clr" type="button">Quitar</button></div>
+</div></header>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,16px) 40px;display:grid;gap:18px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.cal{position:sticky;top:12px}}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow div{text-align:center;font-size:13px;color:var(--mute);font-weight:600;padding-bottom:4px}
+.d{position:relative;aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .12s}
+.d:hover{transform:translateY(-1px)}
+.d .n{font-family:"Barlow Condensed",sans-serif;font-size:clamp(18px,4vw,24px);font-weight:700;line-height:1}
+.d .t{display:flex;gap:3px;flex-wrap:wrap}
+.d .t span{font-size:11px;font-weight:600;border-radius:4px;padding:0 4px;line-height:16px}
+.tg{background:var(--redsoft);color:var(--red)}.tl{background:var(--locsoft);color:var(--loc)}
+.d.today{border-color:var(--red);border-width:2px}
+.d.sel{outline:3px solid var(--ink);outline-offset:1px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.d.we .n{color:var(--red)}
+.d.mg,.d.ml,.d.mb{color:#fff;border-color:transparent}
+.d.mg{background:var(--red)}
+.d.ml{background:#0e6e84}
+.d.mb{background:linear-gradient(135deg,var(--red) 0 50%,#0e6e84 50% 100%)}
+.d.mg .n,.d.ml .n,.d.mb .n{color:#fff}
+.d.mg .tg,.d.mg .tl,.d.ml .tg,.d.ml .tl,.d.mb .tg,.d.mb .tl{background:rgba(255,255,255,.25);color:#fff}
+.d.mr,.d.mrl{color:#2b2200;border-color:transparent}
+.d.mr{background:var(--y)}
+.d.mrl{background:linear-gradient(135deg,var(--y) 0 50%,#0e6e84 50% 100%)}
+.d.mr .n,.d.mrl .n{color:#2b2200}
+.d.mr .tg,.d.mr .tl,.d.mrl .tg{background:rgba(0,0,0,.12);color:#2b2200}
+.d.mrl .tl{background:rgba(255,255,255,.25);color:#fff}
+.d.mv,.d.mvl,.d.mlb,.d.mlbl{color:#fff;border-color:transparent}
+.d.mv{background:var(--b)}.d.mlb{background:var(--g)}
+.d.mvl{background:linear-gradient(135deg,var(--b) 0 50%,#0e6e84 50% 100%)}
+.d.mlbl{background:linear-gradient(135deg,var(--g) 0 50%,#0e6e84 50% 100%)}
+.d.mv .n,.d.mvl .n,.d.mlb .n,.d.mlbl .n{color:#fff}
+.d.mv .n,.d.mlb .n{text-decoration:line-through;text-decoration-thickness:2px}
+.d.mv .tg,.d.mv .tl,.d.mvl .tg,.d.mvl .tl,.d.mlb .tg,.d.mlb .tl,.d.mlbl .tg,.d.mlbl .tl{background:rgba(255,255,255,.25);color:#fff}
+.d .k{font-size:10px;font-weight:700;letter-spacing:.02em;line-height:1;opacity:.95}
+.d.dim{opacity:.4}
+.d.dim.sel,.d.dim:hover{opacity:.8}
+.dg{background:var(--red)}.dl{background:#0e6e84}
+.leg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--mute)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.mine{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--bg);display:none}
+.mine.on{display:block}
+.mine b{font-family:"Barlow Condensed",sans-serif;font-size:17px}
+@media(max-width:420px){.d .t span{font-size:10px;padding:0 3px}.d{padding:3px}}
+</style>
+<main class="wrap">
+<section class="cal" aria-label="Calendario">
+  <div class="dow"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+  <div class="grid" id="grid"></div>
+  <div class="leg">
+    <span><span class="sw" style="background:var(--redsoft);border:1px solid var(--red)"></span>Turno guardia</span>
+    <span><span class="sw" style="background:var(--locsoft);border:1px solid var(--loc)"></span>Turno localización</span>
+    <span><span class="sw" style="background:var(--y)"></span>Red</span>
+    <span><span class="sw" style="background:var(--b)"></span>Vacaciones</span>
+    <span><span class="sw" style="background:var(--g)"></span>Libranza</span>
+  </div>
+  <div class="mine" id="mine"></div>
+</section>
+
+<style>
+.det{display:grid;gap:14px}
+.dhead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.dhead h2{font-size:clamp(28px,5vw,38px)}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;color:#fff}
+.bh h3{font-size:24px}.bh small{font-size:14px;opacity:.9;white-space:nowrap}
+.g .bh{background:var(--red)}.l .bh{background:var(--loc)}
+:root[data-theme=dark] .l .bh{color:#062026}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .l .bh{color:#062026}}
+.rows{padding:6px 14px 12px}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+.row:last-child{border-bottom:0}
+.row>span{font-size:14px;color:var(--mute);padding-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.c{min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.c em{font-style:normal;font-size:11px;font-weight:600;padding:1px 5px;border-radius:4px}
+.c.y{background:#fff4c2;border-color:var(--y);color:#3d3000}.c.y em{background:var(--y);color:#3d3000}
+.c.b{background:#dbe6ff;border-color:var(--b);color:#0b2a6b}.c.b em{background:var(--b);color:#fff}
+.c.gr{background:#dcf5e3;border-color:var(--g);color:#0b3d1c}.c.gr em{background:var(--g);color:#fff}
+.c.me{outline:3px solid var(--ink);outline-offset:1px}
+.none{color:var(--mute);font-size:14px;padding-top:6px}
+.note{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:420px){.row{grid-template-columns:1fr;gap:4px}.row>span{padding-top:0}}
+</style>
+<section class="det" aria-live="polite">
+  <div class="dhead"><h2 id="dt"></h2><div class="nav"><button id="pv" type="button" aria-label="Día anterior">‹</button><button id="nx" type="button" aria-label="Día siguiente">›</button></div></div>
+  <div class="box g"><div class="bh"><h3>De guardia</h3><small id="gt"></small></div><div class="rows" id="gr"></div></div>
+  <div class="box l"><div class="bh"><h3>Localizados (24 h)</h3><small id="lt"></small></div><div class="rows" id="lr"></div></div>
+  <p class="note">Transcrito de las planillas de guardias ordinarias y localizaciones de diciembre 2026 (firmadas el 21 de octubre). Ante cualquier duda, manda el cuadrante oficial y el libro de guardia. Las localizaciones no siempre coinciden con el día siguiente a la guardia. Toca un código para marcar sus días en el mes.</p>
+</section>
+</main>
+
+<script>
+{
+// Guardias: turno | sargentos | cabos | control | conductores | bomberos | mant   (sufijo y=red, b=vacaciones, g=libranza)
+const G=`D|S03|C06,B410|B215,B514y|BC312,BC320,B318|B625,B404,B504,B508,B603,B606,B613,B615,B321y,B516y|
+E|S07|C07,C08|B302,B306y|BC309,BC422,B502|B601,B214,B216,B222,B515,B602,B620b,B622,B513y,B621y,B623y|B319
+A|S04,S08|C05,C10|B221,B419y|BC308,BC411,BC303y|B611,B310,B311,B511,B614,B618,B619,B624,B627,B318y|
+B|S05b,S09|C09,C06y|B413,B216y|BC301,BC415,BC309y|B604,B321,B512,B516,B516,B605,B608,B612,B617,B626|B416
+C|S06,S10|C11,C12|B419,B306y|BC303,BC417,B409|B607,B306,B313g,B503,B513,B609,B610,B616,B621,B623,B618y,B414b|
+D|S03|C06,B410|B215,B318|BC312,BC320,B508|B615,B404,B504,B603,B606,B613,B625,B516y,B619y,B624y|
+E|S07|C07,C08|B302,B414y|BC309,BC422,B602|B622,B214,B216,B222,B502,B515,B601,B620b,B409y,B513y,B514y|B319
+A|S04,S08|C05,C10|B221,B310|BC308,BC411,BC303y|B614,B618,B311,B511,B611,B619,B624,B627,B306y,B623y,B613y|
+B|S05b,S09|C09,B410y|B413,B625y|BC301,BC415,BC312y|B605,B321,B512,B514,B516,B604,B608,B612,B617,B626|B416
+C|S06,S10|C11,C12|B414,B419|BC303,BC417g,B609|B610,B306,B313,B409,B503,B513,B607,B616,B621,B623,B624y|
+D|S03|C06,B410|B215,B221y|BC312,BC320,B603|B606,B318,B404,B504,B508,B613,B615,B625,B604y,B605y|
+E|S07|C07,C08|B302,B306y|BC309,BC422,B502|B622,B214,B216,B222,B515,B601,B602,B620b,B321y,B603y,B623y|B319
+A|S04,S08|C05,C10|B221,B419y|BC308,BC411,BC417y|B619,B310,B311,B511,B611,B614,B618,B624,B627,B616y|
+B|S05b,S09|C09,B206y|B413,B602y|BC301,BC415,BC309y|B512,B321,B514,B516,B604,B605,B608,B612,B617,B626|B416
+C|S06,S10|C11,C12|B414,B419|BC303,BC417,B621|B623,B306,B313,B409,B503,B513,B607,B609,B610,B616|
+D|S03|C06,B410|B215,B608y|BC312,BC320,BC301y|B615,B318,B404,B504,B508,B603,B606,B613,B625,B612y|
+E|S07|C07,C08|B302,B419y|BC309,BC422,BC303y|B601,B214,B216,B222,B502,B515,B602,B620b,B622,B321y,B409y|B319
+A|S04,S08|C05,C10|B221,B404y|BC308,BC411,B624|B627,B310,B311,B511,B611,B614,B618,B619,B616y,B621y|
+B|S05b,S09|C09,C07y|B413,B215y|BC301,BC415,B512|B608,B321,B514,B516,B604,B605,B612,B617,B626,B216y|B416
+C|S06,S10|C11,C12|B414,B419|BC303,BC417,B623|B607,B306,B313,B409,B503,B513,B609,B610,B616,B621|
+D|S03|C06,B410|B215,B626y|BC312,BC320,B625|B318,B404,B504,B508,B603,B606,B613,B615,B617y,B627y|
+E|S07|C07,C08|B302,B414y|BC309,BC422,BC303y|B620,B214,B216,B222,B502,B515,B601,B602,B622,B623y|B319
+A|S04,S08|C05,C10|B221,B625y|BC308,BC411,BC417y|B611,B310,B311,B511,B614,B618,B619,B624,B627,B306y|
+B|S05,S09|C09,B206y|B413,B302y|BC301,BC415,B514|B612,B321,B512,B516,B604,B605,B608,B617,B626,B222y|B416
+C|S06,S10|C11,C12|B414,B419|BC303,BC417,B409|B609,B306,B313,B503,B513,B607,B610,B616,B621,B623|
+D|S03|C06,B410|B215,B405y|BC312,BC320,BC301y|B603,B318,B404,B504,B508g,B606,B613,B615,B625,B608y,B612y|
+E|S07|C07,C08|B302,B503y|BC309,BC422,BC415y|B602,B214,B216,B222,B502,B515,B601,B620,B622,B409y|B319
+A|S04,S08|C05,C10|B221,B414y|BC308,BC411,BC417y|B618,B310,B311,B511,B611g,B614,B619,B624,B627,B404y,B621y|
+B|S05,S09|C09,C07y|B413,B302y|BC301,BC415,BC320y|B626,B321,B512,B514,B516,B604,B605,B608,B612,B617|B416
+C|S06,S10|C11,C12|B414,B419|BC303,BC417,B610|B616,B306,B313,B409,B503,B513,B607,B609,B621,B623|
+D|S03|C06,B410|B215,B221y|BC312,BC320,BC417y|B613,B318,B404,B504,B508,B603,B615,B606,B625,B310y|`;
+// Localizaciones: turno | sargento | cabo | control | conductor | bomberos | mant
+const L=`C|S06|C11|B414|BC303|B306,B409,B503,B513|
+D|S06|C06||BC312|B318,B404,B603,B613|
+E|S07|C07|B302|BC309|B602,B216,B222,B620|
+A|S04|C05||BC308|B310,B511,B618,B310|
+B|SB01|C09||BC301|B321,B514,B516,B604|
+C|SB01|C12||BC417|B513,B616,B623,B306|
+D|S03|B410|B215|BC320|B625,B318,B613,B603|
+E|S03|B206||BC422|B601,B602,B620,B222|B319
+A|S08|C10|B221|BC308|B619,B624,B627,B611|
+B|S09|B206|B413|BC301|B605,B608,B612,B617|B416
+C|S10|C11|B419|BC303|B409,B503,B616,B621|
+D|J00|C06|B405|BC312|B613,B625,B318,B404|
+E|SB02|C07|B405|BC309|B602,B222,B502,B601|
+A|S06|C05||BC308|B511,B611,B618,B619|
+B|S09|C09||BC301|B626,B321,B514,B516|
+C|S06|C12|B414|BC417|B621,B623,B306,B616|
+D|S06|B410||BC312|B603,B613,B404,B318|
+E|S03|C07||BC422|B602,B620,B214,B216|B319
+A|SB02|C10|B405|BC411|B624,B627,B310,B511|
+B||B206||BC415|B604,B605,B608,B612|
+C|S10|C11|B419|BC303|B503,B513,B409,B621|
+D|S03|C06|B215|BC312|B404,B603,B613,B625|
+E|S07|C07||BC309|B214,B502,B601,B216|
+A|S04|C05||BC308|B618,B619,B624,B627|
+B|S05|C09|B413|BC301|B617,B626,B321,B514|B416
+C|S06|C12||BC417|B623,B306,B409,B503|
+D|S06|B410||BC320|B318,B404,B603,B625|
+E||C07|B302|BC422|B214,B216,B502,B601|
+A|S08|C10|B221|BC411|B627,B310,B511,B624|
+B|S05|B206||BC415|B516,B604,B605,B608|B416
+C|S06|C11||BC303|B513,B616,B621,B623|`;
+const ROLES=['Sargentos','Cabos','Control','Conductores','Bomberos','Mantenimiento'];
+const parse=t=>t.trim().split('\n').map(line=>{const p=line.split('|');return{t:p[0],r:p.slice(1,7).map(x=>(x||'').split(',').filter(Boolean).map(s=>{const m=s.match(/^([A-Z]+\d+)([ybg]?)$/);return{c:m?m[1]:s,f:m?m[2]:''}}))}});
+const g=parse(G),l=parse(L);
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const now=new Date();
+const todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():0;
+let sel=todayD||1,me='';
+try{me=localStorage.getItem('guardias-mi-codigo')||''}catch(e){}
+const q=document.getElementById('q');q.value=me;
+const has=(day,code)=>day.r.some(a=>a.some(p=>p.c===code));
+// estado en guardia: g=ordinaria, r=red, v=vacaciones, b=libranza, ''=nada
+const st=(day,code)=>{const f=day.r.flat().filter(p=>p.c===code).map(p=>p.f);return f.includes('')?'g':f.includes('y')?'r':f.includes('b')?'v':f.includes('g')?'b':''};
+const hasR=(day,code)=>st(day,code)==='r';
+const ST={g:['mg','GUARDIA','mb','GUARD+LOC'],r:['mr','RED','mrl','RED+LOC'],v:['mv','VACACIONES','mvl','VAC+LOC'],b:['mlb','LIBRANZA','mlbl','LIBR+LOC']};
+function grid(){
+  const first=(new Date(2026,11,1).getDay()+6)%7;let h='';
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=31;d++){
+    const wd=new Date(2026,11,d).getDay(),s=me?st(g[d-1],me):'',inL=me&&has(l[d-1],me);
+    const mk=s?' '+ST[s][inL?2:0]:inL?' ml':(me?' dim':'');
+    const kt=s?ST[s][inL?3:1]:inL?'LOCALIZ.':'';
+    h+=`<button type="button" class="d${mk}${d===sel?' sel':''}${d===todayD?' today':''}${wd===0||wd===6?' we':''}" data-d="${d}" aria-label="${d} de diciembre, guardia turno ${g[d-1].t}, localización turno ${l[d-1].t}${kt?', '+kt:''}">
+      <span class="n">${d}</span>${kt?`<span class="k">${kt}</span>`:''}
+      <span class="t"><span class="tg">${g[d-1].t}</span><span class="tl">${l[d-1].t}</span></span></button>`;
+  }
+  document.getElementById('grid').innerHTML=h;
+  const m=document.getElementById('mine');
+  if(me){
+    const dg=[],dr=[],dv=[],db=[],dl=[];g.forEach((x,i)=>{const s=st(x,me);s==='g'?dg.push(i+1):s==='r'?dr.push(i+1):s==='v'?dv.push(i+1):s==='b'&&db.push(i+1)});l.forEach((x,i)=>has(x,me)&&dl.push(i+1));
+    const off=(dv.length?`<br><span class="sw" style="background:var(--b);vertical-align:-2px"></span> <span style="font-weight:600">Vacaciones (no trabaja):</span> ${dv.join(', ')}`:'')+(db.length?`<br><span class="sw" style="background:var(--g);vertical-align:-2px"></span> <span style="font-weight:600">Libranza (no trabaja):</span> ${db.join(', ')}`:'');
+    m.innerHTML=`<b>${esc(me)}</b> · ${new Set([...dg,...dr,...dl]).size} días de trabajo${off}<br><span class="sw dg" style="vertical-align:-2px"></span> <span style="color:var(--red);font-weight:600">Guardia:</span> ${dg.length?dg.join(', '):'ningún día'}<br><span class="sw" style="background:var(--y);vertical-align:-2px"></span> <span style="font-weight:600">Guardia de red:</span> ${dr.length?dr.join(', '):'ningún día'}<br><span class="sw dl" style="vertical-align:-2px"></span> <span style="color:var(--loc);font-weight:600">Localizado:</span> ${dl.length?dl.join(', '):'ningún día'}`;
+    m.classList.add('on');
+  }else m.classList.remove('on');
+}
+const TAG={y:['y','Red'],b:['b','Vac.'],g:['gr','Libr.']};
+function rows(day){
+  let n=0;const h=day.r.map((a,i)=>{
+    if(i===5&&!a.length)return'';
+    n+=i<5?a.length:0;
+    return `<div class="row"><span>${ROLES[i]}</span>${a.length?`<div class="chips">${a.map(p=>{const t=TAG[p.f];return `<button type="button" class="c${t?' '+t[0]:''}${p.c===me?' me':''}" data-c="${esc(p.c)}">${esc(p.c)}${t?`<em>${t[1]}</em>`:''}</button>`}).join('')}</div>`:'<div class="none">Sin asignar</div>'}</div>`;
+  }).join('');
+  return{h,n};
+}
+function detail(){
+  const wd=new Date(2026,11,sel).getDay();
+  document.getElementById('dt').textContent=`${DIAS[wd][0].toUpperCase()+DIAS[wd].slice(1)} ${sel} de diciembre`;
+  const a=rows(g[sel-1]),b=rows(l[sel-1]);
+  document.getElementById('gr').innerHTML=a.h;document.getElementById('lr').innerHTML=b.h;
+  document.getElementById('gt').textContent=`Turno ${g[sel-1].t} · ${a.n} en planilla`;
+  document.getElementById('lt').textContent=`Turno ${l[sel-1].t} · ${b.n} en planilla`;
+}
+function render(){grid();detail()}
+function setMe(v){me=(v||'').trim().toUpperCase();q.value=me;try{me?localStorage.setItem('guardias-mi-codigo',me):localStorage.removeItem('guardias-mi-codigo')}catch(e){}render()}
+function go(d){sel=Math.min(31,Math.max(1,d));render()}
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.d');if(b){go(+b.dataset.d);if(innerWidth<900)document.querySelector('.det').scrollIntoView({behavior:'smooth',block:'start'})}});
+document.querySelector('.det').addEventListener('click',e=>{const c=e.target.closest('.c');if(c)setMe(c.dataset.c===me?'':c.dataset.c)});
+document.getElementById('pv').addEventListener('click',()=>go(sel-1));
+document.getElementById('nx').addEventListener('click',()=>go(sel+1));
+document.getElementById('clr').addEventListener('click',()=>setMe(''));
+q.addEventListener('input',()=>setMe(q.value));
+document.addEventListener('keydown',e=>{if(e.target===q)return;if(e.key==='ArrowLeft')go(sel-1);if(e.key==='ArrowRight')go(sel+1)});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
- "name": "Nómina Bomberos",
- "short_name": "Nómina",
- "description": "Calculadora personal de nómina para bomberos (no oficial)",
+ "name": "App Bomberos",
+ "short_name": "Bomberos",
+ "description": "Nómina, RED y cuadrante de guardias para bomberos (no oficial)",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
