@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guardias diciembre 2026</title>
+<title>Cuadrante de guardias</title>
 <meta name="claude:search" content="Calendario interactivo de diciembre de 2026 con las guardias ordinarias y las localizaciones de 24 horas de un parque de bomberos. Al pulsar un día se ve quién está de guardia y quién localizado, por categorías, con colores para guardia de red, vacaciones y libranzas. Permite buscar un código para marcar sus días en el mes.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -29,13 +29,16 @@ button,input{font:inherit;color:inherit}
 .top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 .top h1{font-size:clamp(30px,6vw,44px);text-wrap:balance}
 .top p{margin:4px 0 0;opacity:.85;font-size:14px}
+.mnav{display:flex;align-items:center;gap:10px}
+.mnav button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-size:24px;cursor:pointer;flex:none}
+.mnav button:disabled{opacity:.3;cursor:default}
 .find{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .find label{font-size:14px;opacity:.9}
 .find input{width:120px;height:44px;border-radius:10px;border:0;padding:0 12px;font-size:16px;text-transform:uppercase;background:#fff;color:#18181b}
 .find button{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;padding:0 12px;cursor:pointer}
 </style>
 <header class="top"><div class="in">
-  <div><h1>Diciembre 2026 · Guardias y localizaciones</h1><p>Pulsa un día para ver quién entra de guardia y quién queda localizado.</p></div>
+  <div><div class="mnav"><button id="mp" type="button" aria-label="Mes anterior">‹</button><h1 id="mt">Diciembre 2026</h1><button id="mn" type="button" aria-label="Mes siguiente">›</button></div><p>Guardias y localizaciones. Pulsa un día para ver quién entra de guardia y quién queda localizado.</p></div>
   <div class="find"><label for="q">Marcar código</label><input id="q" placeholder="B306" maxlength="6" autocomplete="off"><button id="clr" type="button">Quitar</button></div>
 </div></header>
 
@@ -93,8 +96,9 @@ button,input{font:inherit;color:inherit}
     <span><span class="sw" style="background:var(--redsoft);border:1px solid var(--red)"></span>Turno guardia</span>
     <span><span class="sw" style="background:var(--locsoft);border:1px solid var(--loc)"></span>Turno localización</span>
     <span><span class="sw" style="background:var(--y)"></span>Red</span>
-    <span><span class="sw" style="background:var(--b)"></span>Vacaciones</span>
-    <span><span class="sw" style="background:var(--g)"></span>Libranza</span>
+    <span><span class="sw" style="background:var(--b)"></span><span id="lgb">Vacaciones</span></span>
+    <span><span class="sw" style="background:var(--g)"></span><span id="lgg">Libranza</span></span>
+    <span><span class="sw" style="background:#d6d6d6"></span>Sin red</span>
     <span><span class="sw" style="background:var(--o)"></span>Retén</span>
   </div>
   <div class="mine" id="mine"></div>
@@ -126,6 +130,7 @@ button,input{font:inherit;color:inherit}
 .c.y{background:#fff4c2;border-color:var(--y);color:#3d3000}.c.y em{background:var(--y);color:#3d3000}
 .c.b{background:#dbe6ff;border-color:var(--b);color:#0b2a6b}.c.b em{background:var(--b);color:#fff}
 .c.gr{background:#dcf5e3;border-color:var(--g);color:#0b3d1c}.c.gr em{background:var(--g);color:#fff}
+.c.n{background:#ececec;border-color:#bdbdbd}.c.n em{background:#9e9e9e;color:#fff}
 .c.me{outline:3px solid var(--ink);outline-offset:1px}
 .none{color:var(--mute);font-size:14px;padding-top:6px}
 .note{font-size:13px;color:var(--mute);margin:0}
@@ -137,14 +142,141 @@ button,input{font:inherit;color:inherit}
   <div class="box o" id="rb" hidden><div class="bh"><h3>Retenes</h3><small id="rt"></small></div><div class="rows" id="rr"></div></div>
   <div class="box x" id="xb" hidden><div class="bh"><h3>RED fuera del cuadrante</h3><small id="xt"></small></div><div class="rows"><div class="chips" id="xr" style="padding:10px 0"></div><p class="note" style="margin:6px 0 4px">Sacado del PDF de horas extra (pestaña RED). Son guardias avisadas aparte, por SMS, que no salen en la planilla.</p></div></div>
   <div class="box l"><div class="bh"><h3>Localizados (24 h)</h3><small id="lt"></small></div><div class="rows" id="lr"></div></div>
-  <p class="note">Transcrito de las planillas de guardias ordinarias y localizaciones de diciembre 2026 (firmadas el 21 de octubre). Ante cualquier duda, manda el cuadrante oficial y el libro de guardia. Las localizaciones no siempre coinciden con el día siguiente a la guardia. Toca un código para marcar sus días en el mes.</p>
+  <p class="note" id="foot"></p>
 </section>
 </main>
 
 <script>
 {
-// Guardias: turno | sargentos | cabos | control | conductores | bomberos | mant   (sufijo y=red, b=vacaciones, g=libranza)
-const G=`D|S03|C06,B410|B215,B514y|BC312,BC320,B318|B625,B404,B504,B508,B603,B606,B613,B615,B321y,B516y|
+// Un mes por planilla del tablón. Guardias: turno|sargentos|cabos|control|conductores|bomberos|mant · Localizaciones: turno|sargento|cabo|control|conductor|bomberos|mant
+// Sufijos: y=red, b=azul (vacaciones/paternidad), g=libranza, n=sin red
+const MESES={
+'2026-10':{firma:'28 de agosto de 2026',leg:{b:'Paternidad',g:'Libranza solicitada'},notas:['C05 de baja','B422 de baja'],
+G:`C|S06,S10|C11,C12|B414,B419|BC303,BC308y,B623|B409,B306,B313,B503,B513,B607,B609,B610,B616,B621|
+D|S03|C06,B410|B215,B413y|BC312,BC320,B624y|B318,B404,B504,B508,B603,B606,B613,B615,B625,B514y|
+E|S07|C07,C08|B302,B609y|BC303y,BC415y,B604y|B502,B214,B216,B222,B515,B601,B602,B620,B622,B616y|B319
+A|S04,S08|C07y,C10|B414y,B405y|BC308,BC312y,BC320y|B611,B310,B311,B511,B614,B618,B619,B624,B627g,B503y,B513y|
+B|S05,S09|C09,C08y|B413,B603y|BC415,B601y,B613y|B514,B321,B512,B604,B605,B608,B612,B617,B626,B515y|B416
+C|S06,S10|C11,C12|B414,B419|BC303,BC308y,B621|B607,B306,B313,B409,B503,B513,B609,B610,B616,B623|
+D|S03|C06,B410|B215,B605y|BC312,B619y,BC320|B508,B318,B404,B504,B603,B606,B613,B615,B625,B514y|
+E|S07|C07,C08|B302,B604y|BC303y,B609y,B623y|B601,B214,B216,B222,B502,B515,B602,B620,B622,B608y|B319
+A|S04,S08|C11y,C10|B414y,B313y|BC308,BC320y,B606y|B614,B310,B311,B511,B611,B618,B619,B624,B627,B513y|
+B|S05,S09|C09,C08y|B413,B613y|BC415,BC312y,B602y|B604,B321,B512,B514,B605,B608,B612,B617,B626,B622y|B416
+C|S06,S10|C11,C12|B414,B419|BC303,B601y,B616|B609,B306,B313,B409,B503,B513,B607,B610,B621,B623|
+D|S03|C06,B410|B215,B413y|BC312,BC308y,B612y|B603,B318,B404g,B504g,B508g,B606,B613,B615,B625,B511y|
+E|S07|C07,C08|B302,B609y|BC415y,B620,B622|B602,B216,B222,B502,B515,B601,B409y,B616y,B621y,B623y|B319
+A|S04,S08|C12y,C10|B215y,B625y|BC308,BC312y,B607y|B618,B310,B511,B611,B614,B619,B624,B627,B513y,B613y|
+B|S05,S09|C09,C06y|B413,B302y|BC415,B318y,B603y|B605,B321,B512,B514,B604,B608,B612,B617,B626,B606y|B416
+C|S06,S10|C11,C12|B414,B419|B607,B609,B502y|B610,B306,B313,B409,B503,B513,B616,B621,B623,B216y|
+D|S03|C06,B410|B215,B405y|BC312,B612y,B617y|B606,B318,B404,B504,B508,B603,B613,B615,B625,B619y|
+E|S07|C07,C08|B302,B413y|BC402y,B502,B602|B620,B216,B222,B515,B601,B622,B503y,B605y,B608y,B623y|B319
+A|S04,S08|C11y,C10|B215y,B313y|BC308,B624,B627|B619,B310,B511,B611,B614,B618,B313y,B607y,B616y,B621y|
+B|S05,S09|C09,C08y|B413,B302y|BC415,BC312y,B603y|B608,B321,B512,B514,B604,B605,B612,B617,B626,B216y,B625y|B416
+C|S06,S10|C11,C12|B414,B419|BC309y,B607,B623|B616,B306,B313,B409,B503,B513,B609,B610,B621,B222y|
+D|S03|C06,B410|B215,B221y|BC312,B619y,B608y|B613,B318,B404,B504,B508,B603,B606,B615,B625,B612y|
+E|S07|C07,C08|B302,B605y|BC309,BC402y,B626y|B622,B216,B222,B502,B515,B601,B602,B620,B617y,B623y|B319
+A|S04,S08|B410y,C10|B221,B215y|BC308,BC411,B610y|B624,B310,B511,B611,B614,B618,B619,B627,B609y,B613y|
+B|S05,S09|C09,C07y|B413,B302y|BC415,B604,B603y|B612,B321,B512,B514,B516,B605,B608,B617,B626,B216y,B622y|B416
+C|S06,S10|C11,C12|B414,B419|BC309y,B610,B621|B623,B306,B313,B409,B503,B513,B607,B609,B616,B515y|
+D|S03|C06,B410|B215,B221y|BC312,B624y,B613|B625,B318,B404,B504,B508,B603,B606,B615,B514y,B516y|
+E|S07|C07,C08|B302,B605y|BC309,B610y,B612y|B502,B216,B222,B515,B601,B602,B620,B622,B604y,B626y|B319
+A|S04,S08|C11y,C10|B221,B409y|BC308,BC411,B621y|B627,B310,B511,B611,B614,B618,B619,B624,B503y,B616y|
+B|S05,S09|C09,C07y|B413,B302y|BC415,B604,B502y|B612,B321,B512,B514,B516,B605,B608,B617,B626,B222y|B416
+C|S06,S10|C11,C12|B414,B419|BC309y,B610,B621|B623,B306,B313,B409,B503,B513,B607,B609,B616,B602y|`,
+L:`B|S05|C09||BC415|B604,B605,B612,B617|B416
+C|S06|C11|B414|BC303|B313,B409,B503,B607|
+D|J00|C06||BC320|B318,B404,B606,B625|
+E|J00|C01|B405|B622|B214,B516,B222,B502|
+A|S04|C11||BC308|B511,B618,B624,B627|
+B|S09|B206|B413|B514|B604,B612,B617,B626|
+C|S10|C12||BC303|B513,B609,B610,B621|
+D|S03|B410|B215|BC320|B318,B504,B606,B613|
+E|S05|C08|B302|BC402|B214,B222,B502,B515|B319
+A|SB01|C01||BC308|B514,B614,B624,B627|
+B|SB01|C08||BC415|B514,B604,B605,B608|
+C|SB01|C11||B623|B313,B503,B513,B607|
+D|S03|C11|B215|BC312|B404,B606,B613,B623|
+E|S07|C07|B302|B601|B515,B601,B602,B620|
+A|S08|C12||BC308|B310,B511,B611,B618|
+B|S04|B206||BC402|B608,B612,B617,B626|B416
+C|SB02|C12||B609|B513,B610,B616,B621|
+D|SB02|B410|B405|BC312|B318,B409,B613,B625|
+E|S07|C08|B302|B502|B222,B515,B620,B622|B319
+A|S04|C10||BC308|B310,B511,B611,B618|
+B|S05|C09|B413|BC415|B514,B604,B605,B608|
+C|S06|C11|B414|B623|B313,B313,B409,B621|
+D|S03|C06|B215|BC312|B603,B606,B613,B625|
+E|SB02|C07||BC309|B216,B222,B502,B515|
+A|S08|B410|B221|BC411|B618,B619,B624,B627|
+B|S09|B206||BC402|B516,B612,B617,B626|B416
+C|S10|C12||B609|B513,B616,B621,B623|
+D|S09|B410|B215|BC312|B603,B606,B613,B625|
+E|S07|C08|B302|BC309|B601,B602,B620,B622|B319
+A|S04|C10|B221|BC411|B611,B619,B624,B627|
+B|J00|C08||BC415|B514,B604,B605,B608|`},
+'2026-11':{firma:'29 de septiembre de 2026',leg:{b:'Vacaciones',g:'Libranza'},notas:['B422 de baja de larga duración'],
+G:`D|S03|C06,B410|B215,B413y|BC312,BC320,BC415y|B508n,B318,B404,B504n,B603,B606,B613,B615n,B625,B321y|
+E|S07|C07,C08|B302,B414y|BC309,B623y,B502|B601,B214b,B216,B222,B515,B602,B620,B622,B306y,B313y,B616y|B319
+A|S04,S08|C05,C10|B221,B215y|BC308,BC411,B310|B611,B311n,B511,B614n,B618,B619,B624,B627,B409y,B621y|
+B|S05,S09|C09,C06y|B413,B302y|BC301b,BC415,BC312y|B512n,B514,B321,B516,B604,B605,B608,B612,B617,B626,B606y|B416
+C|S06,S10|C11,C12|B414,B419|BC303b,BC417b,B621|B623,B306,B313,B409,B503,B513,B607n,B609n,B610n,B616,B222y,B515y|
+D|S03|C06,B410|B215,B221y|BC312,BC320,B508n|B603,B318,B404,B504n,B606,B613,B615n,B625,B321y,B604y|
+E|S07|C07,C08|B302,B414y|BC309,B623y,B601|B602,B214,B216,B222,B502,B515,B620,B622,B306y,B313y|B319
+A|S04,S08|C05,C10|B221,B405y|BC308,BC411,B611|B614n,B310,B311n,B511,B618,B619,B624,B627,B409y,B503y|
+B|S05,S09|C09,C07y|B413,B302y|BC301b,BC415,B514|B604,B321,B512n,B516,B605,B608,B612,B617,B626,B318y,B613y|B416
+C|S06,S10|C11,C12|B414,B419|BC303b,BC417b,B623|B621,B306,B313,B409,B503,B513,B607n,B609n,B610n,B616,B505y,B601y|
+D|S03|C06,B410|B215,B413y|BC312,BC320,BC301y|B603,B606,B318,B404,B504n,B508n,B613,B615n,B625,B612y|
+E|S07|C07,C08|B302,B414y|BC309,BC415y,B602|B620,B214,B216,B222,B502,B515,B601,B622,B306y,B313y|B319
+A|S04,S08|C05,C10|B221,B215y|BC308,BC411,B614n|B618,B310,B311n,B511,B611,B619,B624,B627,B513y,B609y|
+B|S05,S09g|C09,C06y|B413,B405y|BC301,BC415,B604|B605,B321,B512n,B514,B516,B608,B612,B617,B626,B318y|B416
+C|S06,S10|C11,C12|B414,B419|BC303b,BC417,B409|B607n,B306,B313,B503,B513,B609n,B610n,B616,B621,B623,B622y|
+D|S03|C06,B410|B215,B221y|BC312,BC320,BC415y|B606,B613,B318,B404,B504n,B508n,B603,B615n,B625,B617y|
+E|S07|C07,C08|B302,B413y|BC309,B602,B620|B622,B214,B216,B222,B502,B515,B601,B313y,B306y,B616y|B319
+A|S04,S08|C05,C10|B221,B419y|BC308,BC411,B618|B619,B310,B311n,B511,B611,B614n,B624,B627,B513y,B621y|
+B|S05,S09g|C09,C08y|B413,B302y|BC301,BC415,B605|B608,B321,B512n,B514,B516,B604,B612,B617,B626,B404y|B416
+C|S06,S10g|C11,C12|B414b,B419|BC303b,BC417,B607n|B609n,B306,B313,B409,B503,B513,B610n,B616,B621,B623,BC309y|
+D|S03|C06,B410|B215,B413y|BC312,BC320,B615n|B625,B318,B404,B504n,B508n,B603,B606,B613,B321y,B612y|
+E|S07|C07,C08|B302,B405y|BC309,BC417y,B622|B502,B214,B216,B222,B515,B601,B602,B620,B306y,B313y|B319
+A|S04,S08|C05,C10|B221,B215y|BC308,BC411,B619|B624,B310,B311n,B511,B611,B614n,B618,B627,B513y,B621y|
+B|S05g,S09|C09,C07y|B413,B419y|BC301,BC415,B608|B612,B321,B512n,B514,B516,B604,B605,B617,B626,B603y|B416
+C|S06,S10|C11,C12|B414b,B419|BC303,BC417,B609n|B610n,B306,B313,B409,B503,B513,B607n,B616,B621,B623|
+D|S03|C06,B410|B215,B221y|BC312,BC320,B625|B318,B404,B504n,B508n,B603,B606,B613,B615n,B321y,B604y|
+E|S07|C07,C08|B302,B413y|BC309,BC303y,B502|B601,B214,B216,B222,B515,B602,B620,B622,B306y,B313y|B319
+A|S04,S08|C05,C10|B221,B419y|BC308,BC411,B624|B627,B310,B311n,B511,B611,B614n,B618,B619,B513y,B609y|
+B|S05g,S09|C09,C08y|B413,B405y|BC301,BC415,B617|B626,B321,B512n,B514,B516,B604,B605,B608,B612,B404y|B416
+C|S06,S10|C11,C12|B414b,B419|BC303,BC417,B610n|B621,B306,B313,B409,B503,B513,B607n,B609n,B616,B623|`,
+L:`C|S06|C11|B414|BC402|B306,B313,B409,B616|
+D||C06|B215|BC312|B318,B404,B603,B606|
+E|S07|C07||BC309|B214,B216,B222,B502|
+A|S04|C05|B221|BC308|B310,B511,B611,B618|
+B|S05|C09|B413|BC415|B321,B514,B516,B604|B416
+C|S06|C12|B414|BC402|B513,B616,B621,B623|
+D|J00|B410|B405|BC320|B318,B404,B613,B625|
+E|J00|C08||B622|B515,B601,B602,B620|
+A|S08|C10||BC411|B611,B619,B624,B627|
+B|S09|B206||BC415|B605,B608,B612,B617|
+C|S10|C11||BC417|B306,B313,B409,B503|
+D|S03|C06|B215|BC312|B603,B606,B613,B625|B319
+E||C07|B302|BC309|B214,B216,B222,B502|
+A|SB01|C05||BC308|B511,B611,B618,B627|
+B|SB01|C09||BC415|B321,B604,B617,B626|
+C|S06|C12|B419|BC417|B513,B616,B621,B623|
+D|S06|B410||BC320|B318,B404,B603,B606|
+E||C08|B302|B620|B515,B601,B602,B622|
+A|S04|C10|B221|BC411|B618,B619,B624,B627|
+B|S05|B206|B413|BC301|B604,B605,B608,B612|B416
+C|SB02|C11|B405|BC417|B306,B313,B409,B503|
+D|SB02|B410||BC312|B603,B606,B613,B625|
+E|S07|C07|B302|BC309|B214,B516,B222,B502|
+A|S08|C05|B221|BC308|B310,B511,B611,B618|
+B|S09|C07||BC301|B514,B516,B617,B626|
+C|S10|C12|B419|BC303|B513,B616,B621,B623|
+D|S03|B410|B215|BC320|B318,B404,B613,B625|B319
+E|SB01|C08||B601|B502,B515,B602,B620|
+A|S04|C05||BC411|B310,B619,B624,B627|
+B||C05|B413|BC301|B321,B604,B608,B612|`},
+'2026-12':{firma:'21 de octubre de 2026',leg:{b:'Vacaciones',g:'Libranza'},notas:[],
+G:`D|S03|C06,B410|B215,B514y|BC312,BC320,B318|B625,B404,B504,B508,B603,B606,B613,B615,B321y,B516y|
 E|S07|C07,C08|B302,B306y|BC309,BC422,B502|B601,B214,B216,B222,B515,B602,B620b,B622,B513y,B621y,B623y|B319
 A|S04,S08|C05,C10|B221,B419y|BC308,BC411,BC303y|B611,B310,B311,B511,B614,B618,B619,B624,B627,B318y|
 B|S05b,S09|C09,C06y|B413,B216y|BC301,BC415,BC309y|B604,B321,B512,B516,B516,B605,B608,B612,B617,B626|B416
@@ -174,9 +306,8 @@ E|S07|C07,C08|B302,B503y|BC309,BC422,BC415y|B602,B214,B216,B222,B502,B515,B601,B
 A|S04,S08|C05,C10|B221,B414y|BC308,BC411,BC417y|B618,B310,B311,B511,B611g,B614,B619,B624,B627,B404y,B621y|
 B|S05,S09|C09,C07y|B413,B302y|BC301,BC415,BC320y|B626,B321,B512,B514,B516,B604,B605,B608,B612,B617|B416
 C|S06,S10|C11,C12|B414,B419|BC303,BC417,B610|B616,B306,B313,B409,B503,B513,B607,B609,B621,B623|
-D|S03|C06,B410|B215,B221y|BC312,BC320,BC417y|B613,B318,B404,B504,B508,B603,B615,B606,B625,B310y|`;
-// Localizaciones: turno | sargento | cabo | control | conductor | bomberos | mant
-const L=`C|S06|C11|B414|BC303|B306,B409,B503,B513|
+D|S03|C06,B410|B215,B221y|BC312,BC320,BC417y|B613,B318,B404,B504,B508,B603,B615,B606,B625,B310y|`,
+L:`C|S06|C11|B414|BC303|B306,B409,B503,B513|
 D|S06|C06||BC312|B318,B404,B603,B613|
 E|S07|C07|B302|BC309|B602,B216,B222,B620|
 A|S04|C05||BC308|B310,B511,B618,B310|
@@ -206,59 +337,70 @@ D|S06|B410||BC320|B318,B404,B603,B625|
 E||C07|B302|BC422|B214,B216,B502,B601|
 A|S08|C10|B221|BC411|B627,B310,B511,B624|
 B|S05|B206||BC415|B516,B604,B605,B608|B416
-C|S06|C11||BC303|B513,B616,B621,B623|`;
+C|S06|C11||BC303|B513,B616,B621,B623|`}
+};
 const ROLES=['Sargentos','Cabos','Control','Conductores','Bomberos','Mantenimiento'];
-const parse=t=>t.trim().split('\n').map(line=>{const p=line.split('|');return{t:p[0],r:p.slice(1,7).map(x=>(x||'').split(',').filter(Boolean).map(s=>{const m=s.match(/^([A-Z]+\d+)([ybg]?)$/);return{c:m?m[1]:s,f:m?m[2]:''}}))}});
-const g=parse(G),l=parse(L);
+const parse=t=>t.trim().split('\n').map(line=>{const p=line.split('|');return{t:p[0],r:p.slice(1,7).map(x=>(x||'').split(',').filter(Boolean).map(s=>{const m=s.match(/^([A-Z]+\d+)([ybgn]?)$/);return{c:m?m[1]:s,f:m?m[2]:''}}))}});
+const MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const KEYS=Object.keys(MESES).sort();
+let ym,g,l,Y,M,ND,LEG,MES;
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const now=new Date();
-const todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():0;
-let sel=todayD||1,me='';
+const isToday=d=>now.getFullYear()===Y&&now.getMonth()===M-1&&now.getDate()===d;
+let sel=1,me='';
+function setMonth(k){ym=k;const m=MESES[k];g=parse(m.G);l=parse(m.L);Y=+k.slice(0,4);M=+k.slice(5);ND=new Date(Y,M,0).getDate();LEG=m.leg;MES=MN[M-1];
+  ST.v[1]=LEG.b.toUpperCase();ST.v[3]=LEG.b.slice(0,4).toUpperCase()+'.+LOC';TAG.b[1]=LEG.b.slice(0,4)+'.';
+  sel=(now.getFullYear()===Y&&now.getMonth()===M-1)?now.getDate():Math.min(sel,ND);
+  document.getElementById('mt').textContent=MES[0].toUpperCase()+MES.slice(1)+' '+Y;
+  document.getElementById('lgb').textContent=LEG.b;document.getElementById('lgg').textContent=LEG.g;
+  document.getElementById('mp').disabled=KEYS.indexOf(k)===0;document.getElementById('mn').disabled=KEYS.indexOf(k)===KEYS.length-1;
+  document.getElementById('foot').textContent=`Transcrito de las planillas de guardias ordinarias y localizaciones de ${MES} de ${Y} (firmadas el ${m.firma}).${m.notas.length?' Notas de la planilla: '+m.notas.join('; ')+'.':''} Ante cualquier duda, manda el cuadrante oficial y el libro de guardia. Las localizaciones no siempre coinciden con el día siguiente a la guardia. Toca un código para marcar sus días en el mes.`;
+  try{localStorage.setItem('guardias-mes',k)}catch(e){}}
 try{me=localStorage.getItem('guardias-mi-codigo')||''}catch(e){}
 const q=document.getElementById('q');q.value=me;
 const has=(day,code)=>day.r.some(a=>a.some(p=>p.c===code));
 // estado en guardia: g=ordinaria, r=red, v=vacaciones, b=libranza, ''=nada
 // Retenes y servicios de prevención (fotos del tablón)
 const RET=[
- {d:22,h:'16:30',lugar:'En el parque',nom:'Prevención Papá Noel · Navidad 2026',v:[['BUL-2',['C11','BC320','B604','B621','B513','B321']],['UPC-2',['BC411','B612']]]}
+ {ym:'2026-12',d:22,h:'16:30',lugar:'En el parque',nom:'Prevención Papá Noel · Navidad 2026',v:[['BUL-2',['C11','BC320','B604','B621','B513','B321']],['UPC-2',['BC411','B612']]]}
 ];
-const retDay=d=>RET.filter(r=>r.d===d);
+const retDay=d=>RET.filter(r=>r.ym===ym&&r.d===d);
 const inRet=(d,c)=>retDay(d).find(r=>r.v.some(v=>v[1].includes(c)));
 // RED extra (PDF de la pestaña RED de la app): guardias que no salen en el cuadrante
-function redP(){try{const R=window.parent!==window&&window.parent.REDD;return R&&R.yrs&&R.yrs['2026']?R.yrs['2026'].p:null}catch(e){return null}}
-function rx(d){const P=redP();if(!P)return[];const k='12-'+String(d).padStart(2,'0'),gd=g[d-1],o=[];
+function redP(){try{const R=window.parent!==window&&window.parent.REDD;return R&&R.yrs&&R.yrs[String(Y)]?R.yrs[String(Y)].p:null}catch(e){return null}}
+function rx(d){const P=redP();if(!P)return[];const k=String(M).padStart(2,'0')+'-'+String(d).padStart(2,'0'),gd=g[d-1],o=[];
   Object.keys(P).forEach(c=>{if(has(gd,c))return;(P[c].e||[]).forEach(e=>{if(e[0]===k&&'gsrf'.includes(e[2])&&!(e[2]==='r'&&inRet(d,c)))o.push({c,n:P[c].n||'',h:e[1],t:e[2]})})});
   return o.sort((a,b)=>(a.t==='g'?0:1)-(b.t==='g'?0:1)||a.c.localeCompare(b.c))}
-const st0=(day,code)=>{const f=day.r.flat().filter(p=>p.c===code).map(p=>p.f);return f.includes('')?'g':f.includes('y')?'r':f.includes('b')?'v':f.includes('g')?'b':''};
+const st0=(day,code)=>{const f=day.r.flat().filter(p=>p.c===code).map(p=>p.f);return f.some(x=>x===''||x==='n')?'g':f.includes('y')?'r':f.includes('b')?'v':f.includes('g')?'b':''};
 const st=(day,code)=>{const s=st0(day,code);if(s)return s;const d=g.indexOf(day)+1;return d&&rx(d).some(x=>x.c===code)?'r':''};
 const hasR=(day,code)=>st(day,code)==='r';
 const ST={g:['mg','GUARDIA','mb','GUARD+LOC'],r:['mr','RED','mrl','RED+LOC'],v:['mv','VACACIONES','mvl','VAC+LOC'],b:['mlb','LIBRANZA','mlbl','LIBR+LOC']};
 function grid(){
-  const first=(new Date(2026,11,1).getDay()+6)%7;let h='';
+  const first=(new Date(Y,M-1,1).getDay()+6)%7;let h='';
   for(let i=0;i<first;i++)h+='<div></div>';
-  for(let d=1;d<=31;d++){
-    const wd=new Date(2026,11,d).getDay(),s=me?st(g[d-1],me):'',inL=me&&has(l[d-1],me);
+  for(let d=1;d<=ND;d++){
+    const wd=new Date(Y,M-1,d).getDay(),s=me?st(g[d-1],me):'',inL=me&&has(l[d-1],me);
     const mk=s?' '+ST[s][inL?2:0]:inL?' ml':(me?' dim':'');
     const rt=me&&inRet(d,me);
     let kt=s?ST[s][inL?3:1]:inL?'LOCALIZ.':'';
     const mk2=rt?(mk.trim()&&mk!==' dim'?mk+' ret':' mt'):mk;
     kt=rt?(kt?kt+' +RET '+rt.h:'RETÉN '+rt.h):kt;
-    h+=`<button type="button" class="d${mk2}${d===sel?' sel':''}${d===todayD?' today':''}${wd===0||wd===6?' we':''}" data-d="${d}" aria-label="${d} de diciembre, guardia turno ${g[d-1].t}, localización turno ${l[d-1].t}${kt?', '+kt:''}">
+    h+=`<button type="button" class="d${mk2}${d===sel?' sel':''}${isToday(d)?' today':''}${wd===0||wd===6?' we':''}" data-d="${d}" aria-label="${d} de ${MES}, guardia turno ${g[d-1].t}, localización turno ${l[d-1].t}${kt?', '+kt:''}">
       <span class="n">${d}</span>${kt?`<span class="k">${kt}</span>`:''}
       <span class="t"><span class="tg">${g[d-1].t}</span><span class="tl">${l[d-1].t}</span></span></button>`;
   }
   document.getElementById('grid').innerHTML=h;
   const m=document.getElementById('mine');
   if(me){
-    const dt=[];for(let d=1;d<=31;d++){const r=inRet(d,me);if(r)dt.push(d+' ('+r.h+')')}
+    const dt=[];for(let d=1;d<=ND;d++){const r=inRet(d,me);if(r)dt.push(d+' ('+r.h+')')}
     const dg=[],dr=[],dv=[],db=[],dl=[];g.forEach((x,i)=>{const s=st(x,me);s==='g'?dg.push(i+1):s==='r'?dr.push(i+1):s==='v'?dv.push(i+1):s==='b'&&db.push(i+1)});l.forEach((x,i)=>has(x,me)&&dl.push(i+1));
-    const off=(dv.length?`<br><span class="sw" style="background:var(--b);vertical-align:-2px"></span> <span style="font-weight:600">Vacaciones (no trabaja):</span> ${dv.join(', ')}`:'')+(db.length?`<br><span class="sw" style="background:var(--g);vertical-align:-2px"></span> <span style="font-weight:600">Libranza (no trabaja):</span> ${db.join(', ')}`:'');
+    const off=(dv.length?`<br><span class="sw" style="background:var(--b);vertical-align:-2px"></span> <span style="font-weight:600">${esc(LEG.b)} (no trabaja):</span> ${dv.join(', ')}`:'')+(db.length?`<br><span class="sw" style="background:var(--g);vertical-align:-2px"></span> <span style="font-weight:600">Libranza (no trabaja):</span> ${db.join(', ')}`:'');
     m.innerHTML=`<b>${esc(me)}</b> · ${new Set([...dg,...dr,...dl,...dt.map(x=>parseInt(x))]).size} días de trabajo${off}<br><span class="sw dg" style="vertical-align:-2px"></span> <span style="color:var(--red);font-weight:600">Guardia:</span> ${dg.length?dg.join(', '):'ningún día'}<br><span class="sw" style="background:var(--y);vertical-align:-2px"></span> <span style="font-weight:600">Guardia de red:</span> ${dr.length?dr.join(', '):'ningún día'}<br><span class="sw dl" style="vertical-align:-2px"></span> <span style="color:var(--loc);font-weight:600">Localizado:</span> ${dl.length?dl.join(', '):'ningún día'}${dt.length?`<br><span class="sw" style="background:var(--o);vertical-align:-2px"></span> <span style="font-weight:600">Retén:</span> ${dt.join(', ')}`:''}`;
     m.classList.add('on');
   }else m.classList.remove('on');
 }
-const TAG={y:['y','Red'],b:['b','Vac.'],g:['gr','Libr.']};
+const TAG={y:['y','Red'],b:['b','Vac.'],g:['gr','Libr.'],n:['n','Sin red']};
 function rows(day){
   let n=0;const h=day.r.map((a,i)=>{
     if(i===5&&!a.length)return'';
@@ -268,8 +410,8 @@ function rows(day){
   return{h,n};
 }
 function detail(){
-  const wd=new Date(2026,11,sel).getDay();
-  document.getElementById('dt').textContent=`${DIAS[wd][0].toUpperCase()+DIAS[wd].slice(1)} ${sel} de diciembre`;
+  const wd=new Date(Y,M-1,sel).getDay();
+  document.getElementById('dt').textContent=`${DIAS[wd][0].toUpperCase()+DIAS[wd].slice(1)} ${sel} de ${MES}`;
   const a=rows(g[sel-1]),b=rows(l[sel-1]);
   document.getElementById('gr').innerHTML=a.h;document.getElementById('lr').innerHTML=b.h;
   document.getElementById('gt').textContent=`Turno ${g[sel-1].t} · ${a.n} en planilla`;
@@ -284,7 +426,10 @@ function detail(){
 }
 function render(){grid();detail()}
 function setMe(v){me=(v||'').trim().toUpperCase();q.value=me;try{me?localStorage.setItem('guardias-mi-codigo',me):localStorage.removeItem('guardias-mi-codigo')}catch(e){}render()}
-function go(d){sel=Math.min(31,Math.max(1,d));render()}
+function go(d){if(d<1){const i=KEYS.indexOf(ym);if(i>0){setMonth(KEYS[i-1]);sel=ND}else sel=1}else if(d>ND){const i=KEYS.indexOf(ym);if(i<KEYS.length-1){setMonth(KEYS[i+1]);sel=1}else sel=ND}else sel=d;render()}
+function mon(dir){const i=KEYS.indexOf(ym)+dir;if(i<0||i>=KEYS.length)return;setMonth(KEYS[i]);if(!isToday(sel))sel=1;render()}
+document.getElementById('mp').addEventListener('click',()=>mon(-1));
+document.getElementById('mn').addEventListener('click',()=>mon(1));
 document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.d');if(b){go(+b.dataset.d);if(innerWidth<900)document.querySelector('.det').scrollIntoView({behavior:'smooth',block:'start'})}});
 document.querySelector('.det').addEventListener('click',e=>{const c=e.target.closest('.c');if(c)setMe(c.dataset.c===me?'':c.dataset.c)});
 document.getElementById('pv').addEventListener('click',()=>go(sel-1));
@@ -292,6 +437,8 @@ document.getElementById('nx').addEventListener('click',()=>go(sel+1));
 document.getElementById('clr').addEventListener('click',()=>setMe(''));
 q.addEventListener('input',()=>setMe(q.value));
 document.addEventListener('keydown',e=>{if(e.target===q)return;if(e.key==='ArrowLeft')go(sel-1);if(e.key==='ArrowRight')go(sel+1)});
+{let k0=null;const nk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');try{k0=localStorage.getItem('guardias-mes')}catch(e){}
+ if(MESES[nk])k0=nk;else if(!MESES[k0])k0=KEYS[KEYS.length-1];setMonth(k0)}
 render();
 }
 </script>
