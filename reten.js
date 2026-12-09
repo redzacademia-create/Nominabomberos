@@ -252,7 +252,7 @@ async function share(){var bl=await toPng(),name='reten-'+(D.fecha||'diario').re
 /* ---------- vista ---------- */
 
 /* ---------- estadísticas ---------- */
-var VIEW='day',SPER='all';
+var VIEW='day',SPER='all',SW='';
 function perRange(){var t=today(),y=t.slice(0,4),m=t.slice(0,7);if(SPER==='mes')return [m+'-01',m+'-31'];if(SPER==='ano')return [y+'-01-01',y+'-12-31'];if(SPER==='30'){var d=new Date();d.setDate(d.getDate()-29);return [d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),t]}return ['0000','9999']}
 function statsFor(me){var R=perRange(),days=Object.keys(ST).filter(function(k){return k>=R[0]&&k<=R[1]&&ST[k]&&ST[k].dia}).sort();
   var o={days:days.length,dayIn:0,tur:{dia:0,noche:0},pos:{},dest:{},mates:{},last:[]};
@@ -272,22 +272,35 @@ function bars(t,order){var ks=order.filter(function(k){return t[k]}).concat(Obje
   if(!ks.length)return '<p class="hint">Todavía nada en este periodo.</p>';var mx=Math.max.apply(null,ks.map(function(k){return t[k].t}));
   return '<div class="stb">'+ks.map(function(k){var v=t[k],w=function(n){return (n/mx*100).toFixed(1)+'%'};
     return '<div class="stbr"><span class="stbl">'+E(k)+'</span><span class="stbt"><i class="sd" style="width:'+w(v.dia)+'"></i><i class="sn" style="width:'+w(v.noche)+'"></i><i class="so" style="width:'+w(v.t-v.dia-v.noche)+'"></i></span><b>'+v.t+'</b></div>'}).join('')+'</div>'}
+function shortN(n){n=String(n||'').trim();if(!n)return '';var w=n.split(/\s+/);if(w.length<=2&&n.length<=18)return n;return w[0]+(w[1]?' '+(w[0].length+w[1].length<=14&&w.length<3?w[1]:w[1][0]+'.'):'')+(w.length>2?' '+w[2][0]+'.':'')}
+var ALLK='__todos__';
+function rankView(){var nm={},ppl=people();ppl.forEach(function(p){nm[p[0]]=p[1]});var per={};
+  ppl.forEach(function(p){var o=statsFor(p[0]);if(!o.dayIn)return;Object.keys(o.pos).forEach(function(k){(per[k]=per[k]||[]).push([p[0],o.pos[k].t,o.pos[k].dia,o.pos[k].noche])});Object.keys(o.dest).forEach(function(k){(per['@'+k]=per['@'+k]||[]).push([p[0],o.dest[k].t,o.dest[k].dia,o.dest[k].noche])})});
+  var R=perRange(),nd=Object.keys(ST).filter(function(k){return k>=R[0]&&k<=R[1]&&ST[k]&&ST[k].dia}).length;
+  if(!nd)return '<section class="card"><p class="hint">No hay retenes en este periodo.</p></section>';
+  var md=['#d4a017','#9ca3af','#b0703a'];
+  function block(title,keys,pre){var h='<section class="card"><h3>'+title+'</h3>';keys.forEach(function(k,i){var L=(per[(pre||'')+k]||[]).sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0])});if(!L.length)return;
+    h+='<details class="strk"'+(i<2?' open':'')+'><summary><span>'+E(k)+'</span><small>'+L.length+' '+(L.length===1?'persona':'personas')+'</small></summary><ol class="stm">'+L.slice(0,5).map(function(r,j){return '<li><i class="md" style="background:'+(md[j]||'#64748b')+'">'+(j+1)+'</i><span class="stn"><b>'+E(r[0])+'</b> '+E(shortN(nm[r[0]]))+'</span><span class="stc">'+r[1]+'</span></li>'}).join('')+'</ol></details>'});return h+'</section>'}
+  return '<section class="card"><p class="hint" style="margin:0">Ranking de todo el parque con <b>'+nd+'</b> '+(nd===1?'retén':'retenes')+' en este periodo. Pulsa cada puesto para ver los 5 que más veces han estado.</p></section>'+
+   block('Quién más en cada puesto',['Cabo','Conductor','B1','B2','B3','B4','B5','B6','Bombero polisocorro','Bombero disponibles'])+
+   block('Quién más en cada destino',['1ª salida','2ª salida','Escala','Polisocorro','Disponibles','Control','Convivencia','2ª actividad','Material de comunicación','Recogida de incidencias','Localizado'],'@')}
 function statsView(){var h='<section class="card rtcard"><div class="sthd"><button type="button" class="ghost" id="stback">‹ Volver al retén</button></div><h2>Estadísticas del retén</h2><p class="hint">Tu historial de puestos según los retenes que hay en la app.</p>'+
-  '<label class="rtme"><span>¿Quién eres?</span><select id="rtme"><option value="">— Elige tu número —</option>'+people().map(function(p){return '<option value="'+E(p[0])+'"'+(p[0]===ME?' selected':'')+'>'+E(p[0]+(p[1]?' · '+p[1]:''))+'</option>'}).join('')+'</select></label>'+
+  '<label class="rtme"><span>Ver a</span><select id="rtme"><option value="">— Elige tu número —</option><option value="'+ALLK+'"'+(SW===ALLK?' selected':'')+'>★ Todos (ranking)</option>'+people().map(function(p){return '<option value="'+E(p[0])+'"'+(p[0]===SW?' selected':'')+'>'+E(p[0]+(p[1]?' · '+p[1]:''))+'</option>'}).join('')+'</select></label>'+
   '<div class="stper">'+[['all','Todo'],['ano','Este año'],['mes','Este mes'],['30','30 días']].map(function(x){return '<button type="button" data-sp="'+x[0]+'"'+(SPER===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div></section>';
-  if(!ME)return h+'<section class="card"><p class="hint">Elige tu número arriba para ver tus estadísticas.</p></section>';
-  var o=statsFor(ME);
+  if(!SW)return h+'<section class="card"><p class="hint">Elige tu número arriba para ver tus estadísticas, o «Todos» para ver el ranking.</p></section>';
+  if(SW===ALLK)return h+rankView()+'<p class="stnote">Solo cuenta los días que hay en la app.</p>';
+  var o=statsFor(SW);
   h+='<section class="card"><div class="rtk4"><div><b>'+o.days+'</b><span>retenes en la app</span></div><div><b>'+o.dayIn+'</b><span>días que apareces</span></div><div><b>'+o.tur.dia+'</b><span>turnos de día</span></div><div><b>'+o.tur.noche+'</b><span>turnos de noche</span></div></div>'+
    '<p class="stlg"><i class="sd"></i>Día <i class="sn"></i>Noche <i class="so"></i>Sin turno</p></section>';
   h+='<section class="card"><h3>Puestos</h3>'+bars(o.pos,['Cabo','Conductor','B1','B2','B3','B4','B5','B6','Bombero polisocorro','Bombero disponibles'])+'<p class="hint">B1–B4: 1ª y 2ª salida · B5 y B6: escala.</p></section>';
   h+='<section class="card"><h3>Destinos</h3>'+bars(o.dest,['1ª salida','2ª salida','Escala','Polisocorro','Disponibles','Control','Convivencia','2ª actividad','Material de comunicación','Recogida de incidencias','Localizado'])+'</section>';
   var nm={};people().forEach(function(p){nm[p[0]]=p[1]});var mt=Object.keys(o.mates).sort(function(a,b){return o.mates[b]-o.mates[a]||a.localeCompare(b)}).slice(0,5);
-  if(mt.length)h+='<section class="card"><h3>Con quién más sales</h3><p class="hint">En el mismo camión de salida o escala.</p><ol class="stm">'+mt.map(function(c){return '<li><b>'+E(c)+'</b>'+(nm[c]?' '+E(nm[c]):'')+'<span>'+o.mates[c]+' '+(o.mates[c]===1?'vez':'veces')+'</span></li>'}).join('')+'</ol></section>';
+  if(mt.length)h+='<section class="card"><h3>Con quién más sales</h3><p class="hint">En el mismo camión de salida o escala.</p><ol class="stm">'+mt.map(function(c,j){return '<li><i class="md" style="background:#1e3a8a">'+(j+1)+'</i><span class="stn"><b>'+E(c)+'</b> '+E(shortN(nm[c]))+'</span><span class="stc">'+o.mates[c]+' '+(o.mates[c]===1?'vez':'veces')+'</span></li>'}).join('')+'</ol></section>';
   if(o.last.length)h+='<section class="card"><h3>Tus últimos retenes</h3><div class="stl">'+o.last.slice(0,15).map(function(x){return '<button type="button" data-rtk="'+x[0]+'"><b>'+E(nice(x[0]).replace(/ de \d{4}$/,''))+'</b><span>'+x[1].map(E).join(' · ')+'</span></button>'}).join('')+'</div></section>';
   return h+'<p class="stnote">Solo cuenta los días que hay en la app. Cuantos más retenes se publiquen, más completo será el historial.</p>'}
 function drawStats(){root.innerHTML=statsView();
   root.querySelector('#stback').onclick=function(){VIEW='day';draw();window.scrollTo(0,0)};
-  root.querySelector('#rtme').onchange=function(e){ME=e.target.value;try{localStorage.setItem('retenYo',ME)}catch(x){}drawStats()};
+  root.querySelector('#rtme').onchange=function(e){SW=e.target.value;if(SW&&SW!==ALLK){ME=SW;try{localStorage.setItem('retenYo',ME)}catch(x){}}drawStats()};
   root.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=function(){SPER=b.dataset.sp;drawStats()}});
   root.querySelectorAll('[data-rtk]').forEach(function(b){b.onclick=function(){VIEW='day';pick(b.dataset.rtk);msg='';draw();window.scrollTo(0,0)}})}
 function draw(){if(!root)return;if(VIEW==='stats')return drawStats();var open=root.querySelector('details.rtrev');open=open&&open.open;
@@ -304,7 +317,7 @@ function draw(){if(!root)return;if(VIEW==='stats')return drawStats();var open=ro
    :'<section class="card rtnone"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="40" rx="6" fill="#eef1f7" stroke="#94a3b8" stroke-width="2"/><path d="M10 24h44" stroke="#94a3b8" stroke-width="2"/><path d="M22 9v9M42 9v9" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><path d="M26 34l12 12M38 34L26 46" stroke="#e0362c" stroke-width="3.5" stroke-linecap="round"/></svg><div><b>Ese día no se subió la foto del retén</b><p>No hay retén guardado para el '+E(nice(sel))+'. Si tienes la foto del tablón, pulsa «Subir foto».</p></div></section>');
   var f=root.querySelector('#rtfile');f.onchange=function(){if(f.files&&f.files[0])readPhoto(f.files[0])};
   var sh=root.querySelector('#rtshare');sh.disabled=!D;sh.onclick=share;
-  var bx=root.querySelector('#rtex');if(bx)bx.onclick=delDay;root.querySelector('#rtstats').onclick=function(){VIEW='stats';draw();window.scrollTo(0,0)};
+  var bx=root.querySelector('#rtex');if(bx)bx.onclick=delDay;root.querySelector('#rtstats').onclick=function(){VIEW='stats';SW=SW||ME;draw();window.scrollTo(0,0)};
   root.querySelector('#rtme').onchange=function(e){ME=e.target.value;try{localStorage.setItem('retenYo',ME)}catch(x){}draw()};
   root.querySelector('#rtdate').onchange=function(e){if(e.target.value){pick(e.target.value);msg='';draw()}};
   root.querySelectorAll('[data-rtd]').forEach(function(b){b.onclick=function(){var p=sel.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+(+b.dataset.rtd));pick(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));msg='';draw()}});
