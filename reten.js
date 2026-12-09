@@ -2,9 +2,9 @@
 (function(){
 // Detección de la cuadrícula del retén: líneas horizontales por franjas verticales (tolera foto algo torcida o curvada)
 function gridRows(G,W,H){
-  var S=12,sw=Math.floor(W/S),TH=140,per=[];
+  var S=12,sw=Math.floor(W/S),TH=150,per=[];
   for(var s=0;s<S;s++){var x0=s*sw,ys=[],cur=null;
-    for(var y=0;y<H;y++){var c=0,o=y*W+x0;for(var x=0;x<sw;x++)if(G[o+x]<TH)c++;
+    for(var y=1;y<H-1;y++){var c=0,o=y*W+x0;for(var x=0;x<sw;x++){var a=G[o+x];if(a<TH||G[o+x-W]<TH||G[o+x+W]<TH)c++}
       if(c>sw*.6){if(cur&&y-cur.e<=3)cur.e=y;else{cur={s:y,e:y};ys.push(cur)}}}
     per.push(ys.map(function(r){return (r.s+r.e)/2}))}
   // enlazar líneas entre franjas, partiendo de la central
@@ -49,7 +49,8 @@ function parseRows(rows,bottomText){
   var o={fecha:'',jefe:'',dia:{inc:'',sal:[],extra:[]},noche:{inc:'',sal:[],extra:[]},control:[],convivencia:[],segunda:[],loc:{mandos:[],bomberos:[],conductor:[],segunda:[],control:[]},ok:false,n:0};
   var P=o.dia,seenD20=false,nSal=0,names={sal:['1ª salida','2ª salida'],esc:'Escala',poli:'Polisocorro',disp:'Disponibles'};
   var tmp={dia:{},noche:{}},cur='dia';
-  rows.forEach(function(r){var k=kind(r.t);if(k==='d20'){cur='noche';return}if(k==='d08'){cur='dia';return}
+  var hdrNext=false;o.hdr=[];
+  rows.forEach(function(r){var k=kind(r.t);if(hdrNext){hdrNext=false;if(!k)o.hdr=normCodes(r.t)}if(k==='hdr')hdrNext=true;if(k==='d20'){cur='noche';return}if(k==='d08'){cur='dia';return}
     var T=tmp[cur],cs=wcodes(r.words,r.L,r.R);
     if(k==='inc'&&!T.inc)T.inc=r.t.replace(/^.*?INCIDENCIAS:?/i,'').replace(/[|_—]+/g,' ').replace(/\s+/g,' ').trim();
     else if(k==='sal'){T.sal=T.sal||[];T.sal.push(place(cs,'sal'))}
@@ -205,7 +206,7 @@ function loadTess(){return new Promise(function(res,rej){if(window.Tesseract)ret
 function skew(im){var sw=400,sh=Math.round(im.height*sw/im.width),c=document.createElement('canvas');c.width=sw;c.height=sh;var x=c.getContext('2d');x.drawImage(im,0,0,sw,sh);var d=x.getImageData(0,0,sw,sh).data,px=[],py=[],sum=0,n=sw*sh;
   for(var i=0;i<n;i++)sum+=d[i*4+1];var th=sum/n*.62;for(i=0;i<n;i++)if(d[i*4+1]<th){px.push(i%sw);py.push(i/sw|0)}
   var best=0,bs=-1;for(var a=-6;a<=6.001;a+=.25){var r=a*Math.PI/180,sn=Math.sin(r),cs=Math.cos(r),H=new Float64Array(sh*2+sw);for(var k=0;k<px.length;k++){var yy=Math.round(py[k]*cs-px[k]*sn)+sw;if(yy>=0&&yy<H.length)H[yy]++}var sc=0;for(k=0;k<H.length;k++)sc+=H[k]*H[k];if(sc>bs){bs=sc;best=a}}return best}
-function prep(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var sc=im.width>2400?2400/im.width:im.width<1300?1300/im.width:1,w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
+function prep(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var sc=im.width>2400?2400/im.width:im.width<1500?1800/im.width:1,w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
    var ang=0;try{ang=skew(im)}catch(e){}x.fillStyle='#fff';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.rotate(-ang*Math.PI/180);x.drawImage(im,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);URL.revokeObjectURL(u);
    var d=x.getImageData(0,0,w,h).data,G=new Uint8Array(w*h),hist=new Array(256).fill(0);for(var i=0,j=0;j<w*h;i+=4,j++){var v=(299*d[i]+587*d[i+1]+114*d[i+2])/1000|0;G[j]=v;hist[v]++}
    var tot=w*h,a=0,lo,hi;for(lo=0;lo<255&&(a+=hist[lo])<tot*.02;lo++);a=0;for(hi=255;hi>0&&(a+=hist[hi])<tot*.02;hi--);var k=255/Math.max(1,hi-lo);
@@ -222,8 +223,19 @@ async function readPhoto(file){var sel0=sel;busy='Preparando la foto…';msg='';
    busy='Leyendo localizados y fecha…';draw();var bt='';if(y0>0&&y0<H-40){var bc=toCanvas(G.slice(y0*W),W,H-y0);await wk.setParameters({tessedit_pageseg_mode:'4'});bt+=(await wk.recognize(bc)).data.text+'\n@@\n';await wk.setParameters({tessedit_pageseg_mode:'6'});bt+=(await wk.recognize(bc)).data.text}
    await wk.terminate();var o=parseRows(rows,bt);
    if(!o.ok){busy='';msg='No he podido reconocer las salidas en la foto. Prueba con una foto más recta y de frente, o corrige los datos a mano abajo.';draw();return}
-   var nd=fromParse(o),k=ymdOf(nd.fecha)||sel;nd.raw=rows.map(function(r){return r.t.trim()}).filter(Boolean).join('\n')+'\n--- pie ---\n'+bt.replace('@@','');if(!nd.fecha)nd.fecha=nice(k).replace(/^\S+ /,'');ST[k]=nd;pick(k);save();busy='';msg=(k!==sel0?'La foto es del '+nice(k)+', así que la he guardado en ese día. ':'')+'Foto leída. Repasa la imagen con el papel delante y corrige en «Revisar y corregir» lo que no cuadre: la lectura automática puede fallar en algún código.';draw();var dd=root.querySelector('details.rtrev');if(dd)dd.open=true}
+   var k0=ymdOf(o.fecha)||sel;snapAll(o,k0);var nd=fromParse(o),k=ymdOf(nd.fecha)||sel;nd.raw=rows.map(function(r){return r.t.trim()}).filter(Boolean).join('\n')+'\n--- pie ---\n'+bt.replace('@@','');if(!nd.fecha)nd.fecha=nice(k).replace(/^\S+ /,'');ST[k]=nd;pick(k);save();busy='';msg=(k!==sel0?'La foto es del '+nice(k)+', así que la he guardado en ese día. ':'')+'Foto leída. Repasa la imagen con el papel delante y corrige en «Revisar y corregir» lo que no cuadre: la lectura automática puede fallar en algún código.';draw();var dd=root.querySelector('details.rtrev');if(dd)dd.open=true}
   catch(e){busy='';msg=e.message||'Error al leer la foto.';draw()}}
+function lev(a,b){var m=a.length,n=b.length,d=[];for(var i=0;i<=m;i++){d[i]=[i];for(var j=1;j<=n;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[m][n]}
+function known(ymd){var g={},l={};try{var P=(window.__DATA||{}).meses||{},k=ymd.slice(0,7),M=P[k];if(M){var d=+ymd.slice(8);var row=function(t){return (t.split('\n')[d-1]||'').split('|').slice(1).join(',').split(',').map(function(x){return x.replace(/[ybgnpjxu]$/,'')}).filter(Boolean)};row(M.G).forEach(function(c){g[c]=1});row(M.L).forEach(function(c){l[c]=1})}}catch(e){}
+  try{var R=window.REDD,Y=R&&R.yrs&&R.yrs[ymd.slice(0,4)];if(Y){var md=ymd.slice(5);Object.keys(Y.p).forEach(function(c){(Y.p[c].e||[]).forEach(function(e){if(e[0]===md)g[c]=1})})}}catch(e){}return {g:g,l:l}}
+var ROSTER=null;function roster(){if(ROSTER)return ROSTER;var r={};try{var R=window.REDD;Object.keys(R.yrs||{}).forEach(function(y){Object.keys(R.yrs[y].p||{}).forEach(function(c){r[c]=1})})}catch(e){}
+  try{var M=(window.__DATA||{}).meses||{};Object.keys(M).forEach(function(k){(M[k].G+'|'+M[k].L).replace(/(?:SB|BC|B|C|S|J)\d{2,3}/g,function(c){r[c]=1})})}catch(e){}if(Object.keys(r).length)ROSTER=r;return r}
+function snapAll(o,ymd){var RO=roster(),K=known(ymd),G=Object.assign({},K.g);(o.hdr||[]).forEach(function(c){G[c]=1});var L=Object.assign({},K.l);
+  var snap=function(c,set){if(!c||set[c]||RO[c]||!Object.keys(set).length)return c;var best=null,bd=9,tie=false;Object.keys(set).forEach(function(k){var p1=c.replace(/\d+$/,''),p2=k.replace(/\d+$/,'');var d=lev(c,k)+(p1===p2?0:1);if(d<bd){bd=d;best=k;tie=false}else if(d===bd)tie=true});return (bd<=1||(bd===2&&!tie))&&!tie?best:c};
+  var arr=function(a,set){return (a||[]).map(function(c){return snap(c,set)})};
+  ['dia','noche'].forEach(function(p){(o[p].sal||[]).forEach(function(s){s.cabo=snap(s.cabo,G);s.bc=snap(s.bc,G);s.b=arr(s.b,G)});(o[p].extra||[]).forEach(function(e){e.p=arr(e.p,G)})});
+  o.control=arr(o.control,G);o.convivencia=arr(o.convivencia,G);o.segunda=arr(o.segunda,G);
+  if(Object.keys(L).length)['mandos','bomberos','conductor','segunda','control'].forEach(function(k){o.loc[k]=arr(o.loc[k],L)});return o}
 /* ---------- exportar ---------- */
 function toPng(){return new Promise(function(res){var s=svg(),img=new Image(),b=new Blob([s],{type:'image/svg+xml'}),u=URL.createObjectURL(b);img.onload=function(){var sc=2.5,c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;var x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);URL.revokeObjectURL(u);c.toBlob(res,'image/png')};img.src=u})}
 async function share(){var bl=await toPng(),name='reten-'+(D.fecha||'diario').replace(/\s+/g,'-')+'.png',f;
@@ -241,7 +253,7 @@ function draw(){if(!root)return;var open=root.querySelector('details.rtrev');ope
    '<div class="rtbtns"><label class="rtup"><input type="file" accept="image/*" id="rtfile" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir foto</label><button class="rtsh" id="rtshare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>Compartir imagen</button></div>'+
    (busy?'<p class="rtbusy">'+E(busy)+'</p>':'')+(msg?'<p class="rtmsg">'+E(msg)+'</p>':'')+'</section>'+
    (D?'<div class="rtposter">'+svg()+'</div>'+
-   '<details class="card rtrev"'+(open?' open':'')+'><summary>Revisar y corregir datos <small>si la lectura ha fallado en algo</small></summary><div class="rtform">'+form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Borrar este día</button></div>'+(D.raw?'<details class="rtraw"><summary>Ver lo que ha leído la foto</summary><pre>'+E(D.raw)+'</pre></details>':'')+'<p class="rtver">Lector de fotos v3</p></div></details>'
+   '<details class="card rtrev"'+(open?' open':'')+'><summary>Revisar y corregir datos <small>si la lectura ha fallado en algo</small></summary><div class="rtform">'+form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Borrar este día</button></div>'+(D.raw?'<details class="rtraw"><summary>Ver lo que ha leído la foto</summary><pre>'+E(D.raw)+'</pre></details>':'')+'<p class="rtver">Lector de fotos v4</p></div></details>'
    :'<section class="card rtnone"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="40" rx="6" fill="#eef1f7" stroke="#94a3b8" stroke-width="2"/><path d="M10 24h44" stroke="#94a3b8" stroke-width="2"/><path d="M22 9v9M42 9v9" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><path d="M26 34l12 12M38 34L26 46" stroke="#e0362c" stroke-width="3.5" stroke-linecap="round"/></svg><div><b>Ese día no se subió la foto del retén</b><p>No hay retén guardado para el '+E(nice(sel))+'. Si tienes la foto del tablón, pulsa «Subir foto».</p></div></section>');
   var f=root.querySelector('#rtfile');f.onchange=function(){if(f.files&&f.files[0])readPhoto(f.files[0])};
   var sh=root.querySelector('#rtshare');sh.disabled=!D;sh.onclick=share;
