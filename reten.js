@@ -108,6 +108,13 @@ function token(x,y,code,role,th){var cab=role==='CABO',bc=role==='BC',fill=(ME&&
   if(ME&&code===ME)h+='<rect x="'+(x-15)+'" y="'+(y+14)+'" width="30" height="13" rx="6.5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>'+T(x,y+24,'TÚ',{s:8.5,w:900,c:'#fff'});
   h+=T(x,y+34,role,{s:8.5,c:th==='n'?'#c7d2fe':'#334155',w:700,ls:.5})+'</g>';return h}
 function engine(x,y,sc,kind){var g='<g transform="translate('+x+','+y+') scale('+sc+')">';
+  if(kind==='disp'){
+    g+='<rect x="34" y="8" width="16" height="5" rx="2" fill="#2563eb"/><rect x="50" y="8" width="10" height="5" rx="2" fill="#ef4444"/>';
+    g+='<path d="M28 15h38l14 12v9H28z" fill="#e8343a"/><path d="M4 24h26v12H4z" fill="#d7262b"/><path d="M2 22h30" stroke="#94a3b8" stroke-width="2"/>';
+    g+='<path d="M33 18h14v9H33z" fill="#bfe3ff"/><path d="M50 18h13l10 9H50z" fill="#bfe3ff"/><path d="M28 29h52" stroke="#fff" stroke-width="3" opacity=".9"/>';
+    g+='<rect x="78" y="30" width="8" height="5" rx="1.5" fill="#fde68a"/><rect x="2" y="27" width="4" height="5" rx="1" fill="#b11d22"/>';
+    g+='<circle cx="20" cy="37" r="8.5" fill="#1f2937"/><circle cx="20" cy="37" r="3.5" fill="#9ca3af"/><circle cx="66" cy="37" r="8.5" fill="#1f2937"/><circle cx="66" cy="37" r="3.5" fill="#9ca3af"/>';
+    return g+'</g>'}
   g+='<rect x="0" y="14" width="78" height="22" rx="4" fill="#d7262b"/><path d="M78 14h14l10 11v11H78z" fill="#e8343a"/><path d="M82 17h9l7 8H82z" fill="#bfe3ff"/>';
   g+='<rect x="84" y="9" width="12" height="5" rx="2" fill="#2563eb"/><rect x="4" y="18" width="70" height="4" fill="#fff" opacity=".85"/>';
   for(var i=0;i<4;i++)g+='<rect x="'+(6+i*17)+'" y="25" width="13" height="8" rx="1.5" fill="#b11d22"/>';
@@ -154,7 +161,7 @@ function panel(y,P,th){var dark=th==='n',H=0,g='',x=12,w=W-24;
   g+=pitch(x,y,pw,252,S[0]||{n:'1ª salida'},th)+pitch(x+pw+10,y,pw,252,S[1]||{n:'2ª salida'},th);y+=262;
   g+=strip(x,y,w,S[2]||{n:'Escala'},th,'esc');y+=104;
   g+=strip(x,y,w,S[3]||{n:'Polisocorro'},th,'poli');y+=104;
-  g+=strip(x,y,w,S[4]||{n:'Disponibles'},th,'sal');y+=104;
+  g+=strip(x,y,w,S[4]||{n:'Disponibles'},th,'disp');y+=104;
   (P.extra||[]).forEach(function(e){var ic=/incidencias/i.test(e.t)?function(a,b){return icon('clip',a,b,dark?'#e0e7ff':'#0f172a')}:function(a,b){return icon('radio',a-5,b,dark?'#e0e7ff':'#0f172a')+icon('luz',a+8,b+2,dark?'#e0e7ff':'#0f172a')};g+=chipsRow(x,y,w,ic,e.t,e.p,th);y+=54});
   H=y-top+8;
   var bg='<defs><linearGradient id="g'+th+'" x1="0" y1="0" x2="0" y2="1">'+(dark?'<stop offset="0" stop-color="#07102b"/><stop offset="1" stop-color="#1c2a63"/>':'<stop offset="0" stop-color="#7cc7ff"/><stop offset="1" stop-color="#e8f6ff"/>')+'</linearGradient></defs><rect x="0" y="'+top+'" width="'+W+'" height="'+H+'" fill="url(#g'+th+')"/>';
