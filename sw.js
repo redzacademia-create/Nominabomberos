@@ -1,4 +1,4 @@
-const V="nomina-v27",F=["./","index.html","cuadrante.html","reten.js","datos.enc","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const V="nomina-v28",F=["./","index.html","cuadrante.html","reten.js","datos.enc","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 /* Red primero, pero si tarda más de 3 s se abre la copia guardada: la app nunca se queda esperando. */
