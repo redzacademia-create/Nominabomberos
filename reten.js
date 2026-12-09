@@ -250,21 +250,61 @@ async function share(){var bl=await toPng(),name='reten-'+(D.fecha||'diario').re
   var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---------- vista ---------- */
-function draw(){if(!root)return;var open=root.querySelector('details.rtrev');open=open&&open.open;
+
+/* ---------- estadísticas ---------- */
+var VIEW='day',SPER='all';
+function perRange(){var t=today(),y=t.slice(0,4),m=t.slice(0,7);if(SPER==='mes')return [m+'-01',m+'-31'];if(SPER==='ano')return [y+'-01-01',y+'-12-31'];if(SPER==='30'){var d=new Date();d.setDate(d.getDate()-29);return [d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),t]}return ['0000','9999']}
+function statsFor(me){var R=perRange(),days=Object.keys(ST).filter(function(k){return k>=R[0]&&k<=R[1]&&ST[k]&&ST[k].dia}).sort();
+  var o={days:days.length,dayIn:0,tur:{dia:0,noche:0},pos:{},dest:{},mates:{},last:[]};
+  function add(t,k,p){t[k]=t[k]||{dia:0,noche:0,t:0};if(p)t[k][p]++;t[k].t++}
+  days.forEach(function(k){var X=ST[k],hit=[];
+    ['dia','noche'].forEach(function(p){var P=X[p]||{},inT=false;(P.sal||[]).forEach(function(s,si){var crew=[s.cabo,s.bc].concat(s.b||[]).filter(Boolean),pos='';
+      if(s.cabo===me)pos='Cabo';else if(s.bc===me)pos='Conductor';else{var i=(s.b||[]).indexOf(me);if(i>=0)pos=s.k==='sal'?'B'+(i+1):s.k==='esc'?'B'+(i+5):s.k==='poli'?'Bombero polisocorro':'Bombero disponibles'}
+      if(!pos)return;inT=true;add(o.pos,pos,p);add(o.dest,s.n,p);hit.push((p==='dia'?'☀ ':'☾ ')+s.n+' · '+pos);
+      if(s.k==='sal'||s.k==='esc')crew.forEach(function(c){if(c!==me)o.mates[c]=(o.mates[c]||0)+1})});
+      (P.extra||[]).forEach(function(e){if((e.p||[]).indexOf(me)>=0){inT=true;var n=/incidencias/i.test(e.t)?'Recogida de incidencias':'Material de comunicación';add(o.dest,n,p);hit.push((p==='dia'?'☀ ':'☾ ')+n)}});
+      if(inT)o.tur[p]++});
+    [['control','Control'],['convivencia','Convivencia'],['segunda','2ª actividad']].forEach(function(z){if((X[z[0]]||[]).indexOf(me)>=0){add(o.dest,z[1]);hit.push(z[1])}});
+    var L=X.loc||{};if(Object.keys(L).some(function(q){return (L[q]||[]).indexOf(me)>=0})){add(o.dest,'Localizado');hit.push('Localizado')}
+    if(hit.length){o.dayIn++;o.last.push([k,hit])}});
+  o.last.reverse();return o}
+function bars(t,order){var ks=order.filter(function(k){return t[k]}).concat(Object.keys(t).filter(function(k){return order.indexOf(k)<0}));
+  if(!ks.length)return '<p class="hint">Todavía nada en este periodo.</p>';var mx=Math.max.apply(null,ks.map(function(k){return t[k].t}));
+  return '<div class="stb">'+ks.map(function(k){var v=t[k],w=function(n){return (n/mx*100).toFixed(1)+'%'};
+    return '<div class="stbr"><span class="stbl">'+E(k)+'</span><span class="stbt"><i class="sd" style="width:'+w(v.dia)+'"></i><i class="sn" style="width:'+w(v.noche)+'"></i><i class="so" style="width:'+w(v.t-v.dia-v.noche)+'"></i></span><b>'+v.t+'</b></div>'}).join('')+'</div>'}
+function statsView(){var h='<section class="card rtcard"><div class="sthd"><button type="button" class="ghost" id="stback">‹ Volver al retén</button></div><h2>Estadísticas del retén</h2><p class="hint">Tu historial de puestos según los retenes que hay en la app.</p>'+
+  '<label class="rtme"><span>¿Quién eres?</span><select id="rtme"><option value="">— Elige tu número —</option>'+people().map(function(p){return '<option value="'+E(p[0])+'"'+(p[0]===ME?' selected':'')+'>'+E(p[0]+(p[1]?' · '+p[1]:''))+'</option>'}).join('')+'</select></label>'+
+  '<div class="stper">'+[['all','Todo'],['ano','Este año'],['mes','Este mes'],['30','30 días']].map(function(x){return '<button type="button" data-sp="'+x[0]+'"'+(SPER===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div></section>';
+  if(!ME)return h+'<section class="card"><p class="hint">Elige tu número arriba para ver tus estadísticas.</p></section>';
+  var o=statsFor(ME);
+  h+='<section class="card"><div class="rtk4"><div><b>'+o.days+'</b><span>retenes en la app</span></div><div><b>'+o.dayIn+'</b><span>días que apareces</span></div><div><b>'+o.tur.dia+'</b><span>turnos de día</span></div><div><b>'+o.tur.noche+'</b><span>turnos de noche</span></div></div>'+
+   '<p class="stlg"><i class="sd"></i>Día <i class="sn"></i>Noche <i class="so"></i>Sin turno</p></section>';
+  h+='<section class="card"><h3>Puestos</h3>'+bars(o.pos,['Cabo','Conductor','B1','B2','B3','B4','B5','B6','Bombero polisocorro','Bombero disponibles'])+'<p class="hint">B1–B4: 1ª y 2ª salida · B5 y B6: escala.</p></section>';
+  h+='<section class="card"><h3>Destinos</h3>'+bars(o.dest,['1ª salida','2ª salida','Escala','Polisocorro','Disponibles','Control','Convivencia','2ª actividad','Material de comunicación','Recogida de incidencias','Localizado'])+'</section>';
+  var nm={};people().forEach(function(p){nm[p[0]]=p[1]});var mt=Object.keys(o.mates).sort(function(a,b){return o.mates[b]-o.mates[a]||a.localeCompare(b)}).slice(0,5);
+  if(mt.length)h+='<section class="card"><h3>Con quién más sales</h3><p class="hint">En el mismo camión de salida o escala.</p><ol class="stm">'+mt.map(function(c){return '<li><b>'+E(c)+'</b>'+(nm[c]?' '+E(nm[c]):'')+'<span>'+o.mates[c]+' '+(o.mates[c]===1?'vez':'veces')+'</span></li>'}).join('')+'</ol></section>';
+  if(o.last.length)h+='<section class="card"><h3>Tus últimos retenes</h3><div class="stl">'+o.last.slice(0,15).map(function(x){return '<button type="button" data-rtk="'+x[0]+'"><b>'+E(nice(x[0]).replace(/ de \d{4}$/,''))+'</b><span>'+x[1].map(E).join(' · ')+'</span></button>'}).join('')+'</div></section>';
+  return h+'<p class="stnote">Solo cuenta los días que hay en la app. Cuantos más retenes se publiquen, más completo será el historial.</p>'}
+function drawStats(){root.innerHTML=statsView();
+  root.querySelector('#stback').onclick=function(){VIEW='day';draw();window.scrollTo(0,0)};
+  root.querySelector('#rtme').onchange=function(e){ME=e.target.value;try{localStorage.setItem('retenYo',ME)}catch(x){}drawStats()};
+  root.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=function(){SPER=b.dataset.sp;drawStats()}});
+  root.querySelectorAll('[data-rtk]').forEach(function(b){b.onclick=function(){VIEW='day';pick(b.dataset.rtk);msg='';draw();window.scrollTo(0,0)}})}
+function draw(){if(!root)return;if(VIEW==='stats')return drawStats();var open=root.querySelector('details.rtrev');open=open&&open.open;
   var days=Object.keys(ST).sort(),idx=days.indexOf(sel);
   root.innerHTML='<section class="card rtcard"><div class="rth"><div><h2>Retén diario</h2><p class="hint">Elige el día. Si no está, sube la foto del tablón.</p></div></div>'+
    '<div class="rtday"><button type="button" class="rtnav" data-rtd="-1" aria-label="Día anterior">‹</button><label class="rtdate"><span>'+E(nice(sel).replace(/^./,function(c){return c.toUpperCase()}))+'</span><input type="date" id="rtdate" value="'+sel+'"></label><button type="button" class="rtnav" data-rtd="1" aria-label="Día siguiente">›</button></div>'+
    '<label class="rtme"><span>¿Quién eres?</span><select id="rtme"><option value="">— Elige tu número —</option>'+people().map(function(p){return '<option value="'+E(p[0])+'"'+(p[0]===ME?' selected':'')+'>'+E(p[0]+(p[1]?' · '+p[1]:''))+'</option>'}).join('')+'</select></label>'+
    (ME&&D?(function(w){return '<p class="rtwhere'+(w.length?'':' no')+'">'+(w.length?'<b>Este día estás en</b>'+w.map(function(x){var i=x.indexOf(':');return '<span><i>'+E(x.slice(0,i))+'</i>'+E(x.slice(i+1))+'</span>'}).join(''):'<b>'+E(ME)+'</b> no aparece en el retén de este día.')+'</p>'})(where()):'')+
    (days.length?'<div class="rtsaved"><span>Subidos:</span>'+days.slice(-6).reverse().map(function(k){return '<button type="button" data-rtk="'+k+'"'+(k===sel?' class="on"':'')+'>'+(+k.slice(8))+'/'+(+k.slice(5,7))+'</button>'}).join('')+'</div>':'')+
-   '<div class="rtbtns"><label class="rtup"><input type="file" accept="image/*" id="rtfile" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir foto</label><button class="rtsh" id="rtshare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>Compartir imagen</button></div>'+
+   '<div class="rtbtns"><label class="rtup"><input type="file" accept="image/*" id="rtfile" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir foto</label><button class="rtsh" id="rtshare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>Compartir imagen</button></div><button type="button" class="rtst" id="rtstats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Estadísticas</button>'+
    (busy?'<p class="rtbusy">'+E(busy)+'</p>':'')+(msg?'<p class="rtmsg">'+E(msg)+'</p>':'')+'</section>'+
    (D?(D.pub?'<p class="rtpub">✓ Retén revisado y publicado para todos</p>':'')+'<div class="rtposter">'+svg()+'</div>'+
    '<details class="card rtrev"'+(open?' open':'')+'><summary>Revisar y corregir datos <small>si la lectura ha fallado en algo</small></summary><div class="rtform">'+form()+'<div class="rtfoot"><button type="button" class="ghost" id="rtex">Borrar este día</button></div>'+(D.raw?'<details class="rtraw"><summary>Ver lo que ha leído la foto</summary><pre>'+E(D.raw)+'</pre></details>':'')+'<p class="rtver">Lector de fotos v4 · retenes publicados</p></div></details>'
    :'<section class="card rtnone"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="40" rx="6" fill="#eef1f7" stroke="#94a3b8" stroke-width="2"/><path d="M10 24h44" stroke="#94a3b8" stroke-width="2"/><path d="M22 9v9M42 9v9" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><path d="M26 34l12 12M38 34L26 46" stroke="#e0362c" stroke-width="3.5" stroke-linecap="round"/></svg><div><b>Ese día no se subió la foto del retén</b><p>No hay retén guardado para el '+E(nice(sel))+'. Si tienes la foto del tablón, pulsa «Subir foto».</p></div></section>');
   var f=root.querySelector('#rtfile');f.onchange=function(){if(f.files&&f.files[0])readPhoto(f.files[0])};
   var sh=root.querySelector('#rtshare');sh.disabled=!D;sh.onclick=share;
-  var bx=root.querySelector('#rtex');if(bx)bx.onclick=delDay;
+  var bx=root.querySelector('#rtex');if(bx)bx.onclick=delDay;root.querySelector('#rtstats').onclick=function(){VIEW='stats';draw();window.scrollTo(0,0)};
   root.querySelector('#rtme').onchange=function(e){ME=e.target.value;try{localStorage.setItem('retenYo',ME)}catch(x){}draw()};
   root.querySelector('#rtdate').onchange=function(e){if(e.target.value){pick(e.target.value);msg='';draw()}};
   root.querySelectorAll('[data-rtd]').forEach(function(b){b.onclick=function(){var p=sel.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+(+b.dataset.rtd));pick(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));msg='';draw()}});
