@@ -858,7 +858,7 @@ function compareSlip(S,ym,P){var r=calc(S,ym),cfg=cfgFor(S,ym),app={},nm={},isRe
   var nd=P.net==null?null:r2(P.net-r.net);
   return {at:new Date().toISOString(),ym:ym,net:{app:r.net,real:P.net},nd:nd,items:items,read:Object.keys(P.items).length}}
 function cmpHtml(cp){if(!cp)return"";var n=cp.items.length,ok=!n&&cp.nd!=null&&Math.abs(cp.nd)<0.01;
-  var head=cp.read===0&&cp.net.real==null?'No he podido leer líneas de este PDF (puede ser una imagen escaneada). Dile a Claude «ya la subí» y lo revisa él.':(ok?'✓ La nómina cuadra con el cálculo':(n?n+' diferencia'+(n>1?'s':'')+' con la nómina real':'Líneas iguales'+(cp.nd?' · el líquido difiere '+(cp.nd>0?'+':'−')+fmt(Math.abs(cp.nd)):'')));
+  var head=cp.read===0&&cp.net.real==null?'No he podido leer líneas de este PDF. Tiene que ser el PDF original de la nómina, no una foto ni un escaneo.':(ok?'✓ La nómina cuadra con el cálculo':(n?n+' diferencia'+(n>1?'s':'')+' con la nómina real':'Líneas iguales'+(cp.nd?' · el líquido difiere '+(cp.nd>0?'+':'−')+fmt(Math.abs(cp.nd)):'')));
   var body=cp.net.real!=null?'<p class="note">Líquido: app '+fmt(cp.net.app)+' · nómina '+fmt(cp.net.real)+(Math.abs(cp.nd)<0.01?' · <b>coincide</b>':' · diferencia '+(cp.nd>0?'+':'−')+fmt(Math.abs(cp.nd)))+'</p>':'<p class="note">No he encontrado el líquido en el PDF.</p>';
   body+=cp.items.map(function(x){return '<div class="cmpi"><b>'+esc(x.code+" · "+x.name)+'</b><div class="cmpv"><span>App: '+(x.app==null?"—":fmt(x.app))+'</span><span>Nómina: '+(x.real==null?"—":fmt(x.real))+'</span></div><p>'+esc(x.why)+'</p></div>'}).join("");
   return '<details class="cmp"'+(ok?'':' open')+'><summary>'+head+'</summary>'+body+'</details>'}
@@ -871,7 +871,7 @@ async function pdfLines(file){var lib=await loadPdfJs(),doc=await lib.getDocumen
 function realOf(){S.real=S.real||{};var r=S.real[ym]=S.real[ym]||{files:[],net:""};r.files=r.files||[];return r}
 function realDiff(){var r=(S.real&&S.real[ym])||{},n=String(r.net||"").trim();if(!n)return"";var c=calc(S,ym).net,d=r2(num(n)-c);return Math.abs(d)<0.005?'<span class="chip ok">coincide con el cálculo ('+fmt(c)+')</span>':'<span class="chip warn">cálculo '+fmt(c)+' · diferencia '+(d>0?'+':'−')+fmt(Math.abs(d))+'</span>'}
 function realCard(){var r=(S.real&&S.real[ym])||{files:[],net:""},fl=(r.files||[]).map(function(f,i){return '<div class="row"><div class="lb"><a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name||"nómina")+'</a></div><button class="ghost" data-realdel="'+i+'">Quitar</button></div>'}).join("");
-  return '<section class="card"><h2>Nómina real de '+lbl(ym)+'</h2><p class="hint" style="margin-bottom:10px">Adjunta el PDF de la nómina real. Después dile a Claude «ya la subí» y la coteja con el calendario. Cambia de mes arriba para otra nómina.</p>'+
+  return '<section class="card"><h2>Nómina real de '+lbl(ym)+'</h2><p class="hint" style="margin-bottom:10px">Adjunta el PDF de la nómina real y la app la compara, concepto a concepto, con lo que calcula del calendario y de estos ajustes. Elige arriba el mes de la nómina.</p>'+
   ''+fl+
   '<div style="margin-top:10px"><button id="realadd" class="redbtn">📎 Adjuntar PDF de la nómina</button><input type="file" id="realf" accept="application/pdf,.pdf" hidden></div><p class="note" id="rmsg"></p><div id="cmpbox">'+cmpHtml(r.cmp)+'</div></section>'}
 function cfgView(){
@@ -972,7 +972,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-real
 document.addEventListener("change",function(e){if(e.target.id!=="realf")return;var file=e.target.files&&e.target.files[0];if(!file)return;var msg=$("rmsg"),ym0=ym;if(msg)msg.textContent="Leyendo el PDF…";
   (async function(){var note="";
     try{var P=parseSlipLines(await pdfLines(file));var r=realOf();r.cmp=compareSlip(S,ym0,P);note="Nómina comparada."}catch(x){var r2_=realOf();r2_.cmp=null;note="No he podido leer el PDF ("+((x&&x.message)||x||"error")+")."}
-    try{var a=await claude.use("assets");if(!a)throw new Error("na");if(file.size>15*1048576)throw new Error("el PDF pesa más de 15 MB");var u=await a.upload(file);var rr=realOf();rr.files.push({id:u.id,url:u.url,name:file.name,t:new Date().toISOString()});note+=" PDF guardado."}catch(x){note+=" No se pudo guardar el archivo: "+((x&&x.message)||x||"error")+"."}
+    try{var a=await claude.use("assets");if(!a)throw new Error("na");if(file.size>15*1048576)throw new Error("el PDF pesa más de 15 MB");var u=await a.upload(file);var rr=realOf();rr.files.push({id:u.id,url:u.url,name:file.name,t:new Date().toISOString()});note+=" PDF guardado."}catch(x){if(window.claude)note+=" No se pudo guardar el archivo: "+((x&&x.message)||x||"error")+"."}
     persist();render();var m2=$("rmsg");if(m2)m2.textContent=note})()});
 document.addEventListener("input",function(e){var q={rep_i:"ini",rep_c:"c",rep_f:"fin"}[e.target.id];if(q){repV[q]=e.target.value;return}
   if(e.target.id!=="realnet")return;realOf().net=e.target.value;persist();var d=$("realdiff");if(d)d.innerHTML=realDiff()});
