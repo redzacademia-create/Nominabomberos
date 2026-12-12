@@ -338,6 +338,7 @@ button.pri svg{width:18px;height:18px}
 .rtup{background:linear-gradient(135deg,#0f7a3d,#22a35a);color:#fff}.rtsh{background:var(--navy);color:#fff;border:0}
 .rtup svg,.rtsh svg{width:20px;height:20px}
 .rtbusy{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f7ee;color:#0f5f30;font-weight:600}
+.ytabs{display:flex;gap:4px;padding:4px;background:#eef2f7;border-radius:14px}.ytabs button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:17px;font-weight:800;color:#475569;cursor:pointer;transition:background .15s,color .15s}.ytabs button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}.ytnote{margin:10px 0 0}
 .rtst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:10px;border-radius:14px;border:2px solid #0f7a3d;background:#fff;color:#0f7a3d;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.rtst svg{width:20px;height:20px}
 .sthd{margin-bottom:6px}.stper{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.stper button{flex:1;min-height:38px;white-space:nowrap;padding:0 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#334155}.stper button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .rtk4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rtk4 div{background:#f1f5f9;border-radius:12px;padding:10px;text-align:center}.rtk4 b{display:block;font-size:24px;color:var(--navy)}.rtk4 span{font-size:12px;color:#475569}
@@ -879,8 +880,12 @@ function realCard(){var r=(S.real&&S.real[ym])||{files:[],net:""},fl=(r.files||[
   ''+fl+
   '<div style="margin-top:10px"><button id="realadd" class="redbtn">📎 Adjuntar PDF de la nómina</button><input type="file" id="realf" accept="application/pdf,.pdf" hidden></div><p class="note" id="rmsg"></p><div id="cmpbox">'+cmpHtml(r.cmp)+'</div></section>'}
 function cfgView(){
-  var opts='<option value=""'+(cfgSel?"":" selected")+'>Tabla actual (base)</option>'+Object.keys(S.tablas||{}).sort().map(function(k){return '<option value="'+k+'"'+(k===cfgSel?" selected":"")+'>Desde '+lbl(k)+'</option>'}).join("");
-  var a='<section class="card" style="margin-bottom:14px"><h2>Tabla salarial</h2><div class="row"><div class="lb"><label for="cfgsel">Importes que estás editando</label><small>'+(cfgSel?'Rige desde '+lbl(cfgSel)+' en adelante. Un campo vacío usa el valor de la tabla base (en gris).':'Rige hasta que empiece la siguiente tabla.')+'</small></div><select id="cfgsel" style="width:auto;text-align:left">'+opts+'</select></div></section><div class="grid"><div class="stack"><section class="card"><h2>Sueldo</h2>'+fld("base","Sueldo base")+fld("ant","Precio del trienio")+fld("tri","Trienios")+fld("dest","Complemento de destino")+fld("esp","Complemento específico")+'</section>'+
+  var ks=Object.keys(S.tablas||{}).sort(),y0=ks.length?String(+ks[0].slice(0,4)-1):String(now.getFullYear());
+  function yl(k){return k.slice(5)==="01"?k.slice(0,4):lbl(k)}
+  var tabs=[["",y0]].concat(ks.map(function(k){return [k,yl(k)]}));
+  var cur=cfgSel?yl(cfgSel):y0,nxt=null;ks.forEach(function(k){if(!nxt&&(!cfgSel||k>cfgSel))nxt=k});
+  var a='<section class="card ytcard" style="margin-bottom:14px"><h2>Tabla salarial</h2><p class="hint" style="margin:2px 0 10px">Elige el año para ver y cambiar sus precios.</p><div class="ytabs" role="tablist">'+tabs.map(function(t){var on=t[0]===cfgSel;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?"on":"")+'" data-cfgsel="'+t[0]+'">'+esc(t[1])+'</button>'}).join("")+'</div>'+
+   '<p class="note ytnote">'+(cfgSel?'Precios de <b>'+esc(cur)+'</b>: se aplican a las nóminas desde '+lbl(cfgSel)+(nxt?' hasta '+lbl(prevYM(nxt)):' en adelante')+'. Si dejas un campo vacío, se usa el precio de '+esc(y0)+' (en gris).':'Precios de <b>'+esc(y0)+'</b>: se aplican a las nóminas hasta '+(nxt?lbl(prevYM(nxt)):'que pongas otro año')+'.')+'</p></section>'+'<div class="grid"><div class="stack"><section class="card"><h2>Sueldo</h2>'+fld("base","Sueldo base")+fld("ant","Precio del trienio")+fld("tri","Trienios")+fld("dest","Complemento de destino")+fld("esp","Complemento específico")+'</section>'+
    '<section class="card"><h2>Gratificación variable</h2>'+fld("hx","Precio hora","€ por hora trabajada")+fld("sNoct","Suplemento nocturno","€ por hora")+fld("sFest","Suplemento festivo","€ por hora")+fld("sSab","Suplemento sábado","€ por hora")+'</section>'+
    '<section class="card"><h2>Importe por unidad</h2>'+[[74,"Festividad"],[75,"Rotación 1"],[76,"Nocturnidad"],[85,"Jornada sábados"],[179,"Rotación 2"],[3550,"Localización bomberos"]].map(function(x){return fld("rate/"+x[0],x[1])}).join("")+'</section></div>'+
    '<div class="stack"><section class="card"><h2>Pagas extra</h2>'+[[310,"Extraordinaria"],[341,"Específico adicional extra"],[327,"Productividad variable semestre (minipaga)"],[336,"Productividad fija semestre (minipaga)"]].map(function(x){return fld("pagas/"+x[0],x[1])}).join("")+'</section>'+
@@ -944,6 +949,7 @@ app.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)
       else{if(m.bolN[code]>0)m.bolN[code]-=1;else if(!m.cobrar)cob[key]=Math.min(av,cur+1)}}
     persist();render();return}
   if(d.st){m=ensure(ym);if(d.st==="3550"&&!m.manualLoc){m.manualLoc=true;m.c[3550]=baseCounts(S,ym)[3550]||0}m.c[d.st]=Math.max(0,(m.c[d.st]||0)+ +d.d);$("st"+d.st).textContent=m.c[d.st];refreshSlip();persist();return}
+  if(d.cfgsel!=null){cfgSel=d.cfgsel;render();return}
   if(d.day){selDay=d.day;render();return}
   if(d.goslip){$("slipCard").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.id==="perok"){var pty=$("pertype").value,pen=$("perend").value;if(pen&&pen>=selDay){for(var x=tms(selDay),x1=tms(pen),cn=0;x<=x1&&cn<200;x+=864e5,cn++){var kk=ymd(new Date(x)),dd2=S.cal.days[kk]=S.cal.days[kk]||{};if(pty==="vac")dd2.vac=true;else if(pty==="cur")dd2.cur=true;else if(pty==="-vac")delete dd2.vac;else if(pty==="-cur"){if(inCurso(kk))dd2.cur=false;else delete dd2.cur}}persist();render()}return}
