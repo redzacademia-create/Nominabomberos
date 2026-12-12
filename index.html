@@ -567,7 +567,10 @@ function effCounts(S,ym){var c=effOwn(S,ym),m=monthOf(S,ym),mn=bolsaMin(S);
 /* Tablas salariales: la última cuyo mes de inicio sea <= al mes de la nómina; lo que no trae se toma de la tabla base. */
 /* Las retenciones fijas de un mes (anticipo, especie, cuota solidaria) se arrastran al siguiente. */
 function carryDed(S,ym){var acc={};Object.keys(S.months||{}).sort().forEach(function(k){if(k<ym&&S.months[k].cfg&&S.months[k].cfg.ded)Object.assign(acc,S.months[k].cfg.ded)});return acc}
-function tablaFor(S,ym){var best=null;Object.keys(S.tablas||{}).sort().forEach(function(k){if(k<=ym)best=S.tablas[k]});return best||{}}
+function tablaFor(S,ym){var acc={rate:{},pagas:{}};Object.keys(S.tablas||{}).sort().forEach(function(k){if(k>ym)return;var t=S.tablas[k]||{};Object.keys(t).forEach(function(f){var v=t[f];if(v&&typeof v==="object"){acc[f]=acc[f]||{};Object.keys(v).forEach(function(g){if(v[g]!=null&&v[g]!=="")acc[f][g]=v[g]})}else if(v!=null&&v!=="")acc[f]=v})});return acc}
+/* Los precios de lo variable (unidades y horas) son los del mes trabajado, que es el mes anterior a la nómina. */
+function varCfg(S,ym){var c=monthOf(S,ym).cfg||{},t=tablaFor(S,prevYM(ym));function pk(k){return c[k]!=null?c[k]:(t[k]!=null&&t[k]!==""?t[k]:S[k])}
+  return {hx:pk("hx"),sNoct:pk("sNoct"),sFest:pk("sFest"),sSab:pk("sSab"),rate:Object.assign({},S.rate,t.rate,c.rate)}}
 /* Anticipo (retención 500): se resta cada mes la cuota hasta devolver el total. */
 function loanInfo(S,ym){var L=S.loan||{},total=num(L.total),ini=L.ini||"2026-11",left=Math.max(0,total-num(L.pre)),out={total:total,ini:ini,on:total>0&&ym>=ini,applied:0,before:Math.max(0,total-left),left:left,cuota:0,monthsLeft:null,last:null};
   if(!(total>0))return out;
@@ -584,13 +587,13 @@ function cfgFor(S,ym){
     rate:Object.assign({},g.rate,t.rate,c.rate),pagas:Object.assign({},g.pagas,t.pagas,c.pagas),ded:Object.assign({},g.ded,t.ded,carryDed(S,ym),c.ded)};
 }
 function calc(S,ym){
-  var m=monthOf(S,ym),c=cfgFor(S,ym),cnt=effCounts(S,ym),H=hoursFor(S,ym),dev=[],ret=[];
+  var m=monthOf(S,ym),c=cfgFor(S,ym),v=varCfg(S,ym),cnt=effCounts(S,ym),H=hoursFor(S,ym),dev=[],ret=[];
   function add(code,amt,name){amt=r2(amt);if(amt)dev.push([code,name||NAMES[code]||("CONCEPTO "+code),amt])}
   add(1,num(c.base));add(2,num(c.ant)*(c.tri===""||c.tri==null?1:num(c.tri)));add(3,num(c.dest));add(4,num(c.esp));
-  [74,75,76,85,179].forEach(function(k){add(k,num(cnt[k])*num(c.rate[k]))});
-  var g=H.tot*num(c.hx)+H.noct*num(c.sNoct)+H.fest*num(c.sFest)+H.sab*num(c.sSab);add(212,g);
+  [74,75,76,85,179].forEach(function(k){add(k,num(cnt[k])*num(v.rate[k]))});
+  var g=H.tot*num(v.hx)+H.noct*num(v.sNoct)+H.fest*num(v.sFest)+H.sab*num(v.sSab);add(212,g);
   [310,327,336,341].forEach(function(k){if(m.p&&m.p[k])add(k,num(c.pagas[k]))});
-  add(3550,num(cnt[3550])*num(c.rate[3550]));
+  add(3550,num(cnt[3550])*num(v.rate[3550]));
   (m.extras||[]).forEach(function(e,i){add("X"+(i+1),num(e.amt),e.n||"EXTRA")});
   var total=r2(dev.reduce(function(a,d){return a+d[2]},0)),ss=m.ss||{};
   function rt(code,v){v=r2(num(v));if(v)ret.push([code,NAMES[code],v])}
@@ -602,7 +605,7 @@ function calc(S,ym){
 }
 </script>
 <script id="seed">
-var SEED={"base":"900.63","ant":"0","tri":"0","pagas":{"310":"1356.88","327":"763.52","336":"1290.94","341":"1447.67"},"dest":"550.01","esp":"1092.52","hx":"31.6837","sFest":"3.94","sNoct":"2.69","sSab":"2.36","rate":{"74":"31.55","75":"78.65","76":"21.50","85":"18.88","179":"14.03","3550":"114","R3":""},"irpf":"0","ded":{"471":"0","500":"0","700":"0","909":"0","931":"0","20910":"0"},"months":{},"saved":{},"real":{},"cal":{"turno":"D","ref":{},"modo":"natural","regla16":true,"fest":{"2026-01-01":"Año Nuevo","2026-01-06":"Epifanía del Señor","2026-03-19":"San José","2026-03-27":"Fiesta local de Cartagena","2026-04-02":"Jueves Santo","2026-04-03":"Viernes Santo","2026-05-01":"Fiesta del Trabajo","2026-06-09":"Día de la Región de Murcia","2026-08-15":"Asunción de la Virgen","2026-09-25":"Fiesta local de Cartagena","2026-10-12":"Fiesta Nacional de España","2026-12-07":"Día de la Constitución","2026-12-08":"Inmaculada Concepción","2026-12-25":"Navidad","2027-01-01":"Año Nuevo","2027-01-06":"Epifanía del Señor","2027-01-07":"Fiesta local de Cartagena","2027-03-19":"San José","2027-03-25":"Jueves Santo","2027-03-26":"Viernes Santo","2027-05-01":"Fiesta del Trabajo","2027-06-09":"Día de la Región de Murcia","2027-09-24":"Fiesta local de Cartagena","2027-10-12":"Fiesta Nacional de España","2027-11-01":"Todos los Santos","2027-12-06":"Día de la Constitución","2027-12-08":"Inmaculada Concepción","2027-12-25":"Navidad"},"days":{},"rot":{"on":false,"ref":"","cada":"5"}},"mv":3,"perm":{"lib":{},"aapp":{},"cursos":[],"tipos":[],"serv":{"f":""}},"onb":true,"loan":{"total":"0","ini":"","pre":"0"},"tablas":{"2027-01":{"base":"945.6615","ant":"34.608","dest":"577.5105","esp":"1147.146","hx":"33.267885","sFest":"4.137","sNoct":"2.8245","sSab":"2.478","rate":{"74":"33.1275","76":"22.575","85":"19.824","179":"14.7315","3550":"119.7"},"pagas":{"310":"1424.724","327":"801.696","336":"1355.487","341":"1520.0535"}}},"tv":5,"vac":{"h":"16","loc":"2"}};
+var SEED={"base":"900.63","ant":"0","tri":"0","pagas":{"310":"1356.88","327":"763.52","336":"1290.94","341":"1447.67"},"dest":"550.01","esp":"1092.52","hx":"31.6837","sFest":"3.94","sNoct":"2.69","sSab":"2.36","rate":{"74":"31.55","75":"78.65","76":"21.50","85":"18.88","179":"14.03","3550":"114","R3":""},"irpf":"0","ded":{"471":"0","500":"0","700":"0","909":"0","931":"0","20910":"0"},"months":{},"saved":{},"real":{},"cal":{"turno":"D","ref":{},"modo":"natural","regla16":true,"fest":{"2026-01-01":"Año Nuevo","2026-01-06":"Epifanía del Señor","2026-03-19":"San José","2026-03-27":"Fiesta local de Cartagena","2026-04-02":"Jueves Santo","2026-04-03":"Viernes Santo","2026-05-01":"Fiesta del Trabajo","2026-06-09":"Día de la Región de Murcia","2026-08-15":"Asunción de la Virgen","2026-09-25":"Fiesta local de Cartagena","2026-10-12":"Fiesta Nacional de España","2026-12-07":"Día de la Constitución","2026-12-08":"Inmaculada Concepción","2026-12-25":"Navidad","2027-01-01":"Año Nuevo","2027-01-06":"Epifanía del Señor","2027-01-07":"Fiesta local de Cartagena","2027-03-19":"San José","2027-03-25":"Jueves Santo","2027-03-26":"Viernes Santo","2027-05-01":"Fiesta del Trabajo","2027-06-09":"Día de la Región de Murcia","2027-09-24":"Fiesta local de Cartagena","2027-10-12":"Fiesta Nacional de España","2027-11-01":"Todos los Santos","2027-12-06":"Día de la Constitución","2027-12-08":"Inmaculada Concepción","2027-12-25":"Navidad"},"days":{},"rot":{"on":false,"ref":"","cada":"5"}},"mv":3,"perm":{"lib":{},"aapp":{},"cursos":[],"tipos":[],"serv":{"f":""}},"onb":true,"loan":{"total":"0","ini":"","pre":"0"},"tablas":{"2027-01":{"base":"945.6615","ant":"34.608","dest":"577.5105","esp":"1147.146","hx":"33.267885","sFest":"4.137","sNoct":"2.8245","sSab":"2.478","rate":{"74":"33.1275","76":"22.575","85":"19.824","179":"14.7315","3550":"119.7"},"pagas":{"310":"1424.724","327":"801.696","336":"1355.487","341":"1520.0535"}},"2028-01":{"rate":{"74":"50.16","75":"125.10","76":"40.07","85":"30.05","179":"22.33"}}},"tv":5,"vac":{"h":"16","loc":"2"}};
 </script>
 <script id="ui">
 var S=JSON.parse(JSON.stringify(SEED)),cfgSel="",tab="nomina",selDay=null,dbRef=null,saveT=null,dbReady=false;
@@ -618,6 +621,7 @@ function migrate(o){
   if(!(o.tv>=8)){if(!o.loan)o.loan={total:"0",ini:"",pre:"0"};o.tv=8}
   if(!(o.tv>=9)){var rr9=o.cal&&o.cal.rot;if(rr9&&rr9.on&&rr9.ref&&!rr9.fin)rr9.fin="2026-12-31";o.tv=9}
   if(!(o.tv>=7)){Object.keys(o.months||{}).forEach(function(k){var m=o.months[k];if(m.adel16){delete m.adel16;m.min16="on"}});o.tv=7}
+  if(!(o.tv>=10)){o.tablas=o.tablas||{};if(!o.tablas["2028-01"])o.tablas["2028-01"]=JSON.parse(JSON.stringify(SEED.tablas["2028-01"]));o.tv=10}
   return o}
 function lbl(k){var p=k.split("-");return MESES[+p[1]-1]+" "+p[0]}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -679,7 +683,7 @@ function refreshSlip(){
   el.innerHTML=h;
 }
 function stepRow(code,name){
-  var m=ensure(ym),rate=cfgFor(S,ym).rate[code],auto=autoC(S,ym)&&[74,76,85,179].indexOf(code)>=0,val=baseCounts(S,ym)[code]||0;
+  var m=ensure(ym),rate=varCfg(S,ym).rate[code],auto=autoC(S,ym)&&[74,76,85,179].indexOf(code)>=0,val=baseCounts(S,ym)[code]||0;
   var bl=BCODES.indexOf(code)>=0||code===3550,key=code===3550?"loc":"c"+code,own=effOwn(S,ym),n=bl?bolAmt(m,own,code):0;
   var main='<div class="row"><div class="lb">'+name+'<small>'+esc(rate||"0")+' € por unidad</small></div><div class="step">'+(auto?'<span id="st'+code+'">'+val+'</span>':'<button class="sq" data-st="'+code+'" data-d="-1" aria-label="Menos">−</button><span id="st'+code+'">'+val+'</span><button class="sq" data-st="'+code+'" data-d="1" aria-label="Más">+</button>')+'</div></div>';
   if(!bl)return main;
@@ -699,7 +703,7 @@ function redBlocks(){var m=ensure(ym),pm=prevYM(ym),cmp=calHours(S.cal,pm),lc=lo
   return '<div class="redbox done"><h3>Lo que he hecho en '+lbl(pm)+'</h3>'+grid(cmp.tot,cmp.noct,cmp.fest,cmp.sab,lc)+'<p class="rn">Según tu calendario</p></div>'+
    '<div class="redbox pay"><h3>Lo que me van a pagar en '+lbl(ym)+'</h3>'+grid(H.tot,H.noct,H.fest,H.sab,lp)+
    '<p class="rn">Horas: <b>'+fmt(grat)+'</b> · Localizaciones: <b>'+fmt(locE)+'</b></p>'+(rs.length?'<ul class="rl"><li>'+rs.join('</li><li>')+'</li></ul>':'<p class="rn">Coincide con lo que has hecho.</p>')+'</div>'}
-function locRow(){var n=effCounts(S,ym)[3550]||0,r=cfgFor(S,ym).rate[3550];return '<div class="row"><div class="lb">Localizaciones<small>del calendario de '+lbl(prevYM(ym))+' · '+esc(r||"0")+' € cada una</small></div><div class="amt"><b>'+hf(n)+'</b> · '+fmt(n*num(r))+'</div></div>'}
+function locRow(){var n=effCounts(S,ym)[3550]||0,r=varCfg(S,ym).rate[3550];return '<div class="row"><div class="lb">Localizaciones<small>del calendario de '+lbl(prevYM(ym))+' · '+esc(r||"0")+' € cada una</small></div><div class="amt"><b>'+hf(n)+'</b> · '+fmt(n*num(r))+'</div></div>'}
 function vacNote(){var a=vacAdj(S,ym),m=ensure(ym),hasVac=Object.keys(S.cal.days).some(function(k){return S.cal.days[k].vac});if(!hasVac&&!m.noDev&&!a.addH&&!a.dedH&&!a.pendH)return"";
   var t='';if(a.addH||a.addL)t+='Mes anterior con vacaciones o sin horas extra: adelanto de '+hf(a.addH)+' h de RED y '+hf(a.addL)+' localizaciones. ';
   if(a.dedH||a.dedL)t+='Devolución del adelanto: −'+hf(a.dedH)+' h y −'+hf(a.dedL)+' localizaciones. ';
@@ -836,14 +840,14 @@ function calView(){
    '<section class="card fl"><h2>Festivos de '+lbl(C)+'</h2>'+(fl||'<p class="hint">Sin festivos entre semana. Los domingos también cuentan como festivo.</p>')+'</section>'+cursosCard()+'</div></div>';
 }
 function gfld(path,label,hint,mon){var v=getP(path);return '<div class="row"><div class="lb"><label>'+label+'</label>'+(hint?'<small>'+hint+'</small>':'')+'</div><input type="'+(mon?"month":"text")+'"'+(mon?'':' inputmode="decimal"')+' data-p="'+path+'" value="'+esc(v==null?"":v)+'"></div>'}
-function fld(path,label,hint,mon){var full=cfgSel?"tablas/"+cfgSel+"/"+path:path,v=getP(full),ph=cfgSel?getP(path):"";return '<div class="row"><div class="lb"><label>'+label+'</label>'+(hint?'<small>'+hint+'</small>':'')+'</div><input type="'+(mon?"month":"text")+'"'+(mon?'':' inputmode="decimal"')+' data-p="'+full+'"'+(cfgSel?' data-o="1"':'')+' value="'+esc(v==null?"":v)+'" placeholder="'+esc(ph==null?"":ph)+'"></div>'}
+function fld(path,label,hint,mon){var full=cfgSel?"tablas/"+cfgSel+"/"+path:path,v=getP(full),ph="";if(cfgSel){var tp=tablaFor(S,prevYM(cfgSel)),pp=path.split("/");ph=pp.length>1?((tp[pp[0]]||{})[pp[1]]):tp[pp[0]];if(ph==null||ph==="")ph=getP(path)}return '<div class="row"><div class="lb"><label>'+label+'</label>'+(hint?'<small>'+hint+'</small>':'')+'</div><input type="'+(mon?"month":"text")+'"'+(mon?'':' inputmode="decimal"')+' data-p="'+full+'"'+(cfgSel?' data-o="1"':'')+' value="'+esc(v==null?"":v)+'" placeholder="'+esc(ph==null?"":ph)+'"></div>'}
 function parseEs(t){return parseFloat(String(t).replace(/\./g,"").replace(",","."))}
 function parseSlipLines(lines){var out={items:{},net:null,tot:null},A=/(\d{1,3}(?:\.\d{3})*,\d{2})/g;
   lines.forEach(function(L){var t=L.replace(/\s+/g," ").trim();if(!t)return;var am=t.match(A);if(!am)return;var last=parseEs(am[am.length-1]);
     if(/l[ií]quido|total a percibir/i.test(t)&&!/total\s+(dev|ded)/i.test(t)){out.net=last;return}
     var m=t.match(/^(\d{1,5})\s+(.+?)\s+(?:.*\s)?(\d{1,3}(?:\.\d{3})*,\d{2})$/);if(m){var c=+m[1];if(out.items[c]==null)out.items[c]={name:m[2],amt:parseEs(m[3])}}});
   return out}
-function compareSlip(S,ym,P){var r=calc(S,ym),cfg=cfgFor(S,ym),app={},nm={},isRet={};
+function compareSlip(S,ym,P){var r=calc(S,ym),cfg=Object.assign({},cfgFor(S,ym),varCfg(S,ym)),app={},nm={},isRet={};
   r.dev.forEach(function(x){app[x[0]]=x[2];nm[x[0]]=x[1]});r.ret.forEach(function(x){app[x[0]]=x[2];nm[x[0]]=x[1];isRet[x[0]]=1});
   var items=[],codes={};Object.keys(app).concat(Object.keys(P.items)).forEach(function(k){codes[k]=1});
   function e(v){return fmt(v)}
@@ -885,7 +889,7 @@ function cfgView(){
   var tabs=[["",y0]].concat(ks.map(function(k){return [k,yl(k)]}));
   var cur=cfgSel?yl(cfgSel):y0,nxt=null;ks.forEach(function(k){if(!nxt&&(!cfgSel||k>cfgSel))nxt=k});
   var a='<section class="card ytcard" style="margin-bottom:14px"><h2>Tabla salarial</h2><p class="hint" style="margin:2px 0 10px">Elige el año para ver y cambiar sus precios.</p><div class="ytabs" role="tablist">'+tabs.map(function(t){var on=t[0]===cfgSel;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?"on":"")+'" data-cfgsel="'+t[0]+'">'+esc(t[1])+'</button>'}).join("")+'</div>'+
-   '<p class="note ytnote">'+(cfgSel?'Precios de <b>'+esc(cur)+'</b>: se aplican a las nóminas desde '+lbl(cfgSel)+(nxt?' hasta '+lbl(prevYM(nxt)):' en adelante')+'. Si dejas un campo vacío, se usa el precio de '+esc(y0)+' (en gris).':'Precios de <b>'+esc(y0)+'</b>: se aplican a las nóminas hasta '+(nxt?lbl(prevYM(nxt)):'que pongas otro año')+'.')+'</p></section>'+'<div class="grid"><div class="stack"><section class="card"><h2>Sueldo</h2>'+fld("base","Sueldo base")+fld("ant","Precio del trienio")+fld("tri","Trienios")+fld("dest","Complemento de destino")+fld("esp","Complemento específico")+'</section>'+
+   '<p class="note ytnote">'+(cfgSel?'Precios de <b>'+esc(cur)+'</b>: se aplican a las nóminas desde '+lbl(cfgSel)+(nxt?' hasta '+lbl(prevYM(nxt)):' en adelante')+'. Si dejas un campo vacío, se usa el precio del año anterior (en gris). Lo que cobras por guardias, localizaciones y horas se paga con el precio del mes trabajado: lo de diciembre, en la nómina de enero, va a precio del año anterior.':'Precios de <b>'+esc(y0)+'</b>: se aplican a las nóminas hasta '+(nxt?lbl(prevYM(nxt)):'que pongas otro año')+'.')+'</p></section>'+'<div class="grid"><div class="stack"><section class="card"><h2>Sueldo</h2>'+fld("base","Sueldo base")+fld("ant","Precio del trienio")+fld("tri","Trienios")+fld("dest","Complemento de destino")+fld("esp","Complemento específico")+'</section>'+
    '<section class="card"><h2>Gratificación variable</h2>'+fld("hx","Precio hora","€ por hora trabajada")+fld("sNoct","Suplemento nocturno","€ por hora")+fld("sFest","Suplemento festivo","€ por hora")+fld("sSab","Suplemento sábado","€ por hora")+'</section>'+
    '<section class="card"><h2>Importe por unidad</h2>'+[[74,"Festividad"],[75,"Rotación 1"],[76,"Nocturnidad"],[85,"Jornada sábados"],[179,"Rotación 2"],[3550,"Localización bomberos"]].map(function(x){return fld("rate/"+x[0],x[1])}).join("")+'</section></div>'+
    '<div class="stack"><section class="card"><h2>Pagas extra</h2>'+[[310,"Extraordinaria"],[341,"Específico adicional extra"],[327,"Productividad variable semestre (minipaga)"],[336,"Productividad fija semestre (minipaga)"]].map(function(x){return fld("pagas/"+x[0],x[1])}).join("")+'</section>'+
