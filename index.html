@@ -338,6 +338,8 @@ button.pri svg{width:18px;height:18px}
 .rtup{background:linear-gradient(135deg,#0f7a3d,#22a35a);color:#fff}.rtsh{background:var(--navy);color:#fff;border:0}
 .rtup svg,.rtsh svg{width:20px;height:20px}
 .rtbusy{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f7ee;color:#0f5f30;font-weight:600}
+
+.fmrow{flex-direction:column;align-items:stretch;gap:8px;margin-top:6px}.fmrow select{width:100%}#ytHead{flex:1;padding:3px;background:transparent}#ytHead button{min-height:38px;font-size:16px}.rmnav{display:flex;align-items:center;gap:8px}.rmnav h2{flex:1;text-align:center;margin:0;text-transform:none}.rmnav h2::first-letter{text-transform:uppercase}.rmnav .sq{flex:none}
 .ytabs{display:flex;gap:4px;padding:4px;background:#eef2f7;border-radius:14px}.ytabs button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:17px;font-weight:800;color:#475569;cursor:pointer;transition:background .15s,color .15s}.ytabs button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}.ytnote{margin:10px 0 0}
 .rtst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:10px;border-radius:14px;border:2px solid #0f7a3d;background:#fff;color:#0f7a3d;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.rtst svg{width:20px;height:20px}
 .sthd{margin-bottom:6px}.stper{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.stper button{flex:1;min-height:38px;white-space:nowrap;padding:0 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#334155}.stper button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -433,6 +435,7 @@ html.locked,html.locked body{overflow:hidden}
       <button class="sq" id="prev" aria-label="Mes anterior">‹</button>
       <b id="mesLbl"></b>
       <button class="sq" id="next" aria-label="Mes siguiente">›</button>
+      <div id="ytHead" class="ytabs" role="tablist" aria-label="Año de la tabla salarial" hidden></div>
       <span class="chip" id="saveChip">cargando…</span>
     </div>
   </div>
@@ -880,16 +883,19 @@ async function pdfLines(file){var lib=await loadPdfJs(),doc=await lib.getDocumen
 function realOf(){S.real=S.real||{};var r=S.real[ym]=S.real[ym]||{files:[],net:""};r.files=r.files||[];return r}
 function realDiff(){var r=(S.real&&S.real[ym])||{},n=String(r.net||"").trim();if(!n)return"";var c=calc(S,ym).net,d=r2(num(n)-c);return Math.abs(d)<0.005?'<span class="chip ok">coincide con el cálculo ('+fmt(c)+')</span>':'<span class="chip warn">cálculo '+fmt(c)+' · diferencia '+(d>0?'+':'−')+fmt(Math.abs(d))+'</span>'}
 function realCard(){var r=(S.real&&S.real[ym])||{files:[],net:""},fl=(r.files||[]).map(function(f,i){return '<div class="row"><div class="lb"><a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name||"nómina")+'</a></div><button class="ghost" data-realdel="'+i+'">Quitar</button></div>'}).join("");
-  return '<section class="card"><h2>Nómina real de '+lbl(ym)+'</h2><p class="hint" style="margin-bottom:10px">Adjunta el PDF de la nómina real y la app la compara, concepto a concepto, con lo que calcula del calendario y de estos ajustes. Elige arriba el mes de la nómina.</p>'+
+  return '<section class="card"><div class="rmnav"><button type="button" class="sq" data-rmm="-1" aria-label="Mes anterior">‹</button><h2>Nómina real de '+lbl(ym)+'</h2><button type="button" class="sq" data-rmm="1" aria-label="Mes siguiente">›</button></div><p class="hint" style="margin-bottom:10px">Adjunta el PDF de la nómina real y la app la compara, concepto a concepto, con lo que calcula del calendario y de estos ajustes. Con las flechas eliges el mes de la nómina.</p>'+
   ''+fl+
   '<div style="margin-top:10px"><button id="realadd" class="redbtn">📎 Adjuntar PDF de la nómina</button><input type="file" id="realf" accept="application/pdf,.pdf" hidden></div><p class="note" id="rmsg"></p><div id="cmpbox">'+cmpHtml(r.cmp)+'</div></section>'}
+function yearTabs(){var ks=Object.keys(S.tablas||{}).sort(),y0=ks.length?String(+ks[0].slice(0,4)-1):String(now.getFullYear());
+  return [["",y0]].concat(ks.map(function(k){return [k,k.slice(5)==="01"?k.slice(0,4):lbl(k)]})).map(function(t){var on=t[0]===cfgSel;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?"on":"")+'" data-cfgsel="'+t[0]+'">'+esc(t[1])+'</button>'}).join("")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#ytHead [data-cfgsel]");if(!b)return;cfgSel=b.dataset.cfgsel;render()});
 function cfgView(){
   var ks=Object.keys(S.tablas||{}).sort(),y0=ks.length?String(+ks[0].slice(0,4)-1):String(now.getFullYear());
   function yl(k){return k.slice(5)==="01"?k.slice(0,4):lbl(k)}
   var tabs=[["",y0]].concat(ks.map(function(k){return [k,yl(k)]}));
   var cur=cfgSel?yl(cfgSel):y0,nxt=null;ks.forEach(function(k){if(!nxt&&(!cfgSel||k>cfgSel))nxt=k});
-  var a='<section class="card ytcard" style="margin-bottom:14px"><h2>Tabla salarial</h2><p class="hint" style="margin:2px 0 10px">Elige el año para ver y cambiar sus precios.</p><div class="ytabs" role="tablist">'+tabs.map(function(t){var on=t[0]===cfgSel;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?"on":"")+'" data-cfgsel="'+t[0]+'">'+esc(t[1])+'</button>'}).join("")+'</div>'+
-   '<p class="note ytnote">'+(cfgSel?'Precios de <b>'+esc(cur)+'</b>: se aplican a lo trabajado desde '+lbl(cfgSel)+(nxt?' hasta '+lbl(prevYM(nxt)):' en adelante')+'. Si dejas un campo vacío, se usa el precio del año anterior (en gris). La nómina va con el precio del mes trabajado: la de enero, que paga diciembre, todavía va con los precios del año anterior.':'Precios de <b>'+esc(y0)+'</b>: se aplican a lo trabajado hasta '+(nxt?lbl(prevYM(nxt)):'que pongas otro año')+'.')+'</p><div class="row" style="margin-top:6px"><div class="lb"><label for="fijomes">Sueldo y pagas con el precio nuevo</label><small>Las guardias, localizaciones y horas siempre van con el precio del mes trabajado.</small></div><select id="fijomes" data-p="fijoMes" data-re="1" style="width:auto;text-align:left"><option value=""'+(S.fijoMes==="mismo"?"":" selected")+'>Desde la nómina de febrero</option><option value="mismo"'+(S.fijoMes==="mismo"?" selected":"")+'>Desde la nómina de enero</option></select></div></section>'+'<div class="grid"><div class="stack"><section class="card"><h2>Sueldo</h2>'+fld("base","Sueldo base")+fld("ant","Precio del trienio")+fld("tri","Trienios")+fld("dest","Complemento de destino")+fld("esp","Complemento específico")+'</section>'+
+  var a='<section class="card ytcard" style="margin-bottom:14px"><h2>Tabla salarial</h2><p class="hint" style="margin:2px 0 10px">Elige el año arriba. Las pestañas se quedan fijas al bajar, para comparar un año con otro.</p>'+
+   '<p class="note ytnote">'+(cfgSel?'Precios de <b>'+esc(cur)+'</b>: se aplican a lo trabajado desde '+lbl(cfgSel)+(nxt?' hasta '+lbl(prevYM(nxt)):' en adelante')+'. Si dejas un campo vacío, se usa el precio del año anterior (en gris). La nómina va con el precio del mes trabajado: la de enero, que paga diciembre, todavía va con los precios del año anterior.':'Precios de <b>'+esc(y0)+'</b>: se aplican a lo trabajado hasta '+(nxt?lbl(prevYM(nxt)):'que pongas otro año')+'.')+'</p><div class="row fmrow"><div class="lb"><label for="fijomes">Sueldo y pagas con el precio nuevo</label><small>Las guardias, localizaciones y horas siempre van con el precio del mes trabajado.</small></div><select id="fijomes" data-p="fijoMes" data-re="1" style="text-align:left"><option value=""'+(S.fijoMes==="mismo"?"":" selected")+'>Desde la nómina de febrero</option><option value="mismo"'+(S.fijoMes==="mismo"?" selected":"")+'>Desde la nómina de enero</option></select></div></section>'+'<div class="grid"><div class="stack"><section class="card"><h2>Sueldo</h2>'+fld("base","Sueldo base")+fld("ant","Precio del trienio")+fld("tri","Trienios")+fld("dest","Complemento de destino")+fld("esp","Complemento específico")+'</section>'+
    '<section class="card"><h2>Gratificación variable</h2>'+fld("hx","Precio hora","€ por hora trabajada")+fld("sNoct","Suplemento nocturno","€ por hora")+fld("sFest","Suplemento festivo","€ por hora")+fld("sSab","Suplemento sábado","€ por hora")+'</section>'+
    '<section class="card"><h2>Importe por unidad</h2>'+[[74,"Festividad"],[75,"Rotación 1"],[76,"Nocturnidad"],[85,"Jornada sábados"],[179,"Rotación 2"],[3550,"Localización bomberos"]].map(function(x){return fld("rate/"+x[0],x[1])}).join("")+'</section></div>'+
    '<div class="stack"><section class="card"><h2>Pagas extra</h2>'+[[310,"Extraordinaria"],[341,"Específico adicional extra"],[327,"Productividad variable semestre (minipaga)"],[336,"Productividad fija semestre (minipaga)"]].map(function(x){return fld("pagas/"+x[0],x[1])}).join("")+'</section>'+
@@ -921,7 +927,7 @@ function render(){
   var cw=$("cuadW");cw.hidden=sec!=="cuad";$("app").hidden=sec==="cuad";
   if(sec==="cuad"&&!$("cuadF").getAttribute("src"))$("cuadF").setAttribute("src","cuadrante.html");
   $("mesLbl").textContent=lbl(ym);
-  document.body.dataset.tab=tab;["prev","mesLbl","next"].forEach(function(i){$(i).hidden=sec!=="nomina"||tab==="cal"||tab==="saved"});
+  document.body.dataset.tab=tab;["prev","mesLbl","next"].forEach(function(i){$(i).hidden=sec!=="nomina"||tab==="cal"||tab==="saved"||tab==="cfg"});var yh=$("ytHead");if(sec==="nomina"&&tab==="cfg"){yh.innerHTML=yearTabs();yh.hidden=false}else{yh.hidden=true;yh.innerHTML=""}
   if(sec==="home"){$("app").innerHTML=homeView();return}
   if(sec==="cuad")return;
   if(sec==="reten"){$("app").innerHTML='<div id="retenRoot"></div>';if(window.RETEN)RETEN.mount($("retenRoot"));else $("retenRoot").innerHTML='<section class="card"><p class="hint">Cargando…</p></section>';return}
@@ -954,6 +960,7 @@ app.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)
     persist();render();return}
   if(d.st){m=ensure(ym);if(d.st==="3550"&&!m.manualLoc){m.manualLoc=true;m.c[3550]=baseCounts(S,ym)[3550]||0}m.c[d.st]=Math.max(0,(m.c[d.st]||0)+ +d.d);$("st"+d.st).textContent=m.c[d.st];refreshSlip();persist();return}
   if(d.cfgsel!=null){cfgSel=d.cfgsel;render();return}
+  if(d.rmm){ym=d.rmm==="-1"?prevYM(ym):nextYM(ym);calM=ym;render();return}
   if(d.day){selDay=d.day;render();return}
   if(d.goslip){$("slipCard").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.id==="perok"){var pty=$("pertype").value,pen=$("perend").value;if(pen&&pen>=selDay){for(var x=tms(selDay),x1=tms(pen),cn=0;x<=x1&&cn<200;x+=864e5,cn++){var kk=ymd(new Date(x)),dd2=S.cal.days[kk]=S.cal.days[kk]||{};if(pty==="vac")dd2.vac=true;else if(pty==="cur")dd2.cur=true;else if(pty==="-vac")delete dd2.vac;else if(pty==="-cur"){if(inCurso(kk))dd2.cur=false;else delete dd2.cur}}persist();render()}return}
