@@ -551,13 +551,20 @@ function bsv(p,k,v){if(k.charAt(0)==="c")p.c[k.slice(1)]=v;else p[k]=v}
 function bolsaTakeOf(m,p){var t=bolsaZero();if(m.diferir)return t;
   BKEYS.forEach(function(k){var v=m.cobrar?bgv(p,k):Math.min(Math.max(0,num((m.cobra||{})[k])),bgv(p,k));bsv(t,k,v)});return t}
 /* Recorre los meses en orden: lo que se cobra de la bolsa cada mes se resta, y lo diferido se suma. */
-function bolsaWalk(S,ym){var p=bolsaZero();Object.keys(S.months||{}).sort().forEach(function(k){if(k>=ym)return;var m=S.months[k],t=bolsaTakeOf(m,p);
-  BKEYS.forEach(function(x){bsv(p,x,Math.max(0,bgv(p,x)-bgv(t,x)))});
-  var o=bolsaMonth(S,k);BKEYS.forEach(function(x){bsv(p,x,bgv(p,x)+bgv(o,x))})});
-  return {pool:p,take:bolsaTakeOf(monthOf(S,ym),p)}}
+/* Precio de cada cosa de la bolsa según la nómina k (es decir, el mes trabajado). */
+function bPrice(S,k,x){var v=varCfg(S,k);return x==="tot"?num(v.hx):x==="noct"?num(v.sNoct):x==="fest"?num(v.sFest):x==="sab"?num(v.sSab):x==="loc"?num(v.rate[3550]):num(v.rate[x.slice(1)])}
+/* Recorre los meses en orden: lo que se cobra de la bolsa cada mes se resta, y lo diferido se suma.
+   Cada hora guarda el precio del mes en que se trabajó, así la bolsa no cambia de valor al cambiar de año. */
+function bolsaWalk(S,ym){var p=bolsaZero(),V={},tv={};BKEYS.forEach(function(x){V[x]=0});
+  Object.keys(S.months||{}).sort().forEach(function(k){if(k>=ym)return;var m=S.months[k],t=bolsaTakeOf(m,p);
+  BKEYS.forEach(function(x){var P=bgv(p,x),q=Math.min(P,bgv(t,x));if(P>0)V[x]-=V[x]*q/P;bsv(p,x,Math.max(0,P-bgv(t,x)));if(bgv(p,x)<=0)V[x]=0});
+  var o=bolsaMonth(S,k);BKEYS.forEach(function(x){var a=bgv(o,x);if(a>0){bsv(p,x,bgv(p,x)+a);V[x]+=a*bPrice(S,k,x)}})});
+  var tk=bolsaTakeOf(monthOf(S,ym),p);BKEYS.forEach(function(x){var P=bgv(p,x);tv[x]=P>0?V[x]*bgv(tk,x)/P:0});
+  p.v=V;tk.v=tv;return {pool:p,take:tk}}
 function bolsaBefore(S,ym){return bolsaWalk(S,ym).pool}
-function bolsaEuros(S,ym,p){var c=cfgFor(S,ym),x=p.tot*num(c.hx)+p.noct*num(c.sNoct)+p.fest*num(c.sFest)+p.sab*num(c.sSab)+p.loc*num(c.rate[3550]);
-  BCODES.forEach(function(q){x+=(p.c?p.c[q]||0:0)*num(c.rate[q])});return r2(x)}
+function bolsaEuros(S,ym,p){var x=0;BKEYS.forEach(function(k){x+=p.v?(p.v[k]||0):bgv(p,k)*bPrice(S,ym,k)});return r2(x)}
+/* Diferencia entre pagar la bolsa a su precio guardado y al precio de este mes. */
+function bolsaAdj(S,ym){var tk=bolsaWalk(S,ym).take,d={};BKEYS.forEach(function(x){d[x]=(tk.v[x]||0)-bgv(tk,x)*bPrice(S,ym,x)});return d}
 function hoursFor(S,ym){var h=hoursOwn(S,ym),m=monthOf(S,ym),w=bolsaWalk(S,ym),b=w.pool,tk=w.take;h.pool=b;h.take=tk;
   if(m.diferir){var o=bolsaMonth(S,ym);h.bolsaIn=o;h.tot=h.tot-o.tot;h.noct=0;h.fest=0;h.sab=0}
   else if(tk.tot>0||tk.noct>0||tk.fest>0||tk.sab>0){h.bolsaOut=tk;h.tot+=tk.tot;h.noct+=tk.noct;h.fest+=tk.fest;h.sab+=tk.sab}
@@ -590,13 +597,13 @@ function cfgFor(S,ym){
     rate:Object.assign({},g.rate,t.rate,c.rate),pagas:Object.assign({},g.pagas,t.pagas,c.pagas),ded:Object.assign({},g.ded,t.ded,carryDed(S,ym),c.ded)};
 }
 function calc(S,ym){
-  var m=monthOf(S,ym),c=cfgFor(S,ym),v=varCfg(S,ym),cnt=effCounts(S,ym),H=hoursFor(S,ym),dev=[],ret=[];
+  var m=monthOf(S,ym),c=cfgFor(S,ym),v=varCfg(S,ym),cnt=effCounts(S,ym),H=hoursFor(S,ym),dev=[],ret=[],bA=bolsaAdj(S,ym);
   function add(code,amt,name){amt=r2(amt);if(amt)dev.push([code,name||NAMES[code]||("CONCEPTO "+code),amt])}
   add(1,num(c.base));add(2,num(c.ant)*(c.tri===""||c.tri==null?1:num(c.tri)));add(3,num(c.dest));add(4,num(c.esp));
-  [74,75,76,85,179].forEach(function(k){add(k,num(cnt[k])*num(v.rate[k]))});
-  var g=H.tot*num(v.hx)+H.noct*num(v.sNoct)+H.fest*num(v.sFest)+H.sab*num(v.sSab);add(212,g);
+  [74,75,76,85,179].forEach(function(k){add(k,num(cnt[k])*num(v.rate[k])+bA["c"+k])});
+  var g=H.tot*num(v.hx)+H.noct*num(v.sNoct)+H.fest*num(v.sFest)+H.sab*num(v.sSab)+bA.tot+bA.noct+bA.fest+bA.sab;add(212,g);
   [310,327,336,341].forEach(function(k){if(m.p&&m.p[k])add(k,num(c.pagas[k]))});
-  add(3550,num(cnt[3550])*num(v.rate[3550]));
+  add(3550,num(cnt[3550])*num(v.rate[3550])+bA.loc);
   (m.extras||[]).forEach(function(e,i){add("X"+(i+1),num(e.amt),e.n||"EXTRA")});
   var total=r2(dev.reduce(function(a,d){return a+d[2]},0)),ss=m.ss||{};
   function rt(code,v){v=r2(num(v));if(v)ret.push([code,NAMES[code],v])}
