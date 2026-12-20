@@ -39,7 +39,7 @@ button,input,select{font:inherit;color:inherit}
 </section>
 
 <style>
-#calc[hidden]{display:none}
+#calc[hidden],#tPlant[hidden]{display:none}
 .top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--red);color:#fff}
 .top h1{font-size:26px;font-weight:800}
 .top small{display:block;font-size:13px;opacity:.9;line-height:1.2}
@@ -88,6 +88,13 @@ td.hl{background:color-mix(in srgb,var(--red) 18%,transparent);font-weight:700}
 </style>
 <div id="calc" hidden>
  <div class="top"><button id="back" aria-label="Elegir otro vehículo">‹ Escalas</button><div><h1 id="vName">AEA-1</h1><small id="vModel"></small></div></div>
+ <nav id="tabsBar" role="tablist" aria-label="Secciones">
+  <button role="tab" data-tab="plant" aria-selected="true">Plantilla</button>
+  <button role="tab" data-tab="emer" aria-selected="false" class="tEm">Emergencia</button>
+  <button role="tab" data-tab="aver" aria-selected="false">Averías</button>
+  <button role="tab" data-tab="lim" aria-selected="false">Límites</button>
+ </nav>
+ <div id="tPlant">
  <div id="stage">
   <div id="loading">Cargando vista 3D…</div>
   <canvas id="c3d"></canvas>
@@ -140,6 +147,56 @@ td.hl{background:color-mix(in srgb,var(--red) 18%,transparent);font-weight:700}
    <p class="note" id="emplNote"></p>
   </section>
  </main>
+ </div>
+<style>
+#tabsBar{display:flex;gap:4px;padding:6px 8px;background:#1a1a1a;position:relative;z-index:6;overflow-x:auto}
+#tabsBar button{flex:1 0 auto;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#cfcac4;font-weight:600;font-size:15px}
+#tabsBar button[aria-selected=true]{background:#fff;color:#111}
+#tabsBar button.tEm{color:#ff8a80}#tabsBar button.tEm[aria-selected=true]{background:var(--red);color:#fff}
+.hv{max-width:760px;margin:0 auto;padding:14px 12px 40px;display:grid;gap:12px}
+.hv[hidden]{display:none}
+.warn{background:#3a0d0b;color:#ffd9d6;border:2px solid var(--red);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4}
+.warn b{display:block;font:800 20px/1.1 "Barlow Condensed",sans-serif;color:#fff;margin-bottom:4px}
+:root[data-theme=light] .warn{background:#fdecea;color:#5a1510}:root[data-theme=light] .warn b{color:#a30f12}
+.q{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 0}
+.case{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer}
+.case b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}
+.case small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.case[aria-pressed=true]{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.stat{flex:none;display:grid;gap:3px;font-size:11px;font-weight:700;min-width:86px}
+.stat span{padding:2px 6px;border-radius:6px;text-align:center}
+.stat .y{background:#1f9d55;color:#fff}.stat .n{background:var(--red);color:#fff}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.step .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 18px/1 "Barlow Condensed",sans-serif;background:var(--ink);color:var(--bg)}
+.step b{display:block;font-size:17px;line-height:1.25;margin-bottom:2px}
+.step p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.step p+p{margin-top:4px}
+.step.done{opacity:.55}.step.done .n{background:var(--ok)}
+.step.done .n::after{content:"✓"}.step.done .n span{display:none}
+.prog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.ref{font-size:12px;color:var(--mut);margin:2px 0 0}
+.sem{display:grid;gap:6px}
+.sem div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:#fff;font-size:15px;line-height:1.3}
+.sem b{flex:none;width:112px;font:800 18px/1 "Barlow Condensed",sans-serif}
+.fault{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.fault summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center}
+.fault summary::-webkit-details-marker{display:none}
+.fault summary::after{content:"+";font-size:22px;color:var(--mut)}
+.fault[open] summary::after{content:"–"}
+.fault ul{margin:0;padding:0 14px 12px 32px;font-size:15px;line-height:1.45}
+.fault li+li{margin-top:4px}
+#fq{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+.lims{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lim{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.lim b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.lim span{display:block;font-weight:600;font-size:14px;margin-top:4px}
+.lim small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:3px}
+.hsec{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:8px 0 0}
+</style>
+<section class="hv" id="tEmer" hidden></section>
+<section class="hv" id="tAver" hidden></section>
+<section class="hv" id="tLim" hidden></section>
 </div>
 
 <script src="three.min.js"></script>
@@ -452,9 +509,143 @@ function init3d(){
  (function loop(){requestAnimationFrame(loop);if(!$('calc').hidden){ctl.update();Rn.render(sc,cam)}})();
 }
 
+/* =================== AYUDA: EMERGENCIA, AVERÍAS, LÍMITES (resumen propio de los manuales) =================== */
+const LINEAS={t:'Líneas eléctricas',items:[['3 m','Hasta 66 kV','Distancia mínima (apuntes del curso AEA).'],['5 m','De 66 a 220 kV',''],['7 m','Más de 220 kV','Si no se puede garantizar, pedir el corte a la compañía.']]};
+const CONTACTO={t:'Si la escalera toca tensión',d:['Cada uno quieto en su puesto. Si se puede, maniobrar para cortar el contacto.','El resto, lejos del vehículo hasta que cese el contacto o haya corte confirmado.','No tocar partes metálicas de cesta, escalera o vehículo.','Si hay que abandonar el vehículo: salto con los pies juntos, sin tocar suelo y vehículo a la vez, y alejarse con pasos cortos.']};
+const HELP={
+ aea1:{
+  src:'Manual del operario Magirus M32L-AT SC (nov. 2024)',
+  warn:'En emergencia casi todas las seguridades están anuladas. Úsala solo si falla el mando normal y solo para recoger: nada que aumente el alcance o la carga. Si puedes, no extiendas ni gires fuera del eje del camión. Todo muy despacio y mirando siempre la escalera.',
+  cases:[
+   {id:'h',label:'Fallo de motor o hidráulica',sub:'El mando funciona pero no hay presión de aceite',st:[0,1,1],ref:'Manual págs. 4-379 a 4-383',steps:[
+    ['Da presión con una bomba de emergencia','La AEA-1 lleva las dos. Bomba 24 V: con la alimentación externa de 24 V conectada, abre la portezuela trasera central y mantén pulsado el botón de la bomba todo el tiempo que dure la maniobra.','Bomba manual: saca la palanca del cofre, acóplala en su alojamiento tras la puerta trasera central y bombea sin parar mientras se mueve.'],
+    ['Usa la bomba 24 V solo lo justo','Si se usa mucho rato se recalienta y deja de funcionar.'],
+    ['Recoge la escalera desde el puesto central','Con el pedal de hombre presente y las palancas normales: recoge el telescópico, endereza el brazo, recoge la escalera, gira al centro sobre la cabina y bájala despacio al soporte.'],
+    ['Recoge los estabilizadores desde los puestos traseros','Primero súbelos y después recógelos hasta la posición de transporte.'],
+    ['Si usaste la bomba manual, revisa la suspensión','Comprueba que el bloqueo de suspensión queda suelto: los cables metálicos no deben quedar tensos.'],
+    ['Deja todo en su sitio','Palanca de la bomba manual a su soporte o tapa del conector cerrada. Comunica la avería.']]},
+   {id:'e',label:'Fallo del mando eléctrico',sub:'Hay presión pero los mandos no responden',st:[1,0,0],ref:'Manual págs. 4-384 a 4-389',steps:[
+    ['Activa la emergencia de la escalera','La palanca de emergencia está en el lado izquierdo del puesto central: empújala hacia abajo y mantenla. Suena un aviso y la presión pasa a la torreta.','Abre la tapa de las palancas de emergencia, a la izquierda del asiento. La placa de símbolos sigue el orden de las palancas.'],
+    ['Si el telescópico está fuera, recógelo primero','En el tramo superior, afloja las contratuercas de las dos válvulas de conmutación y aprieta los tornillos moleteados hasta notar tope. Ahora la palanca mueve el telescópico: hacia abajo lo recoge.','Al terminar, vuelve a dejar los tornillos y contratuercas como estaban: la palanca vuelve a mover el brazo.'],
+    ['Endereza el brazo articulado del todo','Palanca hacia arriba. La escalera solo se recoge con el brazo enderezado.'],
+    ['Recoge el paquete de escaleras del todo',''],
+    ['Gira la escalera al centro, encima de la cabina',''],
+    ['Desconecta la nivelación','Queda desconectada cuando torreta y plataforma están paralelas.'],
+    ['Inclina despacio hasta apoyarla en el soporte','Solo se inclina con la escalera totalmente recogida. Luego cierra la tapa de las palancas.'],
+    ['Si la cesta ha quedado inclinada, nivélala','Abre el pedal A de la bomba de la cesta y pon la palanca B en 1 (inclinar) o 2 (levantar). Bombea con el pedal hasta nivelarla y deja B en 0.','También se puede bombear desde fuera con el tubo de acoplamiento. Con más de 10° de inclinación de cesta la escalera se bloquea.'],
+    ['Activa la emergencia de los estabilizadores','Con la escalera ya en su soporte: palanca de emergencia bajo la puerta trasera central hacia arriba y mantenla.'],
+    ['Sube los estabilizadores','Palanca 3 hacia abajo: los dos izquierdos. Palanca 5 hacia abajo: los dos derechos.'],
+    ['Recógelos uno a uno','Palancas hacia abajo: 1 delantero derecho, 2 trasero derecho, 6 trasero izquierdo y 7 delantero izquierdo.'],
+    ['Desbloquea la suspensión','Palanca 4 hacia arriba hasta que quede totalmente desbloqueada. Comprueba que todo está recogido, cierra la portezuela y comunica la avería.']]},
+   {id:'t',label:'Fallan las dos cosas',sub:'Ni presión ni mando eléctrico',st:[0,0,0],ref:'Combinación de los dos procedimientos anteriores. Confirmadlo en el vehículo.',steps:[
+    ['Da presión con una bomba de emergencia','Bomba 24 V con alimentación externa (mantener pulsado el botón) o bomba manual (bombear sin parar).'],
+    ['Mueve con las palancas de emergencia','Sigue los pasos de "Fallo del mando eléctrico": telescópico, brazo, recoger, girar al centro, quitar nivelación y apoyar en el soporte.'],
+    ['Nivela la cesta si hace falta','Bomba de la cesta: pedal A, palanca B en 1 o 2, bombear y dejar en 0.'],
+    ['Recoge los estabilizadores con sus palancas','Sube con 3 y 5, recoge con 1, 2, 6 y 7, y desbloquea la suspensión con la 4.'],
+    ['Comprueba y comunica','Todo recogido, suspensión libre, tapas cerradas. Avisa de la avería cuanto antes.']]}
+  ],
+  quick:[
+   {t:'Has pulsado una parada de emergencia',d:['Se paran los movimientos y se apaga el motor.','Gira la seta a la derecha y sácala. Arranca con la tecla directa de motor.']},
+   {t:'Se pulsó la parada en la cesta y la persona no puede actuar',d:['Desde el puesto central pulsa la tecla de encendido/apagado del motor: arranca y se activa la función de rescate para traer el brazo a la vista del puesto central.']}
+  ],
+  faultIntro:'Cada aviso en pantalla sale con un color. Eso dice si puedes seguir.',
+  sem:[['#1f62c9','Azul · AVISO','Se puede seguir sin limitaciones.'],['#c99a00','Amarillo · ATENCIÓN','Se puede seguir, pero sin seguridad redundante.'],['#e0700a','Naranja · ADVERTENCIA','Solo con zona de trabajo reducida y bajo tu responsabilidad. Hay que volver a confirmarlo cada 30 min.'],['#c8141c','Rojo · PELIGRO','Interrumpir ya. La escalera no puede funcionar.']],
+  faults:[
+   ['Antes','Los estabilizadores no salen tras conectar la toma de fuerza',['Comprueba que la toma de fuerza está bien conectada.','¿Tocaste la palanca durante el autotest? Suéltala, espera 1 s y vuelve a accionarla.','Si el bloqueo de suspensión no se ha liberado: recoge los estabilizadores hasta que se apague el LED amarillo que parpadea atrás y vuelve a sacarlos.']],
+   ['Antes','Bajan, pero el LED amarillo de estabilización no queda fijo',['Falta recorrido por terreno irregular: pon un suplemento de madera (solo uno por plato).','Demasiada inclinación o torsión del chasis: usa calzos o busca otro sitio.','Cable de bloqueo de suspensión roto: servicio técnico.']],
+   ['Antes','"FUNCIONAM ESCALERA BLOQUEADO ¡ERROR GRAVE!" en el autotest',['Hay un elemento imprescindible averiado. La escalera no se puede usar: servicio técnico.','Si el fallo es de algo menos importante, la escalera funciona pero el aviso se queda.']],
+   ['Durante','Aviso de un sensor o interruptor',['Limpia nieve, hielo o suciedad del sensor.','Si no se va: maneja con extrema precaución o recoge y termina, según lo que diga la pantalla.']],
+   ['Durante','Deja de funcionar una función concreta',['Revisa los fusibles en las placas de fusibles y cambia el fundido por uno igual.']],
+   ['Durante','La escalera vibra al extender o recoger',['Rodillos y patines secos o sucios: limpiar y engrasar (mantenimiento).']],
+   ['Durante','Alarma anticolisión',['Nivel 1 intermitente y nivel 2 continuo: aléjate del obstáculo.','Si sale "CONTROLAR SISTEMA ANTICOLISIÓN", el sistema se ha desconectado: trabaja con más cuidado.']],
+   ['Después','No se recogen los estabilizadores',['La escalera tiene que estar totalmente recogida y apoyada en el centro del soporte, con el telescópico dentro.','Suelta la palanca de estabilizadores, espera 1 s y vuelve a accionarla.']],
+   ['Después','No entra la marcha (se queda en N) o testigo rojo de estabilización en cabina',['Los estabilizadores no están del todo recogidos: freno de mano, toma de fuerza y recógelos desde atrás hasta que se apague el LED en los dos puestos.','Desconecta la toma de fuerza.']],
+   ['Después','La plataforma bajo la cesta no se recoge tras un golpe',['Cambia el fusible F28 de 10 A en la caja de mando de la cesta (llave del cuadro eléctrico).','Si está dañada, se puede desmontar y llevar en el vehículo.']],
+   ['Info','Ver la memoria de averías',['Menú "Service" → "Memoria de averías". Pulsando una línea sale qué afecta y qué hacer.']]
+  ],
+  lims:[
+   {t:'Viento',items:[['12,5 m/s','Viento máximo sin limitación','Fuerza 6 Beaufort, con apoyos al máximo.'],['−25 %','Alcance con viento fuerte','Si los apoyos no van al máximo, reduce la longitud de la escalera alrededor de un 25 %.'],['> 12,5','Por encima de 12,5 m/s','Apoyos al máximo, cables de retención y recoger un poco la escalera.']]},
+   {t:'Cargas',items:[['500 kg','Cesta RC500','5 personas.'],['400 N','Empuje contra la fachada','Fuerza máxima que se puede hacer desde la cesta con la escalera parada.'],['150 kg','Plataforma bajo la cesta','Asegurar personas y herramientas.']]},
+   {t:'Emplazamiento',items:[['< 10°','Inclinación del vehículo','Compruébala en el nivel de la cabina.'],['11,5°','Desde esta inclinación','Ya no se puede girar 360° en todas las posiciones.'],['1','Suplemento por plato','Nunca más de uno, centrado bajo el plato.'],['−17° / +75°','Ángulos de la escalera','']]},
+   LINEAS
+  ]
+ },
+ aea2:{
+  src:'Apuntes del manual Magirus 37 Vario CS (curso AEA)',
+  warn:'En emergencia todas las funciones de supervisión y seguridades están fuera de servicio. Solo para recoger: nada que aumente el volado o la carga. Mira sin parar el arco graduado.',
+  cases:[
+   {id:'h',label:'Fallo hidráulico',sub:'El mando funciona pero no hay presión',st:[0,1,1],ref:'Apuntes, "Recogida manual" (pág. 184) y pág. 49',steps:[
+    ['Conecta la alimentación externa','Cable naranja de 230 V (o generador).'],
+    ['Activa la bomba eléctrica auxiliar','Pulsa y mantén el pulsador de la bomba eléctrica.'],
+    ['Recoge la escalera y apóyala en su base','Con los joysticks normales: repliega la escalera y llévala a su base.'],
+    ['Recoge apoyos y cesta','Manteniendo la bomba activada, usa los mandos de los apoyos hasta que todo quede recogido y la suspensión desbloqueada.']]},
+   {id:'e',label:'Fallo eléctrico',sub:'Hay presión pero no hay mando ni seguridades',st:[1,0,0],ref:'Apuntes, "Recogida manual" (pág. 184) y págs. 44-45',steps:[
+    ['Recoge la escalera y ponla a nivel de suelo','Abre la tapa del modo emergencia en el puesto principal, despliega y pisa la palanca de emergencia, y acciona las palancas de cada movimiento.'],
+    ['Recoge la cesta','Con la bomba manual de la cesta (pedal).'],
+    ['Apoya la escalera en su base','Ponla paralela a la base.'],
+    ['Recoge los apoyos','En la parte trasera, sube la palanca de emergencia y mantenla mientras accionas las palancas en el orden del dibujo (1º a 4º). Hasta que todo quede recogido y la suspensión desbloqueada.']]},
+   {id:'t',label:'Falla todo',sub:'Ni hidráulica, ni mando, ni seguridades',st:[0,0,0],ref:'Apuntes, "Recogida manual" (pág. 184)',steps:[
+    ['Recoge la escalera y ponla a nivel de suelo','Acciona el interruptor de la bomba eléctrica (con la alimentación externa conectada), pisa la palanca de emergencia y mueve con las palancas de emergencia del puesto principal.'],
+    ['Recoge la cesta','Con la bomba manual de la cesta.'],
+    ['Apoya la escalera en su base','Ponla paralela a la base.'],
+    ['Recoge los apoyos','Acciona el interruptor de la bomba eléctrica y sube la palanca de emergencia trasera mientras mueves. Hasta que todo quede recogido y la suspensión desbloqueada.']]}
+  ],
+  quick:[
+   {t:'Se pulsó la parada de emergencia en la cesta',d:['Se recupera el movimiento desde el puesto principal con la tecla de parada/arranque del motor.']},
+   {t:'La escalera se ha bloqueado por choque',d:['Función marcha libre: pisa el pedal de hombre muerto, mantén pulsada la tecla de marcha libre (suena una señal) y mueve con mucho cuidado.','Si sigue bloqueada, funcionamiento de emergencia.']},
+   {t:'Al retirar un apoyo de escalera (puente) se queda bloqueada',d:['Endereza ligeramente y conecta la nivelación.','Si lo ha tomado como colisión, endereza en marcha libre; si sigue, emergencia.']}
+  ],
+  faultIntro:'Testigos del puesto de mando de la cesta.',
+  sem:[['#1f9d55','Verde','Presión de aceite correcta.'],['#c99a00','Amarillo','Prohibido cargar sin cesta. Parpadea al llegar al límite de volado.'],['#c8141c','Rojo','Sobrecarga: recoger.'],['#1f9d55','Verde (puente)','Funcionamiento de puente: hasta 12 personas.']],
+  faults:[
+   ['Antes','Después de conectar la toma de fuerza',['No toques ninguna tecla ni palanca hasta que acabe la autocomprobación (unos segundos).','Si no hay error sale "verificado y listo para el funcionamiento".']],
+   ['Durante','Los movimientos se ralentizan y el zumbador suena continuo',['Te acercas al límite de volado: lleva la palanca hacia atrás. En pantalla sale "precaución zona límite".']],
+   ['Durante','Suena el aviso y se paran los movimientos',['Sobrecarga: la barra de carga es la que bloquea. Recoge para salir.']],
+   ['Durante','No gira',['Con más de 75° de enderezamiento la escalera no gira.']],
+   ['Durante','Bloqueo al inclinar sobre el apoyo de la escalera',['Conecta la nivelación.']],
+   ['Durante','Símbolo de tensión de alimentación encendido',['Batería por debajo de 22 V (niveles verde, amarillo y rojo). Arranca el motor.']],
+   ['Después','En pantalla sale "RECOGER"',['La escalera no está recogida del todo. Termina de recogerla.','Con la nivelación desconectada la escalera se bloquea.']],
+   ['Después','Recogida automática',['Lleva la escalera a su rango: unos 90° de giro, 35° de inclinación y 15 m de extensión. Pisa el pedal de hombre muerto y pulsa la tecla "Apoyo de la escalera".']]
+  ],
+  lims:[
+   {t:'Viento',items:[['12 m/s','Cables de retención','Desde fuerza 6 Beaufort.'],['14 m/s','Recoger parcialmente','Desde fuerza 7 Beaufort.']]},
+   {t:'Cargas',items:[['300 kg','Cesta RC300','3 personas.'],['1 persona','Sin cesta','Unos 90 kg en punta.'],['12','Personas en puente','Con la punta bien apoyada y retirada rápida posible.'],['200 N','Fuerza lateral del monitor','Monitor: inclinación máx. 70°, giro ±30°. Con monitor, una persona menos.']]},
+   {t:'Emplazamiento',items:[['< 10°','Inclinación del terreno','La autonivelación compensa hasta 10° (17,6 %).'],['> 12°','Más inclinación','Solo con longitud de escalera restringida.'],['80 N/cm²','Presión bajo los apoyos','Suelo firme: asfalto, hormigón, adoquín, grava apisonada.'],['1','Suplemento por apoyo','Solo los de la propia AEA.'],['−200 / +700 mm','Altura de apoyo','Rango que se puede equilibrar.']]},
+   LINEAS
+  ]
+ }
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let curCase=null,doneSet=new Set();
+function renderEmer(){const H=HELP[VK];
+ const cases=H.cases.map(c=>`<button class="case" data-case="${c.id}" aria-pressed="${curCase===c.id}"><span class="stat"><span class="${c.st[0]?'y':'n'}">Hidráulica</span><span class="${c.st[1]?'y':'n'}">Eléctrico</span><span class="${c.st[2]?'y':'n'}">Seguridades</span></span><span><b>${esc(c.label)}</b><small>${esc(c.sub)}</small></span></button>`).join('');
+ const C=H.cases.find(c=>c.id===curCase);
+ let steps='';
+ if(C){steps=`<div class="prog"><span>${doneSet.size} de ${C.steps.length} hechos · toca un paso para marcarlo</span><button class="btn alt" id="resetSteps">Empezar de nuevo</button></div><ol class="steps">${C.steps.map((s,i)=>`<li class="step${doneSet.has(i)?' done':''}" data-i="${i}" role="checkbox" aria-checked="${doneSet.has(i)}" tabindex="0"><span class="n"><span>${i+1}</span></span><div><b>${esc(s[0])}</b>${s.slice(1).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div></li>`).join('')}</ol><p class="ref">Fuente: ${esc(C.ref)}.</p>`}
+ $('tEmer').innerHTML=`<div class="warn"><b>¡Atención! Funcionamiento de emergencia</b>${esc(H.warn)}</div><p class="q">¿Qué ha fallado?</p>${cases}${steps}<p class="hsec">Otras situaciones rápidas</p>${H.quick.map(q=>`<details class="fault"><summary>${esc(q.t)}</summary><ul>${q.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}<p class="ref">Resumen orientativo de: ${esc(H.src)}. No sustituye a la formación ni al manual.</p>`;
+}
+function renderAver(){const H=HELP[VK];
+ $('tAver').innerHTML=`<p class="q">${esc(H.faultIntro)}</p><div class="sem">${H.sem.map(([c,a,b])=>`<div style="background:${c}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div><p class="hsec">¿Qué te pasa?</p><input id="fq" type="search" placeholder="Buscar: estabilizadores, marcha, sensor…" aria-label="Buscar avería"><div id="flist" style="display:grid;gap:8px"></div><p class="ref">Resumen orientativo de: ${esc(H.src)}.</p>`;
+ const draw=()=>{const q=($('fq').value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let last='';
+  $('flist').innerHTML=H.faults.filter(f=>!q||(f[1]+' '+f[2].join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q)).map(f=>{const h=f[0]!==last?`<p class="hsec" style="font-size:16px;color:var(--mut)">${esc(f[0]==='Info'?'Información':f[0]+' de usar la escalera')}</p>`:'';last=f[0];return h+`<details class="fault"><summary>${esc(f[1])}</summary><ul>${f[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}).join('')||'<p class="note">Nada coincide con la búsqueda.</p>'};
+ $('fq').addEventListener('input',draw);draw();
+}
+function renderLim(){const H=HELP[VK];
+ $('tLim').innerHTML=H.lims.map(g=>`<p class="hsec">${esc(g.t)}</p><div class="lims">${g.items.map(([v,t,d])=>`<div class="lim"><b>${esc(v)}</b><span>${esc(t)}</span>${d?`<small>${esc(d)}</small>`:''}</div>`).join('')}</div>`).join('')+`<p class="hsec">${esc(CONTACTO.t)}</p><details class="fault" open><summary>Qué hacer</summary><ul>${CONTACTO.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><p class="ref">Resumen orientativo de: ${esc(H.src)}. Distancias a líneas: apuntes del curso AEA.</p>`;
+}
+$('tEmer').addEventListener('click',e=>{const c=e.target.closest('[data-case]');if(c){curCase=c.dataset.case===curCase?null:c.dataset.case;doneSet=new Set();renderEmer();if(curCase)$('tEmer').querySelector('.prog')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.id==='resetSteps'){doneSet=new Set();renderEmer();return}
+ const s=e.target.closest('.step');if(s&&!e.target.closest('summary')){const i=+s.dataset.i;doneSet.has(i)?doneSet.delete(i):doneSet.add(i);const y=scrollY;renderEmer();scrollTo(0,y)}});
+$('tEmer').addEventListener('keydown',e=>{const s=e.target.closest('.step');if(s&&(e.key===' '||e.key==='Enter')){e.preventDefault();s.click()}});
+let curTab='plant';
+function showTab(t){curTab=t;document.querySelectorAll('#tabsBar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ $('tPlant').hidden=t!=='plant';$('tEmer').hidden=t!=='emer';$('tAver').hidden=t!=='aver';$('tLim').hidden=t!=='lim';
+ if(t==='emer')renderEmer();if(t==='aver')renderAver();if(t==='lim')renderLim();window.scrollTo(0,0)}
+document.querySelectorAll('#tabsBar button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
 /* =================== NAVEGACIÓN =================== */
 function openVeh(k){
- VK=k;V=VEH[k];buildControls();
+ VK=k;V=VEH[k];buildControls();curCase=null;doneSet=new Set();showTab('plant');
  $('pick').hidden=true;$('calc').hidden=false;
  setV('dist',k==='aea2'?9:7);setV('alt',k==='aea2'?27:21);setV('off',0);$('oriR').checked=true;
  if(!scene3d)init3d();else rebuild3d();
