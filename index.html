@@ -341,6 +341,9 @@ button.pri svg{width:18px;height:18px}
 
 .fmrow{flex-direction:column;align-items:stretch;gap:8px;margin-top:6px}.fmrow select{width:100%}#ytHead{flex:1;padding:3px;background:transparent}#ytHead button{min-height:38px;font-size:16px}.rmnav{display:flex;align-items:center;gap:8px}.rmnav h2{flex:1;text-align:center;margin:0;text-transform:none}.rmnav h2::first-letter{text-transform:uppercase}.rmnav .sq{flex:none}
 .bi .bih{margin-left:auto;margin-right:12px;color:#475569;font-size:13px;font-weight:600;white-space:nowrap}.slip .sli{border-top:1px solid #e3e8f2;padding:9px 0}.slip .sli div{display:flex;gap:8px;align-items:baseline}.slip .sli div b{flex:none;color:#526077;font-size:13px;width:40px}.slip .sli div span{margin-left:auto;font-weight:800;white-space:nowrap}.slip .sli p{margin:3px 0 0 48px;font-size:13px;color:#526077}.slip .sli em{display:inline-block;margin:4px 0 0 48px;font-style:normal;font-size:12.5px;font-weight:700;background:#fff4d1;color:#7a5300;border-radius:8px;padding:2px 8px}.slt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.slt div{flex:1 1 90px;background:#f1f4fa;border-radius:12px;padding:8px 10px}.slt span{display:block;font-size:12px;color:#526077}.slt b{font-size:17px}.slh{font-size:15px;margin:14px 0 2px}
+.hs .hsb{grid-column:auto;display:block;text-align:left;border-radius:12px;padding:10px 12px;min-width:0;background:rgba(255,255,255,.12);border:0;font:inherit;cursor:pointer;min-height:0}.hs .hsb[aria-expanded=true]{outline:2px solid #f4c900}.hs .hsh{grid-column:1/-1;margin:0;font-size:12.5px;color:rgba(255,255,255,.7);text-align:center}
+.hs .anual{grid-column:1/-1;background:none;padding:0;display:flex;flex-direction:column;gap:10px}.hs .anual .anb{background:rgba(0,0,0,.18);border-radius:14px;padding:12px}.hs .anual h4{margin:0 0 8px;font-size:14px;color:#f4c900}.hs .anual .ang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:none;padding:0}.hs .anual .ang div{background:rgba(255,255,255,.1);padding:8px 10px}.hs .anual small{display:block;font-size:11.5px;color:rgba(255,255,255,.7)}
+.precios .pr b small.nt{display:block;font-size:11.5px;font-weight:700;color:#15803d}.precios .pt small .nt{color:#15803d;font-weight:700}.precios .pnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}.precios .ptr{margin-top:8px}.precios .ptr summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:6px 0}.precios .ptr table{width:100%;border-collapse:collapse;font-size:13px}.precios .ptr th,.precios .ptr td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}.precios .ptr th:first-child,.precios .ptr td:first-child{text-align:left}.precios .ptr tr.on td{font-weight:800;background:rgba(21,128,61,.1)}
 .ytabs{display:flex;gap:4px;padding:4px;background:#eef2f7;border-radius:14px}.ytabs button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:17px;font-weight:800;color:#475569;cursor:pointer;transition:background .15s,color .15s}.ytabs button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}.ytnote{margin:10px 0 0}
 .rtst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:10px;border-radius:14px;border:2px solid #0f7a3d;background:#fff;color:#0f7a3d;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.rtst svg{width:20px;height:20px}
 .sthd{margin-bottom:6px}.stper{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.stper button{flex:1;min-height:38px;white-space:nowrap;padding:0 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#334155}.stper button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -690,7 +693,13 @@ var openDet={};
 function od(k){return (openDet[k]||(k==="otros"&&ensure(ym).extras.length))?" open":""}
 function heroHtml(r){var pm=prevYM(ym),pn=S.months[pm]?calc(S,pm).net:null,d=pn==null?null:r2(r.net-pn);
   return '<div class="nr"><div class="hn"><span>Líquido a percibir</span><b>'+fmt(r.net)+'</b>'+(d==null?'':'<em class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'−')+fmt(Math.abs(d))+' frente a '+lbl(pm)+'</em>')+'</div><div class="stk-row">'+STK.bag+STK.note+'</div></div>'+
-  '<div class="hs"><div><span>Bruto</span><b>'+fmt(r.total)+'</b></div><div><span>Retenido</span><b>'+fmt(r.totRet)+'</b></div><div><span>IRPF</span><b>'+String(r.pct).replace(".",",")+' %</b></div><button data-goslip="1">Ver recibo completo</button></div>'}
+  '<div class="hs"><button type="button" class="hsb" data-anual="1" aria-expanded="'+!!ANUAL+'"><span>Bruto</span><b>'+fmt(r.total)+'</b></button><button type="button" class="hsb" data-anual="1" aria-expanded="'+!!ANUAL+'"><span>Retenido</span><b>'+fmt(r.totRet)+'</b></button><button type="button" class="hsb" data-anual="1" aria-expanded="'+!!ANUAL+'"><span>IRPF</span><b>'+String(r.pct).replace(".",",")+' %</b></button>'+(ANUAL?anualHtml():'<p class="hsh">Toca bruto, retenido o IRPF para ver el total del año</p>')+'<button data-goslip="1">Ver recibo completo</button></div>'}
+var ANUAL=false;
+function yearSum(Y,hasta){var o={b:0,r:0,i:0,n:0,m:0};for(var i=1;i<=12;i++){var k=Y+"-"+pad(i);if(hasta&&k>hasta)break;var r=calc(S,k),irp=0;r.ret.forEach(function(x){if(x[0]===962)irp+=x[2]});o.b+=r.total;o.r+=r.totRet;o.i+=irp;o.n+=r.net;o.m++}return o}
+function anualHtml(){var Y=ym.slice(0,4),a=yearSum(Y,ym),t=yearSum(Y),pc=function(o){return o.b>0?String(Math.round(o.i/o.b*1000)/10).replace(".",","):"0"};
+  var blk=function(tt,o){return '<div class="anb"><h4>'+tt+'</h4><div class="ang"><div><span>Bruto</span><b>'+fmt(o.b)+'</b></div><div><span>Retenido</span><b>'+fmt(o.r)+'</b></div><div><span>Líquido</span><b>'+fmt(o.n)+'</b></div><div><span>IRPF medio</span><b>'+pc(o)+' %</b><small>'+fmt(o.i)+' de IRPF</small></div></div></div>'};
+  return '<div class="anual">'+blk('Acumulado '+Y+' · enero a '+MESES[+ym.slice(5)-1],a)+(ym.slice(5)!=="12"?blk('Previsión del año '+Y+' completo',t):'')+'<p class="hsh">Sale de las nóminas que calcula la app con tu calendario y tus ajustes, mes a mes, con las pagas extra incluidas.</p></div>'}
+
 function refreshSlip(){
   var el=$("slip");if(!el)return;var r=calc(S,ym),sv=S.saved[ym],h=slipTable(r);var hh=$("hero");if(hh)hh.innerHTML=heroHtml(r);
   var H=r.hrs;h+='<p class="note">Gratificación variable sobre '+hf(H.tot)+' h (nocturnas '+hf(H.noct)+', festivas '+hf(H.fest)+', sábados '+hf(H.sab)+').</p>';
@@ -987,6 +996,7 @@ app.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)
     persist();render();return}
   if(d.st){m=ensure(ym);if(d.st==="3550"&&!m.manualLoc){m.manualLoc=true;m.c[3550]=baseCounts(S,ym)[3550]||0}m.c[d.st]=Math.max(0,(m.c[d.st]||0)+ +d.d);$("st"+d.st).textContent=m.c[d.st];refreshSlip();persist();return}
   if(d.cfgsel!=null){cfgSel=d.cfgsel;render();return}
+  if(d.anual){ANUAL=!ANUAL;var hh=$("hero");if(hh)hh.innerHTML=heroHtml(calc(S,ym));return}
   if(d.rmm){ym=d.rmm==="-1"?prevYM(ym):nextYM(ym);calM=ym;render();return}
   if(d.day){selDay=d.day;render();return}
   if(d.goslip){$("slipCard").scrollIntoView({behavior:"smooth",block:"start"});return}
@@ -1124,8 +1134,19 @@ function precioCard(){
   var SC=[["L-J","n","n"],["Vie","n","s"],["Vísp.","n","f"],["Dom/Fest","f","n"],["Sáb","s","f"]];
   function red(a,b){var q=function(t){return t==="f"?n(c.sFest):t==="s"?n(c.sSab):0};return 24*n(c.hx)+8*n(c.sNoct)+16*q(a)+8*q(b)}
   var v=SC.map(function(x){return red(x[1],x[2])}),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v);
-  return '<section class="card precios"><div class="pt"><b>¿Cuánto vale una RED de 24 h?</b><small>dato curioso · bruto</small></div><div class="pb">'+
-    SC.map(function(x,i){var w=Math.round(62+38*(v[i]-mn)/((mx-mn)||1));return '<div class="pr'+(v[i]===mx?' top':'')+'"><span>'+x[0]+'</span><i><em style="width:'+w+'%"></em></i><b>'+Math.round(v[i])+' €</b></div>'}).join('')+'</div></section>'}
+  var T=netInfo(),neto=function(b,m){return b*(1-m-T.ss)};
+  return '<section class="card precios"><div class="pt"><b>¿Cuánto vale una RED de 24 h?</b><small>bruto · <span class="nt">neto</span></small></div><div class="pb">'+
+    SC.map(function(x,i){var w=Math.round(62+38*(v[i]-mn)/((mx-mn)||1));return '<div class="pr'+(v[i]===mx?' top':'')+'"><span>'+x[0]+'</span><i><em style="width:'+w+'%"></em></i><b>'+Math.round(v[i])+' €<small class="nt">'+Math.round(neto(v[i],T.m))+' €</small></b></div>'}).join('')+'</div>'+
+    '<p class="pnote">Neto con tu tramo de IRPF (<b>'+pcs(T.m)+'</b>, por unos '+fmt0(T.base)+' de base al año) y la Seguridad Social ('+pcs(T.ss)+'). Las horas extra tributan a tu tipo más alto, no a tu % de retención medio.</p>'+
+    '<details class="ptr"><summary>Neto según cada tramo del IRPF</summary><table><thead><tr><th>Base al año</th><th>Tipo</th><th>L-J</th><th>Sáb</th></tr></thead><tbody>'+
+    TRAMOS.map(function(t){var on=t[2]===T.m;return '<tr'+(on?' class="on"':'')+'><td>'+t[0]+'</td><td>'+pcs(t[2])+'</td><td>'+Math.round(neto(v[0],t[2]))+' €</td><td>'+Math.round(neto(v[4],t[2]))+' €</td></tr>'}).join('')+
+    '</tbody></table><p class="pnote">Tramos estatal + Región de Murcia de la base liquidable general. Es una estimación: tu retención real depende de tu situación personal y de tus deducciones.</p></details></section>'}
+/* Escala general IRPF: estatal + autonómica de la Región de Murcia (tipo marginal combinado). */
+var TRAMOS=[["Hasta 12.450 €",12450,.19],["12.450–20.200 €",20200,.24],["20.200–34.000 €",34000,.283],["34.000–35.200 €",35200,.329],["35.200–60.000 €",60000,.364],["60.000–300.000 €",300000,.45],["Más de 300.000 €",1e12,.47]];
+function pcs(x){return String(Math.round(x*1000)/10).replace(".",",")+" %"}
+function fmt0(x){return Math.round(x).toLocaleString("es-ES")+" €"}
+function netInfo(){var Y=String(new Date().getFullYear()),b=0,ss=0;for(var i=1;i<=12;i++){var r=calc(S,Y+"-"+pad(i));b+=r.total;r.ret.forEach(function(x){if(x[0]===909||x[0]===931)ss+=x[2]})}
+  var sr=b>0&&ss>0?ss/b:.065,base=Math.max(0,b-ss-2000),m=TRAMOS[0][2];for(var j=0;j<TRAMOS.length;j++){m=TRAMOS[j][2];if(base<=TRAMOS[j][1])break}return {m:m,ss:sr,base:base}}
 var RCOL=["#e0362c","#1d4ed8","#e59a00","#059669"];
 function redCmpView(Y,imp){
   var P=Y.p,ids=redOrder(Y),typ=REDD.typ,acc=!!REDD.acc;
