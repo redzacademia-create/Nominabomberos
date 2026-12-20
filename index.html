@@ -348,6 +348,7 @@ button.pri svg{width:18px;height:18px}
 .ryc h2{font-size:19px}.ryg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ryg div{background:var(--soft);border-radius:12px;padding:10px 12px}.ryg span{display:block;font-size:12px;color:var(--muted)}.ryg b{font-size:18px}.ryg small{display:block;font-size:12px;color:var(--muted)}.rybar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:10px}.rybar i{font-style:normal;text-align:center;font-size:11px;font-weight:700;padding:4px 0;border-radius:6px;background:var(--soft);color:var(--muted)}.rybar i.on{background:#15803d;color:#fff}
 .svr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start}.svr .lb{display:flex;flex-direction:column;gap:2px}.svr .lb small{display:block}.svr .amt{text-align:right;white-space:nowrap;position:static}.svr .svb{grid-column:1/-1;justify-content:flex-start}.svr .svb button{min-height:42px}
 .svd{grid-column:1/-1;background:#fdecec;color:#b91c1c;border-radius:10px;padding:8px 10px;font-size:13.5px}.svd span{font-weight:800}.svdl{display:flex;gap:8px;align-items:baseline;padding:2px 0}.svdl i{font-style:normal;width:62px;color:#7f1d1d}.svdl span{margin-left:auto}.svd small{display:block;margin-top:4px}.svd small{color:#7f1d1d;font-size:12.5px}.svd.ok{background:#e8f7ee;color:#15803d;font-weight:700}
+.rxh{font-size:15px;margin:16px 0 2px}
 .ytabs{display:flex;gap:4px;padding:4px;background:#eef2f7;border-radius:14px}.ytabs button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:17px;font-weight:800;color:#475569;cursor:pointer;transition:background .15s,color .15s}.ytabs button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}.ytnote{margin:10px 0 0}
 .rtst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:10px;border-radius:14px;border:2px solid #0f7a3d;background:#fff;color:#0f7a3d;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.rtst svg{width:20px;height:20px}
 .sthd{margin-bottom:6px}.stper{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.stper button{flex:1;min-height:38px;white-space:nowrap;padding:0 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#334155}.stper button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -621,6 +622,7 @@ function calc(S,ym){
   rt(471,c.ded[471]);var LN=loanInfo(S,ym);rt(500,LN.total>0?LN.applied:c.ded[500]);rt(700,c.ded[700]);
   rt(909,ss[909]!=null&&ss[909]!==""?ss[909]:c.ded[909]);rt(931,ss[931]!=null&&ss[931]!==""?ss[931]:c.ded[931]);
   var pct=num(c.irpf);rt(962,total*pct/100);rt(20910,c.ded[20910]);
+  (m.rextras||[]).forEach(function(e,i){var v=r2(num(e.amt));if(v)ret.push(['R'+(i+1),(e.n||'OTRA RETENCIÓN').toUpperCase(),v])});
   var totRet=r2(ret.reduce(function(a,d){return a+d[2]},0));
   return {dev:dev,ret:ret,total:total,totRet:totRet,pct:pct,net:r2(total-totRet),hrs:H};
 }
@@ -652,7 +654,7 @@ function fmt(n){var s=Math.abs(n).toFixed(2).split(".");s[0]=s[0].replace(/\B(?=
 function hf(x){return String(Math.round(x*100)/100).replace(".",",")}
 function $(id){return document.getElementById(id)}
 function getP(path){var o=S;path.split("/").forEach(function(k){o=o==null?o:o[k]});return o}
-function setP(path,v,del){var ks=path.split("/"),o=S;for(var i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=="object")o[ks[i]]=(ks[i]==="extras"||ks[i]==="red"||ks[i]==="ev")?[]:{};o=o[ks[i]]}
+function setP(path,v,del){var ks=path.split("/"),o=S;for(var i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=="object")o[ks[i]]=(ks[i]==="extras"||ks[i]==="rextras"||ks[i]==="red"||ks[i]==="ev")?[]:{};o=o[ks[i]]}
   var k=ks[ks.length-1];if(del&&v==="")delete o[k];else o[k]=v}
 function ensure(k){
   if(!S.months[k]){var pm=S.months[prevYM(k)],c={};if(pm)Object.keys(pm.c||{}).forEach(function(x){c[x]=x==="3550"?0:pm.c[x]});
@@ -695,7 +697,7 @@ bag:'<svg class="stk" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8l5 8h
 stack:'<svg class="stk" viewBox="0 0 64 64" aria-hidden="true"><g fill="#f4c900" stroke="#c99a00" stroke-width="3"><rect x="10" y="44" width="44" height="10" rx="5"/><rect x="14" y="32" width="44" height="10" rx="5"/><rect x="8" y="20" width="44" height="10" rx="5"/></g></svg>'};
 function coinBurst(){try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(var i=0;i<14;i++){var c=document.createElement("div");c.className="coin";c.innerHTML=STK.coin;c.style.left=(Math.random()*96)+"vw";c.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(c);setTimeout(function(x){x.remove()}.bind(null,c),2400)}}catch(e){}}
 var openDet={};
-function od(k){return (openDet[k]||(k==="otros"&&ensure(ym).extras.length))?" open":""}
+function od(k){return (openDet[k]||(k==="otros"&&ensure(ym).extras.length)||(k==="ret"&&(ensure(ym).rextras||[]).length))?" open":""}
 function heroHtml(r){var pm=prevYM(ym),pn=S.months[pm]?calc(S,pm).net:null,d=pn==null?null:r2(r.net-pn);
   return '<div class="nr"><div class="hn"><span>Líquido a percibir</span><b>'+fmt(r.net)+'</b>'+(d==null?'':'<em class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'−')+fmt(Math.abs(d))+' frente a '+lbl(pm)+'</em>')+'</div><div class="stk-row">'+STK.bag+STK.note+'</div></div>'+
   '<div class="hs"><button type="button" class="hsb" data-anual="1" aria-expanded="'+!!ANUAL+'"><span>Bruto</span><b>'+fmt(r.total)+'</b></button><button type="button" class="hsb" data-anual="1" aria-expanded="'+!!ANUAL+'"><span>Retenido</span><b>'+fmt(r.totRet)+'</b></button><button type="button" class="hsb" data-anual="1" aria-expanded="'+!!ANUAL+'"><span>IRPF</span><b>'+String(r.pct).replace(".",",")+' %</b></button>'+(ANUAL?anualHtml():'<p class="hsh">Toca bruto, retenido o IRPF para ver el total del año</p>')+'<button data-goslip="1">Ver recibo completo</button></div>'}
@@ -802,6 +804,9 @@ function nominaView(){
     (loanInfo(S,ym).total>0?'<div class="row"><div class="lb"><label>Retención anticipo</label><small>🔒 Automática: se cambia solo en Ajustes</small></div><b>'+fmt(loanInfo(S,ym).applied)+'</b></div>':'<div class="row"><label>Retención anticipo</label>'+inp(base+"cfg/ded/500",g[500])+'</div>')+
     '<div class="row"><label>Retribución en especie</label>'+inp(base+"cfg/ded/700",g[700])+'</div>'+
     '<div class="row"><label>Cuota solidaria (20910)</label>'+inp(base+"cfg/ded/20910",g[20910])+'</div>'+
+    '<h3 class="rxh">Otras retenciones</h3><p class="hint" style="margin-bottom:6px">Descuentos puntuales de este mes que restan del líquido: embargos, devolución de pagos indebidos, seguros, préstamos…</p>'+
+    ((m.rextras||[]).map(function(e,i){return '<div class="row"><input type="text" class="wide" data-p="'+base+'rextras/'+i+'/n" value="'+esc(e.n)+'" placeholder="Ej. seguro médico"><input type="text" inputmode="decimal" data-p="'+base+'rextras/'+i+'/amt" value="'+esc(e.amt)+'" placeholder="0,00"><button class="sq ghost" data-delrx="'+i+'" aria-label="Quitar">✕</button></div>'}).join('')||'<p class="hint">Ninguna este mes.</p>')+
+    '<p style="margin:10px 0 0"><button id="addrx">+ Añadir retención</button></p>'+
     (own?'<p class="note">Este mes guarda una copia propia de la configuración: los cambios en Configuración no le afectan. <button id="useGlobal">Usar la global</button></p>':'')+'</details>'+
   '</div><div class="stack"><section class="card" id="slipCard"><div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Recibo de '+lbl(ym)+'</h2><button class="pri" id="saveSlip">'+STK.coin.replace("class=\"stk\"","width=\"18\" height=\"18\"")+'Guardar nómina</button></div><div id="slip"></div></section></div></div>';
 }
@@ -1021,6 +1026,7 @@ app.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)
   if(d.useloc!=null){var ml=ensure(ym);ml.c[3550]=+d.useloc;delete ml.manualLoc;persist();render();return}
   if(d.delev!=null){S.cal.days[selDay].ev.splice(+d.delev,1);persist();render();return}
   if(d.delx!=null){ensure(ym).extras.splice(+d.delx,1);persist();render();return}
+  if(d.delrx!=null){var mr=ensure(ym);(mr.rextras||[]).splice(+d.delrx,1);persist();render();return}
   if(d.dele!=null){S.cal.days[selDay].red.splice(+d.dele,1);persist();render();return}
   if(d.open){svOpen=d.open;render();window.scrollTo(0,0);return}
   if(d.svback){svOpen=null;render();return}
@@ -1028,6 +1034,7 @@ app.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)
   if(d.autoc!=null){var mm=ensure(ym);if(d.autoc==="0"){var ec=effCounts(S,ym);[74,76,85,179].forEach(function(c){mm.c[c]=ec[c]})}mm.manualC=d.autoc==="0";persist();render();return}
   if(d.delsv){delete S.saved[d.delsv];if(svOpen===d.delsv)svOpen=null;persist();render();return}
   if(t.id==="addx"){ensure(ym).extras.push({n:"",amt:""});persist();render()}
+  else if(t.id==="addrx"){var mr=ensure(ym);mr.rextras=mr.rextras||[];mr.rextras.push({n:"",amt:""});openDet.ret=true;persist();render()}
   else if(t.id==="addev"){var d2=S.cal.days[selDay]=S.cal.days[selDay]||{};d2.ev=d2.ev||[];d2.ev.push({t:"aapp",h:"24",anio:selDay.slice(0,4)});persist();render()}
   else if(t.id==="adde"){var dd=S.cal.days[selDay]=S.cal.days[selDay]||{red:[]};dd.red=dd.red||[];dd.red.push({t:"RED 24 h",ini:"08:00",h:"24"});persist();render()}
   else if(t.id==="saveSlip"){var r=calc(S,ym);coinBurst();S.saved[ym]={mes:ym,guardada:new Date().toISOString(),bombero:"",dev:r.dev,ret:r.ret,total:r.total,totRet:r.totRet,pct:r.pct,net:r.net,hrs:r.hrs};persist();refreshSlip()}
