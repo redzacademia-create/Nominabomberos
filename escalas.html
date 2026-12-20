@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plantillas escalas · AEA-1 y AEA-2</title>
+<meta name="claude:search" content="Calculadora 3D de plantillas de trabajo para dos autoescalas de bomberos, AEA-1 (Magirus 32L AT RC500) y AEA-2 (Magirus DLA K 37 Vario CS RC300). Se elige el vehículo, los apoyos, la carga de la cesta, la distancia a la fachada y la altura, y la app indica si se llega, con el vehículo y la escala en 3D. Interfaz oscura con acentos rojo bombero, pensada para el móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#171615,#f2efea);--mut:light-dark(#6b6660,#a29d96);--line:light-dark(#e2ddd6,#2e2c2a);--red:#d7261e;--ok:#1f9d55;--ko:#d7261e;--yel:#f5c400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#pick[hidden]{display:none}
+#pick{min-height:100vh;padding:20px 16px 32px;display:grid;align-content:start;gap:14px;max-width:640px;margin:0 auto}
+#pick h1{font-size:34px;font-weight:800}
+#pick p{margin:0;color:var(--mut)}
+.veh{display:flex;align-items:center;gap:16px;width:100%;min-height:120px;padding:18px;border:0;border-radius:20px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(135deg,#a8111a,#e0362c);box-shadow:0 10px 26px rgba(160,20,20,.28)}
+.veh.v2{background:linear-gradient(135deg,#1d2433,#3a4660)}
+.veh svg{flex:none;width:86px;height:56px}
+.veh b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif}
+.veh small{display:block;opacity:.88;font-size:14px;line-height:1.3;margin-top:4px}
+.veh:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+</style>
+<section id="pick">
+ <h1>Plantillas escalas</h1>
+ <p>Elige el vehículo para abrir su plantilla de trabajo en 3D.</p>
+ <button class="veh" data-v="aea1"><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M4 40h52V24H4z" fill="#fff" opacity=".9"/><path d="M56 40h22V28l-6-8H56z" fill="#fff"/><path d="M10 22L70 4" stroke="#ffd200" stroke-width="5"/><path d="M62 7l14-4 4 10" stroke="#ffd200" stroke-width="4" fill="none"/><circle cx="18" cy="44" r="6" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="66" cy="44" r="6" fill="#111" stroke="#fff" stroke-width="2"/></svg><span><b>AEA 1</b><small>Magirus 32L AT RC500 · 32 m, brazo articulado, cesta 5 personas</small></span></button>
+ <button class="veh v2" data-v="aea2"><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M4 40h52V24H4z" fill="#fff" opacity=".9"/><path d="M56 40h22V28l-6-8H56z" fill="#e0362c"/><path d="M8 22L80 2" stroke="#cfd5db" stroke-width="5"/><circle cx="18" cy="44" r="6" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="66" cy="44" r="6" fill="#111" stroke="#fff" stroke-width="2"/></svg><span><b>AEA 2</b><small>Magirus DLA K 37 Vario CS RC300 · 37 m, escala recta, cesta 3 personas</small></span></button>
+ <p style="font-size:13px">Cálculo orientativo hecho a partir de las plantillas. No sustituye a los limitadores del vehículo ni a la plantilla oficial.</p>
+</section>
+
+<style>
+#calc[hidden]{display:none}
+.top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--red);color:#fff}
+.top h1{font-size:26px;font-weight:800}
+.top small{display:block;font-size:13px;opacity:.9;line-height:1.2}
+.top button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:0;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+#stage{position:sticky;top:0;z-index:5;height:min(50vh,520px);background:#0d0f12;overflow:hidden}
+#c3d{width:100%;height:100%;display:block;touch-action:none}
+#banner{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;color:#fff;background:rgba(20,20,20,.84);backdrop-filter:blur(6px);border-left:6px solid var(--mut)}
+#banner.ok{border-left-color:var(--ok)}#banner.ko{border-left-color:var(--ko)}
+#bState{flex:none;font:800 26px/1 "Barlow Condensed",sans-serif}
+#bDet{font-size:14px;opacity:.92;line-height:1.3}
+#views{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+#views button{min-height:36px;padding:0 12px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:14px}
+#views button[aria-pressed=true]{background:#fff;color:#111}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:15px;text-align:center;padding:20px}
+main{max-width:1100px;margin:0 auto;padding:14px 12px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:22px;font-weight:700;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1 1 0;min-width:64px;min-height:44px;display:grid;place-items:center;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;line-height:1.15}
+.seg label small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:checked+label small{color:inherit;opacity:.8}
+.seg input:disabled+label{opacity:.35;cursor:not-allowed}
+.seg input:focus-visible+label{outline:3px solid var(--red);outline-offset:2px}
+.lbl{font-size:14px;color:var(--mut);margin-bottom:6px;display:block}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px;align-items:center;margin-bottom:14px}
+.rng input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.rng input[type=number]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:0 8px;text-align:right}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font:700 23px/1.05 "Barlow Condensed",sans-serif}
+.kv span{font-size:13px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.hl{background:color-mix(in srgb,var(--red) 18%,transparent);font-weight:700}
+.scroll{overflow-x:auto}
+#prof{width:100%;height:auto;display:block}
+.msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--yel) 18%,transparent);font-size:14px}
+</style>
+<div id="calc" hidden>
+ <div class="top"><button id="back" aria-label="Elegir otro vehículo">‹ Escalas</button><div><h1 id="vName">AEA-1</h1><small id="vModel"></small></div></div>
+ <div id="stage">
+  <div id="loading">Cargando vista 3D…</div>
+  <canvas id="c3d"></canvas>
+  <div id="views"><button data-v="3d" aria-pressed="true">3D</button><button data-v="side">Perfil</button><button data-v="top">Planta</button><button data-v="truck">Camión</button></div>
+  <div id="banner"><div id="bState">—</div><div id="bDet"></div></div>
+ </div>
+ <main>
+  <section class="card">
+   <h2>Vehículo</h2>
+   <span class="lbl">Configuración de apoyos (plantilla)</span>
+   <div class="seg" id="cfgs"></div>
+   <span class="lbl">Carga en la cesta</span>
+   <div class="seg" id="pers"></div>
+   <span class="lbl">Posición respecto a la fachada</span>
+   <div class="seg">
+    <input type="radio" name="ori" id="oriR" value="R" checked><label for="oriR">Paralelo<small>fachada a la derecha</small></label>
+    <input type="radio" name="ori" id="oriL" value="L"><label for="oriL">Paralelo<small>fachada a la izquierda</small></label>
+    <input type="radio" name="ori" id="oriF" value="F"><label for="oriF">De frente<small>cabina a fachada</small></label>
+    <input type="radio" name="ori" id="oriB" value="B"><label for="oriB">De culo<small>trasera a fachada</small></label>
+   </div>
+  </section>
+  <section class="card">
+   <h2>Fachada y objetivo</h2>
+   <label class="lbl" for="dist">Distancia del eje del vehículo a la fachada (m)</label>
+   <div class="rng"><input type="range" id="dist" min="1" max="25" step="0.1" value="7"><input type="number" id="distN" min="1" max="25" step="0.1" value="7" aria-label="Distancia en metros"></div>
+   <label class="lbl" for="alt">Altura del objetivo, suelo de la cesta (m)</label>
+   <div class="rng"><input type="range" id="alt" min="-7" max="38" step="0.1" value="21"><input type="number" id="altN" min="-7" max="38" step="0.1" value="21" aria-label="Altura en metros"></div>
+   <label class="lbl" for="off">Desplazamiento a lo largo de la fachada (m)</label>
+   <div class="rng"><input type="range" id="off" min="-25" max="25" step="0.1" value="0"><input type="number" id="offN" min="-25" max="25" step="0.1" value="0" aria-label="Desplazamiento en metros"></div>
+   <div class="row"><button class="btn" id="auto">Buscar mejor posición</button><button class="btn alt" id="maxh">Ir a máxima altura</button></div>
+   <p class="msg" id="tip" hidden></p>
+  </section>
+  <section class="card">
+   <h2>Resultado</h2>
+   <div class="kv" id="kv"></div>
+   <p class="note">La postura de la escala es una estimación orientativa. El “llega / no llega” sale solo de la plantilla.</p>
+  </section>
+  <section class="card">
+   <h2>Campo de trabajo en esa dirección</h2>
+   <svg id="prof" viewBox="0 0 400 480" role="img" aria-label="Perfil vertical del campo de trabajo"></svg>
+   <p class="note" id="profNote"></p>
+  </section>
+  <section class="card">
+   <h2>Tablas de la plantilla</h2>
+   <div id="tabs"></div>
+  </section>
+  <section class="card">
+   <h2>Emplazamiento para máxima altura</h2>
+   <div class="scroll"><table id="empl"></table></div>
+   <p class="note" id="emplNote"></p>
+  </section>
+ </main>
+</div>
+
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+{
+/* =================== DATOS DE LOS VEHÍCULOS (medidos sobre las plantillas) =================== */
+const VEH={
+ aea1:{
+  name:'AEA-1',model:'Magirus 32L AT RC500 · Bomberos Cartagena',style:1,
+  rows:[['p5','5','personas'],['p4','4','personas'],['p3','3','personas'],['p2','2','personas'],['p1','1','persona'],['p0','0','cesta vacía']],defRow:'p2',
+  persons:{p5:5,p4:4,p3:3,p2:2,p1:1,p0:0},
+  cfg:{
+   1:{lab:'Fig. 1',sub:'Máxima, 2,80 m',ap:2.80,t:{p5:[17.40,16.15,14.60,24.45],p4:[18.20,16.95,15.40,23.80],p3:[19.20,17.95,16.40,22.85],p2:[20.30,19.05,17.50,21.75],p1:[21.50,20.25,18.70,20.40],p0:[22.80,21.55,20.00,18.65]},title:'Fig. 1 · Extensión máxima de apoyos'},
+   2:{lab:'Fig. 2',sub:'Máx. un apoyo, 2,10 m',ap:2.10,t:{p5:[11.10,9.85,9.00,28.40],p4:[11.80,10.55,9.70,28.05],p3:[12.50,11.25,10.40,27.70],p2:[13.40,12.15,11.30,27.20],p1:[14.20,12.95,12.10,26.70],p0:[15.30,14.05,13.20,26.05]},title:'Fig. 2 · Extensión máxima de un apoyo (a 90°)'},
+   3:{lab:'Fig. 3',sub:'Mínima, 1,50 m',ap:1.50,t:{p5:[9.60,8.35,8.10,29.00],p4:[10.10,8.85,8.60,28.85],p3:[10.70,9.45,9.20,28.60],p2:[11.30,10.05,9.80,28.30],p1:[12.00,10.75,10.50,27.95],p0:[12.80,11.55,11.30,27.55]},title:'Fig. 3 · Extensión mínima de apoyos (a 90°)'}
+  },
+  poly:[[6.2,30.2],[6.5,30.05],[7,29.9],[8,29.6],[9,29.25],[10,28.85],[11,28.45],[12,27.95],[13,27.45],[14,26.85],[15,26.25],[16,25.55],[17,24.8],[18,23.95],[19,23.1],[20,22.1],[21,21.0],[22,19.75],[22.8,18.65],
+   [22.8,-5.0],[22.3,-6.3],[21.6,-6.9],[18.5,-5.9],[15.3,-5.0],[12.0,-4.0],[8.8,-3.0],[7.8,-2.6],[7.1,-2.0],[7.0,-1.0],[6.95,0],[6.9,1],[6.55,2],[6.1,3],[5.8,4],[5.4,5],[4.8,6],[4.0,7],[3.3,8],[3.0,9],[2.4,10],[1.8,10.6],[1.25,11.0],
+   [1.45,12],[2.05,14],[2.5,16],[3.1,18],[4.1,22],[4.6,24],[5.1,26],[5.9,29]],
+  ov:{2:[22.8,21.67,19.58,17.9,16.72,15.87,15.31,15.04,15.06,15.37,15.91,16.89,18.29,19.81,21.08,22.08,22.66,22.8,22.8],
+      3:[22.8,22.5,21.57,19.72,17.58,15.83,14.53,13.54,12.83,12.83,12.83,13.54,14.56,15.89,17.66,19.81,21.69,22.64,22.8]},
+  ovR:{2:[15.3,22.8],3:[12.8,22.8]},
+  fig2Side:'right',
+  cab:{ang:35,fn:r=>r<=8.5?0:0.8*(r-8.5)/14.3,line:[[8.5,0],[22.8,0.8]]},
+  empl:{d:[7,6,5,4,3,2],R:7,grado:'±50 cm por grado'},
+  kin:{PIV:1.4,PH:3.0,LMIN:8.0,LMAX:23.9,ARM:4.2,BAS:1.1,NSEC:4,AMIN:-17,AMAX:78},
+  xMax:24,yMin:-7,yMax:33
+ },
+ aea2:{
+  name:'AEA-2',model:'Magirus DLA K 37 Vario CS RC300 · Bomberos Cartagena',style:2,
+  rows:[['p3','3','personas'],['p2','2','personas'],['p1','1','persona'],['p0','0','cesta vacía'],['s1','Sin cesta','1 persona'],['s0','Sin cesta','escalera']],defRow:'p2',
+  persons:{p3:3,p2:2,p1:1,p0:0,s1:-1,s0:-2},
+  cfg:{
+   1:{lab:'Fig. 1',sub:'Máxima, 2,60 m',ap:2.60,t:{p3:[17.20,15.95,14.60,34.00],p2:[18.40,17.15,15.80,33.30],p1:[19.80,18.55,17.20,32.40],p0:[21.20,19.95,18.60,31.40],s1:[22.70,21.45,20.10,29.50],s0:[24.10,22.85,21.50,28.10]},title:'Fig. 1 · Extensión máxima de apoyos'},
+   2:{lab:'Fig. 2',sub:'Máx. un apoyo, 1,90 m',ap:1.90,t:{p3:[12.80,11.55,10.90,36.10],p2:[13.80,12.55,11.90,35.70],p1:[14.90,13.65,13.00,35.20],p0:[16.00,14.75,14.10,34.60]},title:'Fig. 2 · Extensión máxima de un apoyo'},
+   3:{lab:'Fig. 3',sub:'Mínima, 1,40 m',ap:1.40,t:{p3:[9.30,8.05,7.90,37.40],p2:[10.10,8.85,8.70,37.10],p1:[11.30,10.05,9.90,36.70],p0:[12.20,10.95,10.80,36.30]},title:'Fig. 3 · Extensión mínima de apoyos'}
+  },
+  poly:[[9.4,37.35],[9.8,37.25],[11.3,36.75],[12.3,36.37],[14.3,35.53],[16.3,34.54],[18.3,33.4],[19.3,32.75],[20.3,32.08],[21.2,31.4],[21.6,30.5],[22.3,29.9],[22.7,29.5],[23.3,28.93],[23.9,28.42],[24.1,28.1],
+   [24.1,-5.0],[21.2,-4.6],[19.47,-4.0],[16.17,-3.0],[13.01,-2.0],[9.62,-1.0],[8.02,-0.5],[7.6,-0.2],[7.55,0],[7.7,1],[7.77,2],[7.73,3],[7.58,4],[7.35,5],[7.0,6],[6.4,7],[5.6,8],[4.5,9],[3.0,10],[2.0,10.6],[1.45,10.9],
+   [1.77,12],[2.36,14],[3.54,18],[4.72,22],[5.31,24],[6.5,28],[7.7,32],[8.29,34],[8.88,36],[9.2,37]],
+  ov:{2:[21.2,20.99,20.54,19.84,19.14,18.3,17.41,16.46,16.01,16.0,16.01,16.57,17.63,18.63,19.46,20.24,20.8,21.1,21.2],
+      3:[21.2,20.84,20.06,18.83,17.39,15.9,14.4,12.98,12.28,12.2,12.28,12.96,14.37,15.9,17.4,18.86,20.1,20.9,21.2]},
+  ovR:{2:[16.0,21.2],3:[12.2,21.2]},
+  fig2Side:'both',
+  cab:{ang:35,fn:r=>r<7.9?2.76:(r<=21.15?2.76+(r-7.9)*(3.49-2.76)/(21.15-7.9):4.0),line:[[7.9,2.76],[21.15,3.49],[21.15,4.0],[24.1,4.0]]},
+  empl:{d:[10,9,8,7,6,5,4,3,2],R:10,grado:'±60 cm por grado'},
+  kin:{PIV:1.0,PH:3.2,LMIN:8.5,LMAX:35.5,ARM:0,BAS:1.1,NSEC:5,AMIN:-17,AMAX:78},
+  xMax:25,yMin:-6,yMax:40
+ }
+};
+let V=VEH.aea1,VK='aea1';
+
+/* =================== CÁLCULO =================== */
+const ip=(arr,deg)=>{const t=Math.min(180,Math.max(0,deg))/10,i=Math.min(17,Math.floor(t));return arr[i]+(arr[i+1]-arr[i])*(t-i)};
+const row=(cfg,k)=>V.cfg[cfg].t[k];
+function reach(phi,cfg,k){
+ const R1=V.cfg[1].t[k][0];
+ if(cfg===1)return R1;
+ const t=V.cfg[cfg].t[k];if(!t)return 0;
+ const a=Math.abs(phi);let c=cfg;
+ if(cfg===2&&V.fig2Side==='right'&&phi<0)c=3; // AEA-1: el campo verde solo hacia la derecha
+ const tc=V.cfg[c].t[k];if(!tc)return 0;
+ const [r90,r0]=V.ovR[c];const s=(ip(V.ov[c],a)-r90)/(r0-r90);
+ return tc[0]+s*(R1-tc[0]);
+}
+function inPoly(x,y){const P=V.poly;let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function span(v,ax){const P=V.poly;let lo=1e9,hi=-1e9;const o=1-ax;
+ for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[ax]<=v&&b[ax]>=v)||(b[ax]<=v&&a[ax]>=v)){if(a[ax]===b[ax]){lo=Math.min(lo,a[o],b[o]);hi=Math.max(hi,a[o],b[o])}else{const w=a[o]+(b[o]-a[o])*(v-a[ax])/(b[ax]-a[ax]);lo=Math.min(lo,w);hi=Math.max(hi,w)}}}
+ return hi<lo?null:[lo,hi]}
+const cabMin=(r,phi)=>Math.abs(phi)<V.cab.ang?V.cab.fn(r):-99;
+const ok=(r,h,phi,cfg,k)=>inPoly(r,h)&&r<=reach(phi,cfg,k)+1e-6&&h>=cabMin(r,phi)-1e-6;
+function maxH(r,phi,cfg,k){if(r>reach(phi,cfg,k))return null;const s=span(r,0);if(!s)return null;const lo=Math.max(s[0],cabMin(r,phi));return lo>s[1]?null:s[1]}
+function rangeAt(h,phi,cfg,k){const s=span(h,1);if(!s)return null;let hi=Math.min(s[1],reach(phi,cfg,k));
+ if(Math.abs(phi)<V.cab.ang)while(hi>s[0]&&h<V.cab.fn(hi))hi-=0.1;return hi<s[0]?null:[s[0],hi]}
+
+/* =================== UI =================== */
+const $=i=>document.getElementById(i);
+const fmt=(v,n=2)=>v==null||!isFinite(v)?'—':v.toFixed(n).replace('.',',');
+function buildControls(){
+ $('vName').textContent=V.name;$('vModel').textContent=V.model;
+ $('cfgs').innerHTML=[1,2,3].map(c=>`<input type="radio" name="cfg" id="cfg${c}" value="${c}"${c===1?' checked':''}><label for="cfg${c}">${V.cfg[c].lab}<small>${V.cfg[c].sub}</small></label>`).join('');
+ $('pers').innerHTML=V.rows.map(([k,a,b])=>`<input type="radio" name="p" id="p_${k}" value="${k}"${k===V.defRow?' checked':''}><label for="p_${k}">${a}<small>${b}</small></label>`).join('');
+ const hm=Math.ceil(V.yMax+1);['alt','altN'].forEach(i=>$(i).max=hm);['dist','distN','off','offN'].forEach(i=>{if(i.startsWith('off'))$(i).min=-V.xMax;$(i).max=V.xMax});
+ document.querySelectorAll('#cfgs input,#pers input').forEach(e=>e.addEventListener('change',()=>{syncRows();update()}));
+ $('empl').innerHTML=`<thead><tr><th>Distancia al eje</th>${V.empl.d.map(d=>`<th>${fmt(d)}</th>`).join('')}</tr></thead><tbody><tr><th>Desplazar</th>${V.empl.d.map(d=>`<td>${fmt(Math.sqrt(Math.max(0,V.empl.R**2-d*d)))}</td>`).join('')}</tr></tbody>`;
+ $('emplNote').textContent=`La máxima altura se da con la cesta a ${fmt(V.empl.R)} m del eje de giro. Si el eje queda más cerca de la fachada, desplaza el vehículo a lo largo de ella lo que marca la tabla. La plantilla indica ${V.empl.grado}.`;
+ $('profNote').textContent='Rosa: envolvente de la plantilla. Línea roja: alcance máximo con esta carga, estos apoyos y este giro. Amarillo: límite sobre la cabina. Punto: objetivo.'+(V.fig2Side==='right'?' En Fig. 2 se toma el apoyo extendido en el lado derecho; hacia la izquierda se aplica la Fig. 3.':' En Fig. 2 el campo aplica hacia el lado del apoyo extendido.');
+ syncRows();
+}
+function syncRows(){ // filas sin cesta solo existen en Fig. 1
+ const cfg=+document.querySelector('[name=cfg]:checked').value;
+ V.rows.forEach(([k])=>{const e=$('p_'+k);const has=!!V.cfg[cfg].t[k];e.disabled=!has;if(!has&&e.checked){$('p_p0').checked=true}});
+}
+const st=()=>({cfg:+document.querySelector('[name=cfg]:checked').value,k:document.querySelector('[name=p]:checked').value,ori:document.querySelector('[name=ori]:checked').value,d:+$('dist').value,h:+$('alt').value,s:+$('off').value});
+[['dist','distN'],['alt','altN'],['off','offN']].forEach(([a,b])=>{$(a).addEventListener('input',()=>{$(b).value=$(a).value;update()});$(b).addEventListener('change',()=>{let v=Math.min(+$(b).max,Math.max(+$(b).min,+$(b).value||0));$(b).value=v;$(a).value=v;update()})});
+document.querySelectorAll('[name=ori]').forEach(e=>e.addEventListener('change',update));
+const setV=(id,v)=>{v=Math.round(v*10)/10;$(id).value=v;$(id+'N').value=v};
+const HEAD={R:0,L:Math.PI,F:-Math.PI/2,B:Math.PI/2};
+function geom(S){const psi=HEAD[S.ori],c=Math.cos(psi),sn=Math.sin(psi);const lx=c*S.s-sn*S.d,lz=sn*S.s+c*S.d;return{r:Math.hypot(lx,lz),phi:Math.atan2(lz,lx)*180/Math.PI,psi}}
+const loadTxt=k=>{const p=V.persons[k];return p===-1?'sin cesta, 1 persona':p===-2?'sin cesta':p===0?'cesta vacía':p+(p===1?' persona':' personas')};
+
+function update(){
+ const S=st(),G=geom(S);
+ const R=reach(G.phi,S.cfg,S.k),good=ok(G.r,S.h,G.phi,S.cfg,S.k);
+ const mh=maxH(G.r,G.phi,S.cfg,S.k),rg=rangeAt(S.h,G.phi,S.cfg,S.k);
+ let why='';
+ if(!good){
+  if(G.r>R)why=`Fuera de alcance: hacen falta ${fmt(G.r)} m y con ${loadTxt(S.k)} se llega a ${fmt(R)} m.`;
+  else if(mh!=null&&S.h>mh)why=`Demasiado alto: a ${fmt(G.r)} m del eje la altura máxima es ${fmt(mh)} m.`;
+  else if(S.h<cabMin(G.r,G.phi))why='Zona de cabina: no se puede bajar tanto por encima de la cabina.';
+  else why='Fuera del campo de trabajo (demasiado cerca del vehículo o demasiado bajo).';
+ }
+ $('banner').className=good?'ok':'ko';$('bState').textContent=good?'LLEGA':'NO LLEGA';
+ $('bDet').textContent=good?`A ${fmt(G.r)} m del eje, giro ${fmt(G.phi,0)}°. Margen de alcance ${fmt(R-G.r)} m${mh!=null?`, de altura ${fmt(mh-S.h)} m`:''}.`:why;
+ const pose=ik(G.r,S.h);
+ $('kv').innerHTML=[
+  [fmt(G.r)+' m','Distancia horizontal al objetivo'],[fmt(G.phi,0)+'°','Giro de la torreta (0° = cabina, + = derecha)'],
+  [fmt(R)+' m','Alcance máximo en esa dirección'],[mh!=null?fmt(mh)+' m':'—','Altura máxima a esa distancia'],
+  [rg?`${fmt(rg[0],1)}–${fmt(rg[1],1)} m`:'—','Distancias válidas a esa altura'],
+  [`${fmt(pose.a*180/Math.PI,0)}° · ${fmt(pose.L+V.kin.ARM,1)} m`,'Elevación y longitud aprox.'],
+ ].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+ const tip=$('tip');
+ if(!good){const b=findBest(S);tip.hidden=false;tip.textContent=b!=null?`Llegas si desplazas el vehículo hasta ${fmt(b,1)} m a lo largo de la fachada (pulsa “Buscar mejor posición”).`:suggest(S)}else tip.hidden=true;
+ drawProfile(S,G,R,good);drawTables(S);
+ if(scene3d)scene3d(S,G,pose,good);
+}
+function findBest(S){let best=null,bm=-1e9;for(let s=-V.xMax;s<=V.xMax;s+=0.1){const G=geom({...S,s});if(ok(G.r,S.h,G.phi,S.cfg,S.k)){const sc=Math.min(reach(G.phi,S.cfg,S.k)-G.r,(maxH(G.r,G.phi,S.cfg,S.k)||0)-S.h)-Math.abs(s-S.s)*0.02;if(sc>bm){bm=sc;best=s}}}return best}
+function suggest(S){
+ const ks=V.rows.map(r=>r[0]);const i=ks.indexOf(S.k);
+ for(const k of ks.slice(i+1))if(V.cfg[S.cfg].t[k]&&V.persons[k]>=0&&findBest({...S,k})!=null)return`No hay posición válida a esta distancia. Con ${loadTxt(k)} sí llegarías.`;
+ if(S.cfg!==1&&findBest({...S,cfg:1})!=null)return'No hay posición válida. Con apoyos a extensión máxima (Fig. 1) sí llegarías.';
+ return'No hay posición válida con esta distancia a la fachada. Prueba a acercar el vehículo o a reducir la altura.';
+}
+$('auto').addEventListener('click',()=>{const S=st(),b=findBest(S);if(b!=null){setV('off',b);update()}else{$('tip').hidden=false;$('tip').textContent=suggest(S)}});
+$('maxh').addEventListener('click',()=>{const S=st();let d=S.d;const R0=V.empl.R;if(d>R0){setV('dist',R0);d=R0}
+ setV('off',Math.floor(Math.sqrt(Math.max(0,R0*R0-d*d))*10)/10);const G=geom(st());const m=maxH(G.r,G.phi,S.cfg,S.k);if(m!=null)setV('alt',Math.floor(m*10)/10);update()});
+
+function drawProfile(S,G,R,good){
+ const xm=V.xMax,y1=V.yMin,y2=V.yMax+1,W=400,H=480,L=32,B=448,T=12;
+ const X=x=>L+x*(W-L-6)/xm,Y=y=>B-(y-y1)*(B-T)/(y2-y1);
+ let g='';
+ for(let x=0;x<=xm;x+=2)g+=`<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y2)}" stroke="currentColor" stroke-opacity=".12"/><text x="${X(x)}" y="${Y(y1)+16}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${x}</text>`;
+ for(let y=Math.ceil(y1/2)*2;y<=y2;y+=2)g+=`<line x1="${X(0)}" y1="${Y(y)}" x2="${X(xm)}" y2="${Y(y)}" stroke="currentColor" stroke-opacity="${y===0?.5:.12}"/>${y%4===0?`<text x="${X(0)-5}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${y}</text>`:''}`;
+ g+=`<polygon points="${V.poly.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="#e020c0" fill-opacity=".18" stroke="#e020c0" stroke-width="2"/>`;
+ g+=`<line x1="${X(R)}" y1="${Y(y1)}" x2="${X(R)}" y2="${Y(y2)}" stroke="#d7261e" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${X(R)-4}" y="${Y(y2)+14}" font-size="12" text-anchor="end" fill="#d7261e" font-weight="700">${fmt(R)} m</text>`;
+ if(Math.abs(G.phi)<V.cab.ang)g+=`<polyline points="${V.cab.line.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" stroke="#f5c400" stroke-width="2.5" fill="none"/>`;
+ g+=`<line x1="${X(Math.min(xm,G.r))}" y1="${Y(y1)}" x2="${X(Math.min(xm,G.r))}" y2="${Y(Math.max(y1,Math.min(y2,S.h)))}" stroke="currentColor" stroke-opacity=".35"/>`;
+ g+=`<circle cx="${X(Math.min(xm,G.r))}" cy="${Y(Math.max(y1,Math.min(y2,S.h)))}" r="7" fill="${good?'#1f9d55':'#d7261e'}" stroke="#fff" stroke-width="2"/>`;
+ g+=`<text x="${X(0)+4}" y="${Y(y2)+14}" font-size="12" fill="currentColor" opacity=".7">altura (m) · distancia al eje (m)</text>`;
+ $('prof').innerHTML=g;
+}
+function drawTables(S){
+ $('tabs').innerHTML=[1,2,3].map(c=>{const C=V.cfg[c];return`<p style="margin:12px 0 4px;font-weight:600">${C.title}</p><div class="scroll"><table><thead><tr><th>Carga</th><th>Eje</th><th>Lateral</th><th>Volado</th><th>Altura</th></tr></thead><tbody>${V.rows.filter(([k])=>C.t[k]).map(([k,a,b])=>{const t=C.t[k],h=c===S.cfg&&k===S.k?' class="hl"':'';return`<tr><td${h}>${a}${V.persons[k]<0?' ('+b+')':''}</td>${t.map(v=>`<td${h}>${fmt(v)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}).join('')+'<p class="note">Eje: desde el eje del vehículo. Lateral: desde el costado de la carrocería. Volado: desde el apoyo. Altura: la máxima con ese alcance.</p>';
+}
+
+/* =================== CINEMÁTICA APROXIMADA =================== */
+function ik(r,h){const K=V.kin;
+ const u=r-K.BAS+K.PIV,v=h-K.PH,th=Math.atan2(v,u);let best={c:1e9,L:K.LMIN,a:0,b:0};
+ const amin=K.AMIN*Math.PI/180,amax=K.AMAX*Math.PI/180,bmax=K.ARM?80:0;
+ for(let L=K.LMIN;L<=K.LMAX+1e-6;L+=0.25)for(let bd=0;bd<=bmax;bd+=2){const b=bd*Math.PI/180;const ex=L+K.ARM*Math.cos(b),ey=-K.ARM*Math.sin(b);
+  const ac=Math.max(amin,Math.min(amax,th-Math.atan2(ey,ex)));const px=Math.cos(ac)*ex-Math.sin(ac)*ey,py=Math.sin(ac)*ex+Math.cos(ac)*ey;
+  const c=Math.hypot(px-u,py-v)*10+bd*0.01;if(c<best.c)best={c,L,a:ac,b}}
+ return best}
+
+/* =================== 3D =================== */
+let scene3d=null,rebuild3d=null;
+function init3d(){
+ if(!window.THREE){$('loading').textContent='No se pudo cargar la vista 3D. El cálculo funciona igual.';return}
+ $('loading').remove();
+ const cv=$('c3d'),Rn=new THREE.WebGLRenderer({canvas:cv,antialias:true});Rn.setPixelRatio(Math.min(2,devicePixelRatio));
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0f12);sc.fog=new THREE.Fog(0x0d0f12,70,160);
+ const cam=new THREE.PerspectiveCamera(45,1,0.1,400);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;ctl.minDistance=6;ctl.maxDistance=120;
+ sc.add(new THREE.HemisphereLight(0xdfe8ff,0x30281e,0.9));const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(-20,40,-15);sc.add(sun);
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.1,...o});
+ const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+ const RED='#c8141c',YEL='#ffd200';
+ const chevTex=(a,b,n)=>tex(256,64,(g,w,h)=>{g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=b;for(let i=-2;i<n+2;i++){const s=w/n;g.beginPath();g.moveTo(i*s,h);g.lineTo(i*s+s/2,h);g.lineTo(i*s+s/2+h*.8,0);g.lineTo(i*s+h*.8,0);g.fill()}});
+ const checks=(g,x,y,w,h,cols,rows)=>{const cw=w/cols,ch=h/rows;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){g.fillStyle=(r+c)%2?RED:YEL;g.fillRect(x+c*cw,y+r*ch,cw+1,ch+1)}};
+ const shutter=(g,x,y,w,h)=>{g.fillStyle='#b9bec3';g.fillRect(x,y,w,h);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;for(let yy=y+6;yy<y+h;yy+=8){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke()}g.strokeStyle='#8a9096';g.lineWidth=4;g.strokeRect(x,y,w,h)};
+ const red=M(0xc8141c,{roughness:.35,metalness:.35}),yel=M(0xffd200,{roughness:.5}),dark=M(0x161616,{roughness:.85}),white=M(0xf2f2f0,{roughness:.4}),
+  steel=M(0xc9ced3,{metalness:.75,roughness:.3}),alu=M(0xdfe3e6,{metalness:.6,roughness:.35}),glass=M(0x0f1a22,{metalness:.6,roughness:.08}),grey=M(0x6d7277,{roughness:.6}),ladG=M(0xa9aeb3,{metalness:.55,roughness:.4}),blue=M(0x1f4fd8,{roughness:.4});
+ // suelo y fachada
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),M(0x2a2d31,{roughness:1}));ground.rotation.x=-Math.PI/2;sc.add(ground);
+ const grid=new THREE.GridHelper(110,55,0x555b62,0x3a3f45);grid.position.y=0.01;sc.add(grid);
+ const fac=new THREE.Group();sc.add(fac);
+ const wall=box(64,42,0.6,M(0xb9a58e,{roughness:.95}));wall.position.set(0,21,0.3);fac.add(wall);
+ const winM=M(0x22303d,{roughness:.2,metalness:.4});const wg0=new THREE.BoxGeometry(1.3,1.6,0.1);const wins=new THREE.InstancedMesh(wg0,winM,13*21);{const m=new THREE.Matrix4();let n=0;for(let f=0;f<13;f++)for(let i=-10;i<=10;i++){m.makeTranslation(i*3,1.9+f*3,-0.02);wins.setMatrixAt(n++,m)}}fac.add(wins);
+ const tgt=new THREE.Mesh(new THREE.TorusGeometry(0.7,0.09,10,32),M(0x1f9d55,{emissive:0x0c4a22}));fac.add(tgt);
+ const ringG=new THREE.BufferGeometry(),ring=new THREE.LineLoop(ringG,new THREE.LineBasicMaterial({color:0x2ee07a}));
+ const shadow=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color:0x2ee07a,dashSize:.6,gapSize:.4,transparent:true,opacity:.5}));
+ const tl=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));sc.add(tl);
+
+ let veh,outs,tur,boom,secs,arm,bas,ppl,tipMan,SECL;
+ function truss(len,w,hh,low,top,nr,nd,parent){const g=new THREE.Group();
+  [[0,w/2],[0,-w/2]].forEach(([y,z])=>{const rl=box(len,0.16,0.1,low);rl.position.set(len/2,y,z);g.add(rl)});
+  [[hh,w/2],[hh,-w/2]].forEach(([y,z])=>{const rl=box(len,0.07,0.07,top);rl.position.set(len/2,y,z);g.add(rl)});
+  const rg=new THREE.CylinderGeometry(0.03,0.03,w,6);rg.rotateX(Math.PI/2);const im=new THREE.InstancedMesh(rg,steel,nr);const m4=new THREE.Matrix4();for(let n=0;n<nr;n++){m4.makeTranslation(0.2+n*(len-0.4)/(nr-1),0.06,0);im.setMatrixAt(n,m4)}g.add(im);
+  const dg=new THREE.CylinderGeometry(0.022,0.022,1,5);const seg=(len-0.4)/nd;for(let n=0;n<nd;n++)[w/2,-w/2].forEach(z=>{const d=new THREE.Mesh(dg,steel);d.scale.y=Math.hypot(seg,hh);d.position.set(0.2+seg*(n+0.5),hh/2,z);d.rotation.z=(n%2?1:-1)*Math.atan2(seg,hh);g.add(d)});
+  parent.add(g);return g}
+ function person(parent,x,z){const pg=new THREE.Group();const b1=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.95,10),M(0x1b2433));b1.position.y=0.6;const hb=new THREE.Mesh(new THREE.CylinderGeometry(0.175,0.175,0.06,10),M(0xe8d000,{emissive:0x333000}));hb.position.y=0.55;const hd=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),M(0xf4f4f4));hd.position.y=1.25;pg.add(b1,hb,hd);pg.position.set(x,0.1,z);parent.add(pg);return pg}
+
+ function buildVehicle(){
+  if(veh){sc.remove(veh)}
+  veh=new THREE.Group();sc.add(veh);veh.add(ring,shadow);
+  const K=V.kin,cx=4.6,s2=V.style===2;
+  // carrocería
+  const sideTex=tex(1024,256,(g,w,h)=>{g.fillStyle=RED;g.fillRect(0,0,w,h);
+   if(!s2){g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=2;for(let y=8;y<h*.58;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    g.fillStyle='#8f0d12';[0.18,0.46,0.6,0.86].forEach(f=>g.fillRect(f*w-3,0,6,h));
+    g.fillStyle='#e9e9e9';g.fillRect(.47*w,10,.12*w,h*.55);g.strokeStyle='#b0000e';g.lineWidth=4;g.beginPath();g.arc(.53*w,h*.32,h*.16,0,7);g.stroke();
+    checks(g,0,h*.6,w*.46,h*.4,8,2);checks(g,w*.6,h*.6,w*.4,h*.4,7,2);g.fillStyle='#e9e9e9';g.fillRect(w*.46,h*.6,w*.14,h*.4);
+    g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText('AEA-1',w*.02+8,h*.5);}
+   else{g.fillStyle='#4a4f55';g.fillRect(0,0,w*.09,h);g.fillRect(w*.73,0,w*.07,h);shutter(g,w*.12,h*.1,w*.18,h*.82);shutter(g,w*.36,h*.1,w*.34,h*.82);
+    g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText('MAGIRUS',w*.2,h*.08+14);
+    // cofre delantero rayado
+    g.save();g.beginPath();g.rect(w*.8,0,w*.2,h);g.clip();g.fillStyle='#f4f4f4';g.fillRect(w*.8,0,w*.2,h);g.strokeStyle=RED;g.lineWidth=14;for(let x=w*.7;x<w*1.1;x+=34){g.beginPath();g.moveTo(x,0);g.lineTo(x+90,h);g.stroke()}g.restore();
+    g.fillStyle=RED;g.fillRect(w*.8,h*.55,w*.2,h*.45);g.fillStyle='#fff';g.font='bold 60px sans-serif';g.fillText('112',w*.88,h*.78);g.font='bold 22px sans-serif';g.fillText('BOMBEROS',w*.81,h*.88);g.fillText('CARTAGENA',w*.81,h*.98);
+    g.fillStyle='#fff';g.font='bold 30px sans-serif';g.fillText('AEA-2',w*.74+4,h*.45);}
+  });
+  const rearTex=s2?tex(128,128,(g,w,h)=>{g.fillStyle='#4a4f55';g.fillRect(0,0,w,h);g.fillStyle='#ff8a00';g.fillRect(w*.1,h*.7,w*.12,h*.12);g.fillRect(w*.78,h*.7,w*.12,h*.12)}):chevTex(RED,YEL,6);
+  const sideM=new THREE.MeshStandardMaterial({map:sideTex,roughness:.45,metalness:.2});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(7.0,1.85,2.5),[red,new THREE.MeshStandardMaterial({map:rearTex,roughness:.5}),red,dark,sideM,sideM]);body.position.set(1.06,1.95,0);veh.add(body);
+  const chas=box(9.2,0.35,1.1,dark);chas.position.set(2.2,0.85,0);veh.add(chas);
+  const skirt=box(7.0,0.18,2.52,grey);skirt.position.set(1.06,0.98,0);veh.add(skirt);
+  // cabina Iveco
+  const sh=new THREE.Shape();sh.moveTo(0,0.95);sh.lineTo(2.05,0.95);sh.lineTo(2.22,1.25);sh.lineTo(2.2,1.75);sh.lineTo(1.98,3.0);sh.quadraticCurveTo(1.9,3.18,1.65,3.2);sh.lineTo(0,3.2);sh.lineTo(0,0.95);
+  const cabG=new THREE.ExtrudeGeometry(sh,{depth:2.44,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2});cabG.translate(0,0,-1.22);
+  const cab=new THREE.Mesh(cabG,red);cab.position.set(cx,0,0);veh.add(cab);
+  const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.28,2.2),glass);ws.position.set(cx+2.11,2.38,0);ws.rotation.set(0,Math.PI/2,0);ws.rotateX(-0.17);veh.add(ws);
+  const doorTex=s2?tex(256,256,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.strokeStyle=RED;g.lineWidth=16;for(let x=-200;x<w;x+=46){g.beginPath();g.moveTo(x,0);g.lineTo(x+160,h);g.stroke()}g.fillStyle='#1a2650';g.beginPath();g.arc(w*.55,h*.42,26,0,7);g.fill()}):null;
+  [1,-1].forEach(sd=>{const w=box(1.15,0.95,0.02,glass);w.position.set(cx+1.25,2.55,sd*1.27);veh.add(w);
+   const mir=box(0.08,0.45,0.18,dark);mir.position.set(cx+2.05,2.55,sd*1.45);veh.add(mir);
+   if(s2){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.0),new THREE.MeshStandardMaterial({map:doorTex,roughness:.5}));d.position.set(cx+0.95,1.55,sd*1.27);if(sd<0)d.rotation.y=Math.PI;veh.add(d)}
+   else{const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.95,0.32),new THREE.MeshStandardMaterial({map:tex(256,32,(g,w,h)=>checks(g,0,0,w,h,8,1))}));fl.position.set(cx+1.0,1.45,sd*1.27);if(sd<0)fl.rotation.y=Math.PI;veh.add(fl)}
+   const plate=tex(256,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#c8141c';g.font='bold 46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(V.name,w/2,h/2+2)});
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.3),new THREE.MeshStandardMaterial({map:plate}));pl.position.set(cx+0.6,2.95,sd*1.285);if(sd<0)pl.rotation.y=Math.PI;veh.add(pl)});
+  const bump=box(0.35,0.42,2.5,white);bump.position.set(cx+2.12,1.12,0);veh.add(bump);
+  const grille=new THREE.Mesh(new THREE.PlaneGeometry(2.1,0.42),new THREE.MeshStandardMaterial({map:s2?tex(256,64,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#333';g.fillRect(w*.25,h*.2,w*.5,h*.6)}):chevTex(RED,YEL,5),roughness:.5}));grille.position.set(cx+2.235,1.52,0);grille.rotation.y=Math.PI/2;veh.add(grille);
+  [1,-1].forEach(sd=>{const hl=box(0.05,0.18,0.45,M(0xffffff,{emissive:0x888888}));hl.position.set(cx+2.24,1.22,sd*0.82);veh.add(hl)});
+  const lb=box(0.35,0.14,1.7,M(0x1f5bff,{emissive:0x0b2aa0,roughness:.3}));lb.position.set(cx+1.6,3.32,0);veh.add(lb);
+  const tireG=new THREE.CylinderGeometry(0.52,0.52,0.36,26);tireG.rotateX(Math.PI/2);const rimG=new THREE.CylinderGeometry(0.3,0.3,0.38,18);rimG.rotateX(Math.PI/2);
+  [[5.55,1],[5.55,-1],[0.9,1],[0.9,-1]].forEach(([x,sd])=>{const t=new THREE.Mesh(tireG,dark);t.position.set(x,0.52,sd*1.05);const r=new THREE.Mesh(rimG,alu);r.position.copy(t.position);veh.add(t,r)});
+  [[1.55,1],[6.2,-1]].forEach(([x,sd])=>{const cg=new THREE.CylinderGeometry(0.22,0.22,0.3,3);cg.rotateX(Math.PI/2);const c=new THREE.Mesh(cg,yel);c.position.set(x,0.12,sd*1.05);veh.add(c)});
+  const turn=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.25,0.45,32),grey);turn.position.set(0,3.1,0);veh.add(turn);
+  // apoyos
+  const bkyM=new THREE.MeshStandardMaterial({map:chevTex('#111',YEL,8),roughness:.5});
+  outs=[];(s2?[-1.3,2.9]:[-1.55,3.75]).forEach(x=>[1,-1].forEach(sd=>{const g=new THREE.Group();g.position.set(x,0.95,0);const beam=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,1),s2?[red,red,red,red,red,red]:[yel,yel,bkyM,yel,yel,yel]);const leg=box(0.2,0.85,0.2,steel);const pad=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.33,0.07,20),dark);g.add(beam,leg,pad);veh.add(g);outs.push({beam,leg,pad,s:sd})}));
+  // torreta
+  tur=new THREE.Group();tur.position.set(0,3.35,0);veh.add(tur);
+  const tbase=box(2.1,0.55,1.7,red);tbase.position.set(-0.55,0.28,0);tur.add(tbase);
+  const brk=box(0.7,1.1,1.25,red);brk.position.set(-K.PIV,0.45,0);tur.add(brk);
+  const cons=box(0.55,1.05,0.45,steel);cons.position.set(0.35,0.52,-1.05);tur.add(cons);
+  if(s2){const gen=box(0.9,0.75,0.8,M(0xf2c200,{roughness:.5}));gen.position.set(-1.7,0.5,0.55);tur.add(gen);
+   const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,24),dark);sp.rotation.x=Math.PI/2;sp.position.set(-0.6,0.9,0.95);tur.add(sp);}
+  boom=new THREE.Group();boom.position.set(-K.PIV,K.PH-3.35,0);tur.add(boom);
+  SECL=K.LMIN;secs=[];
+  for(let i=0;i<K.NSEC;i++){const w=1.02-i*0.09,hh=0.72-i*0.06;
+   const low=s2?ladG:alu,top=s2?(i===0?M(0xeeeec8):ladG):(i===0||i===K.NSEC-1?yel:alu);
+   const g=truss(SECL,w,hh,low,top,20,10,boom);
+   if(s2&&i===0){[w/2+0.05,-w/2-0.05].forEach(z=>{const st=box(SECL*0.5,0.12,0.02,blue);st.position.set(SECL*0.55,0.08,z);g.add(st)})}
+   secs.push(g)}
+  arm=new THREE.Group();boom.add(arm);
+  if(K.ARM){truss(K.ARM,0.66,0.55,alu,yel,10,6,arm);const cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.6,10),steel);cyl.position.set(0.4,-0.25,0);cyl.rotation.z=1.3;arm.add(cyl)}
+  bas=new THREE.Group();arm.add(bas);
+  const fl=box(K.BAS,0.1,s2?1.7:2.0,s2?ladG:alu);fl.position.set(K.BAS/2,0.05,0);bas.add(fl);
+  const bw=s2?0.85:1.0;const pmat=M(0xe6e9eb,{metalness:.55,roughness:.35}),perf=M(s2?0xa9aeb3:0xd5d9dc,{metalness:.5,roughness:.4,transparent:true,opacity:.6});
+  [[K.BAS/2,0.55,bw],[K.BAS/2,0.55,-bw]].forEach(([x,y,z])=>{const p=box(K.BAS,1.0,0.03,perf);p.position.set(x,y,z);bas.add(p)});
+  const frontTex=s2?tex(256,64,(g,w,h)=>{g.fillStyle='#a9aeb3';g.fillRect(0,0,w,h);g.fillStyle='#1f4fd8';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('MAGIRUS',w/2,h*.65)}):chevTex('#111',YEL,8);
+  const front=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.75,bw*2),[new THREE.MeshStandardMaterial({map:frontTex,roughness:.5}),pmat,pmat,pmat,pmat,pmat]);front.position.set(K.BAS,0.42,0);bas.add(front);
+  [[K.BAS/2,1.1,bw,K.BAS,0.06,0.06],[K.BAS/2,1.1,-bw,K.BAS,0.06,0.06],[K.BAS,1.1,0,0.06,0.06,bw*2],[0,1.1,0,0.06,0.06,bw*2]].forEach(([x,y,z,a,b,c])=>{const r=box(a,b,c,pmat);r.position.set(x,y,z);bas.add(r)});
+  [[0,bw],[0,-bw],[K.BAS,bw],[K.BAS,-bw]].forEach(([x,z])=>{const p=box(0.07,1.15,0.07,pmat);p.position.set(x,0.58,z);bas.add(p)});
+  ppl=[];const np=Math.max(...Object.values(V.persons));for(let n=0;n<np;n++)ppl.push(person(bas,0.45+(n%2)*0.25,-(bw-0.28)+n*(2*(bw-0.28)/Math.max(1,np-1))));
+  tipMan=person(arm,0.1,0);tipMan.visible=false;
+ }
+ rebuild3d=buildVehicle;buildVehicle();
+
+ function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;Rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ new ResizeObserver(resize).observe(cv);resize();
+ let last=null,view='3d';
+ scene3d=(S,G,pose,good)=>{last={S,G};const K=V.kin;
+  fac.position.set(0,0,S.d);
+  tgt.position.set(S.s,Math.max(0.3,S.h)+0.9,-0.12);tgt.material.color.set(good?0x1f9d55:0xd7261e);tgt.material.emissive.set(good?0x0c4a22:0x4a0c0c);
+  veh.rotation.y=G.psi;
+  const ap=[V.cfg[1].ap,V.cfg[2].ap,V.cfg[3].ap];
+  let ext;if(S.cfg===1)ext=[ap[0],ap[0]];else if(S.cfg===3)ext=[ap[2],ap[2]];else{const right=V.fig2Side==='right'||G.phi>=0;ext=right?[ap[1],ap[2]]:[ap[2],ap[1]]}
+  outs.forEach(o=>{const e=o.s>0?ext[0]:ext[1];const len=e-0.9;o.beam.scale.z=Math.max(0.2,len+0.3);o.beam.position.set(0,0,o.s*(0.75+len/2));o.leg.position.set(0,-0.45,o.s*(e-0.1));o.pad.position.set(0,-0.9,o.s*(e-0.1))});
+  tur.rotation.y=-G.phi*Math.PI/180;boom.rotation.z=pose.a;
+  const step=(pose.L-SECL)/(K.NSEC-1);secs.forEach((g,i)=>g.position.x=i*step);
+  arm.position.x=pose.L;arm.rotation.z=-pose.b;bas.position.x=K.ARM;bas.rotation.z=-(pose.a-pose.b);
+  const pn=V.persons[S.k];bas.visible=pn>=0;ppl.forEach((p,i)=>p.visible=i<pn);
+  tipMan.visible=pn===-1;tipMan.position.set(K.ARM+0.2,0.1,0);tipMan.rotation.z=-(pose.a-pose.b);
+  const pts=[],sp=[],rg=span(S.h,1);
+  for(let a=-180;a<=180;a+=3){let r=0;if(rg){r=Math.min(rg[1],reach(a,S.cfg,S.k));if(Math.abs(a)<V.cab.ang)while(r>rg[0]&&S.h<V.cab.fn(r))r-=0.2;if(r<rg[0])r=rg[0]}
+   const t=a*Math.PI/180;pts.push(new THREE.Vector3(Math.cos(t)*r,S.h,Math.sin(t)*r));sp.push(new THREE.Vector3(Math.cos(t)*r,0.03,Math.sin(t)*r))}
+  ringG.setFromPoints(pts);ring.visible=!!rg;shadow.geometry.setFromPoints(sp);shadow.computeLineDistances();shadow.visible=!!rg;
+  tl.geometry.setFromPoints([new THREE.Vector3(0,0.05,0),new THREE.Vector3(S.s,0.05,S.d)]);
+ };
+ function setView(v){view=v;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  const S=last?last.S:{d:7,s:0,h:20},G=last?last.G:{psi:0,phi:90,r:7};const cx=S.s/2,cz=S.d/2,far=V.yMax>35?1.2:1;
+  if(v==='3d'){cam.position.set(cx-30*far,26*far,cz-28*far);ctl.target.set(cx,12*far,cz)}
+  if(v==='top'){cam.position.set(cx,68*far,cz+0.01);ctl.target.set(cx,0,cz)}
+  if(v==='truck'){const a=G.psi;cam.position.copy(new THREE.Vector3(4,3,-12.5).applyAxisAngle(new THREE.Vector3(0,1,0),a));ctl.target.set(Math.cos(a)*2.5,3.5,-Math.sin(a)*2.5)}
+  if(v==='side'){const ang=G.psi-G.phi*Math.PI/180,dx=Math.cos(ang),dz=-Math.sin(ang),mx=dx*G.r/2,mz=dz*G.r/2;cam.position.set(mx+dz*50*far,15*far,mz-dx*50*far);ctl.target.set(mx,15*far,mz)}
+  ctl.update()}
+ window._setView=setView;
+ document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+ (function loop(){requestAnimationFrame(loop);if(!$('calc').hidden){ctl.update();Rn.render(sc,cam)}})();
+}
+
+/* =================== NAVEGACIÓN =================== */
+function openVeh(k){
+ VK=k;V=VEH[k];buildControls();
+ $('pick').hidden=true;$('calc').hidden=false;
+ setV('dist',k==='aea2'?9:7);setV('alt',k==='aea2'?27:21);setV('off',0);$('oriR').checked=true;
+ if(!scene3d)init3d();else rebuild3d();
+ update();if(window._setView)window._setView('3d');
+ try{localStorage.setItem('esc_last',k)}catch(e){}
+ if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);window.scrollTo(0,0);
+}
+function openPick(){$('calc').hidden=true;$('pick').hidden=false;history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)}
+document.querySelectorAll('.veh').forEach(b=>b.addEventListener('click',()=>openVeh(b.dataset.v)));
+$('back').addEventListener('click',openPick);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VEH[h]){if(h!==VK||$('calc').hidden)openVeh(h)}else openPick()});
+{const h=location.hash.slice(1);if(VEH[h])openVeh(h)}
+}
+</script>
+</body>
+</html>
