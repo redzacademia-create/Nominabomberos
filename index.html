@@ -348,6 +348,7 @@ button.pri svg{width:18px;height:18px}
 .ryc h2{font-size:19px}.ryg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ryg div{background:var(--soft);border-radius:12px;padding:10px 12px}.ryg span{display:block;font-size:12px;color:var(--muted)}.ryg b{font-size:18px}.ryg small{display:block;font-size:12px;color:var(--muted)}.rybar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:10px}.rybar i{font-style:normal;text-align:center;font-size:11px;font-weight:700;padding:4px 0;border-radius:6px;background:var(--soft);color:var(--muted)}.rybar i.on{background:#15803d;color:#fff}
 .svr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start}.svr .lb{display:flex;flex-direction:column;gap:2px}.svr .lb small{display:block}.svr .amt{text-align:right;white-space:nowrap;position:static}.svr .svb{grid-column:1/-1;justify-content:flex-start}.svr .svb button{min-height:42px}
 .svd{grid-column:1/-1;background:#fdecec;color:#b91c1c;border-radius:10px;padding:8px 10px;font-size:13.5px}.svd span{font-weight:800}.svdl{display:flex;gap:8px;align-items:baseline;padding:2px 0}.svdl i{font-style:normal;width:62px;color:#7f1d1d}.svdl span{margin-left:auto}.svd small{display:block;margin-top:4px}.svd small{color:#7f1d1d;font-size:12.5px}.svd.ok{background:#e8f7ee;color:#15803d;font-weight:700}
+.navsw{display:flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}.navsw input{width:22px;height:22px}
 .rxh{font-size:15px;margin:16px 0 2px}
 .ytabs{display:flex;gap:4px;padding:4px;background:#eef2f7;border-radius:14px}.ytabs button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:17px;font-weight:800;color:#475569;cursor:pointer;transition:background .15s,color .15s}.ytabs button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}.ytnote{margin:10px 0 0}
 .rtst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:10px;border-radius:14px;border:2px solid #0f7a3d;background:#fff;color:#0f7a3d;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.rtst svg{width:20px;height:20px}
@@ -513,6 +514,9 @@ function calHours(cal,ym){
   });
   return out;
 }
+/* Plus de 100 € por trabajar la noche del 24 o del 31 de diciembre (guardia ordinaria o RED). Se cobra en la nómina de enero. */
+function navNights(cal,Y){var out=[];[Y+"-12-24",Y+"-12-31"].forEach(function(k){var D=(cal.days||{})[k]||{},lib=(D.ev||[]).some(function(v){return v.t==="lib"}),ord=gdOn(cal,k)&&!lib;
+  var red=(D.red||[]).some(function(e){var ini=String(e.ini||"08:00").split(":"),st=(+ini[0]||0)+(+ini[1]||0)/60;return st+num(e.h)>22});if(ord||red)out.push(k)});return out}
 function monthOf(S,ym){return S.months[ym]||{}}
 function vacCfg(S){var v=S.vac||{};return {h:(v.h!=null&&v.h!=="")?num(v.h):16,loc:(v.loc!=null&&v.loc!=="")?num(v.loc):2}}
 function vacDays(cal,ym){var n=0,d=(cal&&cal.days)||{};Object.keys(d).forEach(function(k){if(k.slice(0,7)===ym&&d[k].vac)n++});return n}
@@ -616,6 +620,7 @@ function calc(S,ym){
   var g=H.tot*num(v.hx)+H.noct*num(v.sNoct)+H.fest*num(v.sFest)+H.sab*num(v.sSab)+bA.tot+bA.noct+bA.fest+bA.sab;add(212,g);
   [310,327,336,341].forEach(function(k){if(m.p&&m.p[k])add(k,num(c.pagas[k]))});
   add(3550,num(cnt[3550])*num(v.rate[3550])+bA.loc);
+  if(ym.slice(5)==="01"&&m.navOn!==false){var nn=navNights(S.cal,String(+ym.slice(0,4)-1)).length;if(nn)add("NAV",100*nn,"PLUS NOCHEBUENA / NOCHEVIEJA")}
   (m.extras||[]).forEach(function(e,i){add("X"+(i+1),num(e.amt),e.n||"EXTRA")});
   var total=r2(dev.reduce(function(a,d){return a+d[2]},0)),ss=m.ss||{};
   function rt(code,v){v=r2(num(v));if(v)ret.push([code,NAMES[code],v])}
@@ -713,6 +718,8 @@ function refreshSlip(){
   if(sv){var d=r2(r.net-sv.net);h+='<p class="note">Guardada el '+new Date(sv.guardada).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+' con líquido de '+fmt(sv.net)+'. '+(Math.abs(d)<0.005?'<span class="chip ok">coincide con el cálculo actual</span>':'<span class="chip warn">diferencia con ahora: '+fmt(d)+'</span>')+'</p>'}
   el.innerHTML=h;
 }
+function navRow(){if(ym.slice(5)!=="01")return "";var Y=String(+ym.slice(0,4)-1),nn=navNights(S.cal,Y),m=ensure(ym),on=m.navOn!==false;
+  return '<div class="row"><div class="lb">Plus Nochebuena / Nochevieja<small>'+(nn.length?'100 € por noche · trabajaste '+nn.map(function(k){return k.slice(8)+'/12'}).join(' y ')+' de '+Y:'No trabajaste la noche del 24 ni la del 31 de diciembre de '+Y)+'</small></div>'+(nn.length?'<label class="navsw"><input type="checkbox" data-chk="months/'+ym+'/navOn"'+(on?' checked':'')+'> '+(on?fmt(100*nn.length):'No se cobra')+'</label>':'<b>—</b>')+'</div>'}
 function stepRow(code,name){
   var m=ensure(ym),rate=varCfg(S,ym).rate[code],auto=autoC(S,ym)&&[74,76,85,179].indexOf(code)>=0,val=baseCounts(S,ym)[code]||0;
   var bl=BCODES.indexOf(code)>=0||code===3550,key=code===3550?"loc":"c"+code,own=effOwn(S,ym),n=bl?bolAmt(m,own,code):0;
@@ -790,7 +797,7 @@ function nominaView(){
     '<p class="note">El calendario de '+lbl(pm)+' da '+hf(cmp.tot)+' / '+hf(cmp.noct)+' / '+hf(cmp.fest)+' / '+hf(cmp.sab)+' h '+(cmp.tot===num(m.hrs.tot)&&cmp.noct===num(m.hrs.noct)&&cmp.fest===num(m.hrs.fest)&&cmp.sab===num(m.hrs.sab)?'<span class="chip ok">coincide</span>':'<span class="chip warn">no coincide</span>')+'</p>'}
   var ex=m.extras.map(function(e,i){return '<div class="row"><input type="text" class="wide" data-p="'+base+'extras/'+i+'/n" value="'+esc(e.n)+'" placeholder="Ej. dietas"><input type="text" inputmode="decimal" data-p="'+base+'extras/'+i+'/amt" value="'+esc(e.amt)+'" placeholder="0,00"><button class="sq ghost" data-delx="'+i+'" aria-label="Quitar">✕</button></div>'}).join("");
   return '<div id="hero" class="hero"></div><div class="grid"><div class="stack">'+bolsaCard()+anticipoCard()+
-   '<details class="card" data-dk="conc"'+(openDet.conc===false?"":" open")+'><summary>Conceptos del mes</summary>'+stepRow(74,"Festividad")+stepRow(76,"Nocturnidad")+stepRow(85,"Jornada sábados")+stepRow(75,"Rotación 1")+stepRow(179,"Rotación 2")+stepRow(180,"Rotación 3")+stepRow(3550,"Localización bomberos")+gdNote()+locNote()+locVac()+'</details>'+
+   '<details class="card" data-dk="conc"'+(openDet.conc===false?"":" open")+'><summary>Conceptos del mes</summary>'+stepRow(74,"Festividad")+stepRow(76,"Nocturnidad")+stepRow(85,"Jornada sábados")+stepRow(75,"Rotación 1")+stepRow(179,"Rotación 2")+stepRow(180,"Rotación 3")+navRow()+stepRow(3550,"Localización bomberos")+gdNote()+locNote()+locVac()+'</details>'+
    '<details class="card" data-dk="red"'+(openDet.red===false?"":" open")+'><summary>Horas RED y localizaciones</summary>'+redBlocks()+
     '<div class="row"><label for="fc">Calcular desde el calendario</label><input type="checkbox" id="fc" data-chk="'+base+'fromCal"'+(m.fromCal?" checked":"")+'></div>'+
     difRow()+(m.fromCal?'':hrsBlock)+'</details>'+
