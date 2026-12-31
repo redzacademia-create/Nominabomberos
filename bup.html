@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top h1 span{color:var(--red)}
 .top small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:6px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.08)}
-.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;font-size:14.5px;color:var(--mut);white-space:nowrap}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 2px;font-weight:700;font-size:13.5px;color:var(--mut);white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--red);color:#fff}
 section[hidden]{display:none!important}
 .note{margin:10px 0 0;color:var(--mut);font-size:13px;line-height:1.35}
@@ -79,6 +79,31 @@ section[hidden]{display:none!important}
 .lbs.z{display:block}.lbs.z img{max-width:none;max-height:none;width:240%;cursor:zoom-out}
 .lbx{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1}
 .lbh{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#ccc;font-size:13px;margin:0;pointer-events:none}
+.ish{margin:12px 0 4px;font-weight:700;font-size:14px;color:var(--ink)}
+.rvl{display:grid;gap:10px;margin-top:12px}
+.rva{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:64px}
+.rva.done{border-color:#1f9d55;box-shadow:inset 4px 0 0 #1f9d55}.rva.warn{border-color:#e0a100;box-shadow:inset 4px 0 0 #e0a100}
+.rvh{width:100%;border:0;background:none;padding:12px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;align-items:center}
+.rvt b{display:block;font:700 19px/1.1 "Barlow Condensed",Barlow,sans-serif}.rvt small{color:var(--mut);font-size:13px}
+.rvc{font:700 15px Barlow,sans-serif;color:var(--mut);display:flex;gap:8px;align-items:center}.rvc .ko{font-style:normal;color:#b07800}
+.rva.done .rvc{color:#1f9d55}
+.rvbar{grid-column:1/-1;height:6px;border-radius:9px;background:var(--card2);overflow:hidden}.rvbar i{display:block;height:100%;background:#1f9d55;transition:width .25s}
+.rvb{padding:0 12px 14px}
+.rvi{display:grid;grid-template-columns:1fr 46px;gap:6px;margin-top:6px}
+.rvk{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.3;min-height:48px;transition:background .15s,border-color .15s}
+.rvk .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.rvi.ok .rvk{background:light-dark(#e6f6ec,#123222);border-color:#1f9d55}.rvi.ok .ck{background:#1f9d55;border-color:#1f9d55}
+.rvi.ko .rvk{background:light-dark(#fff4dc,#33280f);border-color:#e0a100}.rvi.ko .ck{background:#e0a100;border-color:#e0a100}
+.rvx{border:1px solid var(--line);background:var(--card2);border-radius:12px;font-size:18px;color:var(--mut)}
+.rvi.ko .rvx{background:#e0a100;border-color:#e0a100;color:#fff}
+.rvn{grid-column:1/-1;border:1px solid #e0a100;border-radius:10px;padding:9px 10px;font:inherit;font-size:14.5px;background:var(--card);color:var(--ink)}
+.rvf{margin-top:8px}.rvf .btn{width:100%;background:#1f9d55}
+.rvsum{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.rvsum>div:first-child{display:flex;align-items:baseline;gap:10px}.rvsum b{font:800 34px/1 "Barlow Condensed",Barlow,sans-serif;color:#1f9d55}.rvsum small{color:var(--mut)}
+.rvbig{height:10px;border-radius:9px;background:var(--card2);overflow:hidden;margin:8px 0}.rvbig i{display:block;height:100%;background:#1f9d55;transition:width .25s}
+.rvst{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mut)}.rvst .okc{color:#1f9d55;font-weight:700}.rvst .koc{color:#b07800;font-weight:700}
+.rvbtns{display:flex;gap:8px;flex-wrap:wrap}.rvbtns .btn{margin-top:10px}
+.tag.rv-ok{background:#1f9d55}.tag.rv-ko{background:#e0a100}
 .toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-160%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 /* cuadro de la bomba */
@@ -235,6 +260,7 @@ details.dot li{break-inside:avoid;margin:2px 0}
   <button role="tab" data-tab="v3d" aria-selected="true">Camión</button>
   <button role="tab" data-tab="vpan" aria-selected="false">Bomba</button>
   <button role="tab" data-tab="vman" aria-selected="false">Maniobras</button>
+  <button role="tab" data-tab="vrev" aria-selected="false">Revisión</button>
   <button role="tab" data-tab="vfic" aria-selected="false">Ficha</button>
  </nav>
 
@@ -273,6 +299,15 @@ details.dot li{break-inside:avoid;margin:2px 0}
  <section id="vman" hidden>
   <div class="card"><h2>Maniobras con la bomba</h2><p class="lead">Pasos del manual de operación de Rosenbauer. Pulsa «Practicar» y te llevo al cuadro: el mando que toca parpadea en amarillo.</p></div>
   <div class="man" id="manList"></div>
+ </section>
+
+ <!-- ============ REVISIÓN ============ -->
+ <section id="vrev" hidden>
+  <div class="card"><h2>Revisión diaria</h2><p class="lead">Ve armario por armario: toca cada elemento cuando esté y funcione (se pone en verde). Si falta o no va, toca ⚠ y escribe qué pasa. Al terminar, comparte el resumen.</p></div>
+  <div id="revTop"></div>
+  <div id="revList" class="rvl"></div>
+  <div id="revEnd" class="card" hidden><h2>Terminar</h2><p class="lead">Envía el resumen al grupo o al jefe de turno: lleva la fecha, lo correcto, las incidencias con su nota y lo que quede sin revisar.</p><div class="rvbtns"><button class="btn" id="revCopy">Compartir resumen</button><button class="btn alt" id="revReset">Empezar de nuevo</button></div><textarea id="revOut" hidden rows="8" style="width:100%;margin-top:10px"></textarea></div>
+  <p class="note">La revisión se guarda solo en este teléfono y empieza en blanco cada día. Listado: hoja de material del SEIS Cartagena.</p>
  </section>
 
  <!-- ============ FICHA ============ -->
@@ -315,7 +350,7 @@ const EXTRA={
 /* ===================== PESTAÑAS ===================== */
 let tab='v3d';
 function showTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- ['v3d','vpan','vman','vfic'].forEach(id=>$(id).hidden=id!==t);closeSheet(true);
+ ['v3d','vpan','vman','vrev','vfic'].forEach(id=>$(id).hidden=id!==t);closeSheet(true);if(t==='vrev')revRender();
  if(t==='v3d'&&window.G3D)G3D.resize();try{history.replaceState(null,'','#'+t)}catch(e){}window.scrollTo(0,0)}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('back').addEventListener('click',()=>{if(window.parent!==window){parent.postMessage('nav:veh','*')}else location.href='index.html#vehiculos'});
@@ -336,12 +371,90 @@ const gal=l=>'<div class="gal">'+l.map(x=>'<button data-ph="'+x[0]+'" aria-label
 function armHtml(k){const a=ARM[k];let h='<h2 id="shT">'+esc(a.name)+'</h2><p class="sub">'+esc(a.pos)+'</p>'+(PH[k]?gal(PH[k]):'');
  if(a.fixed.length)h+='<h3>Equipado de fábrica</h3><ul>'+a.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  if(k==='G7')h+='<button class="btn" data-goto="vpan">Ver el cuadro de mandos de la bomba ›</button><h3>Salidas (dentro del armario)</h3><ul><li>Baja presión con tapa verde y volante de husillo: dos grandes arriba, a los lados, y una más pequeña abajo a la izquierda</li><li>Abajo a la derecha, «salida con espuma»: una con tapa verde y aro amarillo y otra con tapa amarilla</li><li>Abajo a la izquierda, dos pequeñas de tapa violeta: salidas de alta presión</li><li>En el centro, la boca de bronce de la aspiración exterior (Storz A)</li></ul><h3>Debajo de la persiana, por fuera</h3><ul><li>Izquierda: dos racores con tapa azul</li><li>Centro: cabrestante WARN ZEON y dos grilletes amarillos</li><li>Derecha: llaves amarillas de aspiración y limpieza de espuma, llenado y vaciado de espuma y vaciado de tanque</li></ul>';
- if(a.front){const L=x=>'<ul>'+x.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>';h+='<button class="btn" data-swing="'+k+'">↻ Girar el panel de herramientas</button><h3>Panel giratorio · cara exterior</h3>'+L(a.front)+'<h3>Panel giratorio · cara interior</h3>'+L(a.back)+'<h3>Al fondo del armario</h3>'+L(a.wall)+'<h3>Cofre bajo</h3>'+L(a.low)}
- if(a.seen.length)h+='<h3>Visto en las fotos</h3><ul>'+a.seen.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
- if(k!=='G7')h+='<h3>Inventario</h3><div class="pend"><i>📦</i><div>Inventario oficial pendiente de cargar. Cuando esté, aquí verás todo lo que lleva este armario.</div></div>';
+ if(a.front)h+='<button class="btn" data-swing="'+k+'">↻ Girar el panel de herramientas</button>';
+ h+=invList(k);
  if(a.extra)h+='<p class="note">'+esc(a.extra)+'</p>';return h}
-function extraHtml(k){const e=EXTRA[k];return '<h2 id="shT">'+esc(e.name)+'</h2><p class="sub">'+esc(e.pos)+'</p>'+e.body}
+function extraHtml(k){const e=EXTRA[k];return '<h2 id="shT">'+esc(e.name)+'</h2><p class="sub">'+esc(e.pos)+'</p>'+e.body+(k==='cab'?invList('cab'):k==='lad'||k==='box'?invList('roof'):'')}
 $('shBody').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){closeSheet();showTab(g.dataset.goto)}const w=e.target.closest('[data-swing]');if(w&&window.G3D){const on=G3D.swing(w.dataset.swing);w.textContent=on?'↺ Volver a meter el panel':'↻ Girar el panel de herramientas'}});
+
+/* ===================== INVENTARIO OFICIAL (hoja del SEIS Cartagena) ===================== */
+const INV={
+ cab:{n:'Cabina',sub:'',s:[
+  ['Cabina',['5 ERA con máscara de rescate','1 cámara térmica Bullard','1 cámara térmica FirePRO 300','1 detector multigás Altair 4XR','1 tablet de gestión operativa','1 soporte para móvil','1 tabla de gestión de tiempos CACE','1 caja de guantes de nitrilo']],
+  ['Espacio bajo los asientos',['1 gato del vehículo','2 calzos','2 barras de elevación de la cabina','2 mochilas de transporte de mangueras para entorno forestal']]]},
+ G1:{n:'Armario A1',sub:'Rescate técnico',s:[
+  ['Entre el depósito y la superestructura',['2 tablas de rescate','2 unidades de puntales de estabilización para accidentes de tráfico STAB-FAST']],
+  ['Libro pivotante · lado exterior',['1 pulaski (hacha-azada)','1 pala de punta redonda','1 herramienta Halligan de 920 mm','1 marro','1 cortapernos para cable de 10 mm','1 cizalla dieléctrica','1 cizalla de 750 mm','1 alcotana / picoleta','1 hacha','1 cepillo','2 horcas']],
+  ['Libro pivotante · lado interior · estante inferior',['1 motosierra','Depósito de gasolina','Casco con protección auditiva','Pantalla ocular','Perneras anticorte','Guantes anticorte','Chaqueta de protección']],
+  ['Libro pivotante · lado interior · estante medio',['Sierra de sable y accesorios','Cargador de batería']],
+  ['Libro pivotante · lado interior · estante superior',['Amoladora con batería, 2 discos de metal y 2 discos de rescate','Cargador con batería']],
+  ['Lateral extremo · cara interior',['Instalación de 3 tomas de carga y baterías']],
+  ['Estribo inferior',['Cizalla Weber RSC 170 Plus Smart','Separador Weber SP44 AS Smart Force','Ram Weber RZT2-1360 Smart Force','Soporte de empuje para el ram','Cable de alimentación / adaptador']]]},
+ G3:{n:'Armario A3',sub:'Rescate técnico · NRBQ · riesgo eléctrico',s:[
+  ['Paso sobre rueda',['Pasamangueras de goma']],
+  ['Estante inferior',['1 protector de airbag para volante del conductor','2 rope ratchet de 3,5 m con cinta de alta visibilidad y retracción automática','1 juego de protecciones imantadas para protección de cortes','2 protecciones rígidas transparentes tipo «gota»','1 manta protectora para accidentados','1 kit de estabilización de madera (4 juegos de calzos)','1 maletín de cerrajería precintado','1 pértiga aislante con gancho de rescate','1 alfombra aislante clase 3','1 detector de corriente de AT']],
+  ['Estante inferior · caja gris',['1 juego de cojines tapafugas / aperturas: 3 cojines, 5 cintas de velcro y 1 manguera azul de baja presión','1 bomba de pie de 1,5 bar','1 juego de cojines de alta presión: 3 cojines de 12, 24 y 40 t','1 órgano de mando con manorreductor y 2 mangueras (roja y amarilla)']],
+  ['Estante inferior · banqueta aislante',['1 banqueta aislante','1 maletín de tela de riesgo eléctrico','1 quitafusibles','1 par de guantes de alta tensión','1 detector de corriente de baja tensión']],
+  ['Estante superior · compartimentado y con cajas',['1 cable guía luminoso y cargador','1 foco de iluminación portátil a batería','1 rollo de Packexe','2 pares de guantes de protección química tipo A, talla XL','2 pares de botas de riesgo químico Hypalon','4 pares de cubrebotas Tychem F','4 pares de guantes ChemTek','4 trajes Tychem F']]]},
+ G5:{n:'Armario A5',sub:'ERA · buceo en humos · sanitario',s:[
+  ['Estante inferior',['1 ERA completo','5 botellas de aire','1 botella de acero sin adaptador para cojines','1 extintor de CO₂ de 5 kg']],
+  ['Estante intermedio',['Juego de 6 férulas semirrígidas: 3 de adulto y 3 pediátricas','Manta contraincendios para vehículos eléctricos']],
+  ['Estante superior',['Desfibrilador semiautomático ZOLL AED Plus','Maletín-mochila de emergencias sanitarias','Juego de 10 luces de señalización estroboscópicas sincronizables a batería']],
+  ['Estribo inferior · lado izquierdo',['2 sacas de transporte de cuerdas','1 saca de material de rescate']],
+  ['Estribo inferior · lado derecho',['2 capazos','1 saco de sepiolita','1 caja de herramientas básica']]]},
+ G2:{n:'Armario A2',sub:'Ataque inmediato',s:[
+  ['Estante inferior extraíble · accesorios hidráulicos',['2 bifurcaciones 70/45 mm','2 bifurcaciones 45/25 mm','1 reducción 100/70 mm','2 reducciones 70/45 mm','2 reducciones 45/25 mm','1 soporte curvo para manguera','1 tapón de racor Barcelona de 100 mm','1 tapón de racor Barcelona de 45 mm','1 tapón de racor Barcelona de 70 mm','1 tapón de racor Storz de 110 mm','1 tapón de rosca bombero de 100 mm','4 tapafugas (2 de 45 mm y 2 de 70 mm)']],
+  ['Estante inferior extraíble · llaves de hidrantes',['1 llave de hidrante de columna','1 llave para fanal de hidrante de columna','1 llave de hidrante bajo nivel de tierra','1 llave de apertura de arqueta de hidrante Geyser','1 gancho levantatapas']],
+  ['Estante inferior extraíble · lanzas',['3 lanzas Ultimatic de 25 mm','3 lanzas Ultimatic de 45 mm','1 lanza de espuma de baja expansión de 400 l/min','1 lanza de espuma de media expansión de 400 l/min']],
+  ['Estante medio',['1 bolsa de manguera Cleveland (con bifurcación y reducción 45/25 y lanza de 25 mm)','2 bolsas portamangueras tipo trineo, con 2 mangas de 45 mm cada una','1 cortina antihumo']],
+  ['Estante superior',['1 monitor oscilante RB6']],
+  ['Estribo inferior',['1 extintor de polvo ABC de 9 kg','1 extintor de agua / espuma de 9 l','1 ventilador Batfan 3 Li+ Neo 220 V']]]},
+ G4:{n:'Armario A4',sub:'Ventilación · abastecimiento',s:[
+  ['Paso sobre rueda',['Pasamangueras de goma','Manivela de liado manual del carrete']],
+  ['Bandeja inferior',['1 ventilador térmico Leader MT 240','1 bolsa portamangueras tipo trineo, con 4 mangas de 25 mm','1 bolsa de manguera Cleveland (con bifurcación y reducción 45/25 y lanza de 25 mm)']],
+  ['Estante superior',['6 rollos de manguera flexible plana de 25 mm','7 mangueras flexibles planas de 25 mm en el carrete']]]},
+ G6:{n:'Armario A6',sub:'Abastecimiento · nevera · higiene',s:[
+  ['Estante inferior',['1 toma acodada para boca de incendios: base de rosca de 80 mm y salida racor Barcelona Ø70 mm','Espita de absorción de espumógeno','2 bolsas para cuerda guía Faster y cuerda guía Polaris de 50 m','6 llaves de derivación de cuerda guía','5 equipos de conexión personal a cuerda guía AutoRoll V6 Max','Nevera con 12 botellas de agua','Panel dispensador de agua, aire y jabón','2 paquetes de toallitas descontaminantes']],
+  ['Estante superior',['6 mangas de 45 mm','2 mangas de 25 mm']],
+  ['Estribo inferior · izquierdo',['1 manga de abastecimiento de 8 m y 70 mm','1 generador de espuma Pro-Pack']],
+  ['Estribo inferior · derecho',['4 mangas de 70 mm']]]},
+ G7:{n:'Armario de la bomba',sub:'Trasero',s:[['Armario de la bomba',['1 lanza de 25 mm']]]},
+ roof:{n:'Techo',sub:'',s:[['Techo',['Arcón de almacenamiento (vacío)','1 escalera multifunción','1 escalera de asalto','1 bichero','2 batefuegos forestales']]]}
+};
+const INV_ORDER=['cab','G1','G3','G5','G2','G4','G6','G7','roof'];
+const invList=k=>INV[k]?'<h3>Inventario'+(INV[k].sub?' · '+esc(INV[k].sub):'')+'</h3>'+INV[k].s.map(x=>'<p class="ish">'+esc(x[0])+'</p><ul>'+x[1].map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>').join('')+'<button class="btn alt" data-rev="'+k+'">✓ Revisar este '+(k==='cab'?'espacio':k==='roof'?'techo':'armario')+'</button>':'';
+
+/* ===================== REVISIÓN DIARIA ===================== */
+const REV_KEY='bup1_revision';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let REV;function revLoad(){try{REV=JSON.parse(localStorage.getItem(REV_KEY)||'null')}catch(e){REV=null}if(!REV||REV.date!==today())REV={date:today(),st:{},nt:{},prev:REV&&REV.date?{date:REV.date,ok:Object.values(REV.st||{}).filter(v=>v==='ok').length,ko:Object.values(REV.st||{}).filter(v=>v==='ko').length}:REV&&REV.prev||null}}
+function revSave(){try{localStorage.setItem(REV_KEY,JSON.stringify(REV))}catch(e){}}
+revLoad();
+const iid=(k,i,j)=>k+'.'+i+'.'+j;
+function revCount(k){let n=0,ok=0,ko=0;INV[k].s.forEach((x,i)=>x[1].forEach((y,j)=>{n++;const v=REV.st[iid(k,i,j)];if(v==='ok')ok++;else if(v==='ko')ko++}));return{n,ok,ko}}
+let revOpen=null;
+function revRender(){revLoad0();let N=0,OK=0,KO=0;const parts=INV_ORDER.map(k=>{const c=revCount(k);N+=c.n;OK+=c.ok;KO+=c.ko;const done=c.ok+c.ko===c.n;const open=revOpen===k;
+  let h='<div class="rva'+(done?(c.ko?' warn':' done'):'')+'" id="rva_'+k+'"><button class="rvh" data-rvh="'+k+'" aria-expanded="'+open+'"><span class="rvt"><b>'+esc(INV[k].n)+'</b><small>'+esc(INV[k].sub||'')+'</small></span><span class="rvc">'+(c.ko?'<i class="ko">'+c.ko+' ⚠</i>':'')+(c.ok+c.ko)+'/'+c.n+'</span><span class="rvbar"><i style="width:'+((c.ok+c.ko)/c.n*100).toFixed(0)+'%"></i></span></button>';
+  if(open){h+='<div class="rvb">';INV[k].s.forEach((x,i)=>{h+='<p class="ish">'+esc(x[0])+'</p>';x[1].forEach((y,j)=>{const id=iid(k,i,j),v=REV.st[id]||'';h+='<div class="rvi '+v+'"><button class="rvk" data-ri="'+id+'" aria-pressed="'+(v==='ok')+'"><span class="ck">'+(v==='ok'?'✓':v==='ko'?'!':'')+'</span><span>'+esc(y)+'</span></button><button class="rvx" data-rx="'+id+'" aria-label="Marcar incidencia: '+esc(y)+'" title="Falta o no funciona">⚠</button>'+(v==='ko'?'<input class="rvn" data-rn="'+id+'" placeholder="¿Qué le pasa? (falta, roto, sin batería…)" value="'+esc(REV.nt[id]||'')+'">':'')+'</div>'})});
+   h+='<div class="rvf"><button class="btn" data-rall="'+k+'">Todo correcto en '+esc(INV[k].n)+'</button></div></div>'}
+  return h+'</div>'}).join('');
+ const pct=N?Math.round((OK+KO)/N*100):0;
+ $('revTop').innerHTML='<div class="rvsum"><div><b>'+pct+'%</b><small>'+(OK+KO)+' de '+N+' revisados</small></div><div class="rvbig"><i style="width:'+pct+'%"></i></div><div class="rvst"><span class="okc">✓ '+OK+' correctos</span><span class="koc">⚠ '+KO+' incidencias</span><span>Revisión del '+fmtD(REV.date)+'</span></div></div>';
+ $('revList').innerHTML=parts;
+ $('revEnd').hidden=OK+KO===0;
+ if(window.G3D&&G3D.mark)Object.keys(ARM).forEach(k=>{const c=revCount(k);G3D.mark(k,c.ok+c.ko===c.n?(c.ko?'ko':'ok'):'')})}
+function revLoad0(){if(REV.date!==today()){revLoad();revSave()}}
+const fmtD=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+function revText(){let t='BUP-1 · Revisión diaria '+fmtD(REV.date)+'\n';let N=0,OK=0;const inc=[],pend=[];INV_ORDER.forEach(k=>{const c=revCount(k);N+=c.n;OK+=c.ok;INV[k].s.forEach((x,i)=>x[1].forEach((y,j)=>{const id=iid(k,i,j);if(REV.st[id]==='ko')inc.push('• '+INV[k].n+': '+y+(REV.nt[id]?' → '+REV.nt[id]:''))}));if(c.ok+c.ko<c.n)pend.push(INV[k].n+' ('+(c.n-c.ok-c.ko)+')')});
+ t+='Correcto: '+OK+' de '+N+'\n';t+=inc.length?'\nIncidencias:\n'+inc.join('\n')+'\n':'\nSin incidencias.\n';if(pend.length)t+='\nSin revisar: '+pend.join(', ')+'\n';return t}
+$('revList').addEventListener('click',e=>{const h=e.target.closest('[data-rvh]');if(h){revOpen=revOpen===h.dataset.rvh?null:h.dataset.rvh;revRender();if(revOpen)$('rva_'+revOpen).scrollIntoView({block:'start',behavior:'smooth'});return}
+ const it=e.target.closest('[data-ri]');if(it){const id=it.dataset.ri;REV.st[id]=REV.st[id]==='ok'?'':'ok';if(!REV.st[id])delete REV.st[id];revSave();revRender();return}
+ const x=e.target.closest('[data-rx]');if(x){const id=x.dataset.rx;if(REV.st[id]==='ko'){delete REV.st[id];delete REV.nt[id]}else REV.st[id]='ko';revSave();revRender();const inp=document.querySelector('[data-rn="'+id+'"]');if(inp)inp.focus();return}
+ const al=e.target.closest('[data-rall]');if(al){const k=al.dataset.rall;INV[k].s.forEach((s2,i)=>s2[1].forEach((y,j)=>{const id=iid(k,i,j);if(REV.st[id]!=='ko')REV.st[id]='ok'}));revSave();const idx=INV_ORDER.indexOf(k),nx=INV_ORDER.slice(idx+1).find(q=>{const c=revCount(q);return c.ok+c.ko<c.n});revOpen=nx||null;revRender();toast(INV[k].n+' revisado');if(nx)setTimeout(()=>$('rva_'+nx).scrollIntoView({block:'start',behavior:'smooth'}),60)}});
+$('revList').addEventListener('input',e=>{const n=e.target.closest('[data-rn]');if(n){REV.nt[n.dataset.rn]=n.value;revSave()}});
+$('revCopy').addEventListener('click',async()=>{const t=revText();try{if(navigator.share){await navigator.share({title:'Revisión BUP-1',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resumen copiado: pégalo en el grupo')}catch(e){$('revOut').hidden=false;$('revOut').value=t;$('revOut').select()}});
+$('revReset').addEventListener('click',()=>{if(!confirm('¿Borrar la revisión de hoy y empezar de nuevo?'))return;REV={date:today(),st:{},nt:{},prev:REV.prev};revSave();revOpen=null;revRender()});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rev]');if(r){revOpen=r.dataset.rev;closeSheet();showTab('vrev');revRender();setTimeout(()=>{const el=$('rva_'+revOpen);if(el)el.scrollIntoView({block:'start'})},50)}});
 
 /* chips */
 $('galT').innerHTML=gal([['ext_izq','Lateral izquierdo'],['izq','Izquierdo abierto'],['ext_der','Lateral derecho'],['der','Derecho abierto'],['trasera','Trasera'],['B','Bomba']]);
@@ -695,7 +808,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
 
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:36;const a=w/h;fitK=a<.8?1.3:a<1.2?1.12:1;cam.updateProjectionMatrix()}
  addEventListener('resize',resize);
- window.G3D={open,close,resize,swing:k=>{const a=A[k];if(!a||!a.swing)return false;if(a.to<.5)open(k,true);a.swing.to=a.swing.to>.5?0:1;if(a.swing.to)flyTo(new THREE.Vector3(a.ctr.x+3.5,a.ctr.y+.4,a.ctr.z-4.6),new THREE.Vector3(a.ctr.x-.45,a.ctr.y-.2,a.ctr.z-.5),900);return a.swing.to>.5},focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};
+ window.G3D={mark:(k,v)=>{if(A[k]){A[k].tag.classList.toggle('rv-ok',v==='ok');A[k].tag.classList.toggle('rv-ko',v==='ko')}},open,close,resize,swing:k=>{const a=A[k];if(!a||!a.swing)return false;if(a.to<.5)open(k,true);a.swing.to=a.swing.to>.5?0:1;if(a.swing.to)flyTo(new THREE.Vector3(a.ctr.x+3.5,a.ctr.y+.4,a.ctr.z-4.6),new THREE.Vector3(a.ctr.x-.45,a.ctr.y-.2,a.ctr.z-.5),900);return a.swing.to>.5},focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};
  resize();{const t=new THREE.Vector3(...VIEWS.iso[1]);cam.position.copy(fitPos(new THREE.Vector3(...VIEWS.iso[0]),t));ctl.target.copy(t)}$('loading').remove();
 
  const tmp=new THREE.Vector3(),toCam=new THREE.Vector3();let last=performance.now();
@@ -1028,8 +1141,8 @@ const DOT=['Extintores: polvo ABC 9 kg, CO₂ 5 kg e hídrico 9 l','4 mangotes d
 $('dotList').innerHTML=DOT.map(x=>'<li>'+esc(x)+'</li>').join('');
 
 /* arranque */
-ui();
-{const h=location.hash.slice(1);if(['vpan','vman','vfic'].includes(h))showTab(h)}
+ui();revRender();
+{const h=location.hash.slice(1);if(['vpan','vman','vrev','vfic'].includes(h))showTab(h)}
 </script>
 </body>
 </html>
