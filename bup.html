@@ -68,6 +68,17 @@ section[hidden]{display:none!important}
 .rng{display:flex;align-items:center;gap:10px;margin-top:12px}
 .rng input{flex:1;accent-color:#d7261e}
 .rng output{font:800 24px/1 "Barlow Condensed",Barlow,sans-serif;min-width:84px;text-align:right}
+.gal{display:flex;gap:8px;overflow-x:auto;margin:4px 0 6px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.gal button{flex:none;border:0;padding:0;background:none;border-radius:12px;overflow:hidden;position:relative;scroll-snap-align:start}
+.gal img{display:block;height:170px;width:auto;max-width:none;background:#ddd}
+.gal span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.lb{position:fixed;inset:0;z-index:90;background:#000}
+.lb[hidden]{display:none}
+.lbs{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;-webkit-overflow-scrolling:touch}
+.lbs img{max-width:100%;max-height:100%;cursor:zoom-in}
+.lbs.z{display:block}.lbs.z img{max-width:none;max-height:none;width:240%;cursor:zoom-out}
+.lbx{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1}
+.lbh{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#ccc;font-size:13px;margin:0;pointer-events:none}
 .toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-160%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 /* cuadro de la bomba */
@@ -239,6 +250,7 @@ details.dot li{break-inside:avoid;margin:2px 0}
   </div>
   <p class="hintline">Gira con un dedo · acerca con dos · toca un número o una persiana para abrirla</p>
   <div class="chips" id="chips"></div>
+  <h3 style="margin:16px 0 6px;font-size:20px">Fotos reales</h3><div id="galT"></div>
   <p class="note">Armarios rotulados como en el camión: A1, A3 y A5 en el lado izquierdo (conductor) y A2, A4 y A6 en el derecho, de delante hacia atrás. El trasero es el de la bomba.</p>
  </section>
 
@@ -274,6 +286,7 @@ details.dot li{break-inside:avoid;margin:2px 0}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shT"><div class="grab"></div><button class="shx" id="shX" aria-label="Cerrar">×</button><div id="shBody"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" hidden><div class="lbs" id="lbs"><img id="lbi" alt=""></div><button class="lbx" id="lbx" aria-label="Cerrar foto">×</button><p class="lbh">Toca la foto para acercar</p></div>
 
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
@@ -312,9 +325,15 @@ let sheetOn=null;
 function openSheet(html,key,mini){const sh=$('sheet');$('shBody').innerHTML=html;sh.classList.toggle('mini',!!mini);sh.classList.add('open');sheetOn=key||'x';sh.scrollTop=0;requestAnimationFrame(()=>{document.body.style.paddingBottom=sh.offsetHeight+'px'})}
 function closeSheet(silent){if(!sheetOn)return;const k=sheetOn;sheetOn=null;$('sheet').classList.remove('open');document.body.style.paddingBottom='';if(!silent&&window.G3D&&ARM[k]&&!G3D.allOpen)G3D.close(k)}
 $('shX').addEventListener('click',()=>closeSheet());
+function showPh(f){$('lbi').src='img/bup/f_'+f+'.jpg';$('lb').hidden=false;$('lbs').classList.remove('z');$('lbs').scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){showPh(b.dataset.ph)}});
+$('lbx').addEventListener('click',()=>{$('lb').hidden=true});
+$('lbs').addEventListener('click',e=>{const z=$('lbs'),on=!z.classList.contains('z');const r=z.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;z.classList.toggle('z',on);if(on)requestAnimationFrame(()=>{z.scrollLeft=fx*z.scrollWidth-r.width/2;z.scrollTop=fy*z.scrollHeight-r.height/2})});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
-function armHtml(k){const a=ARM[k];let h='<h2 id="shT">'+esc(a.name)+'</h2><p class="sub">'+esc(a.pos)+'</p>';
+const PH={G1:[['A1','Panel cerrado'],['A1g','Panel girado']],G2:[['A2','A2']],G3:[['A3','A3']],G4:[['A4','A4']],G5:[['A5','A5']],G6:[['A6','A6']],G7:[['B','Armario de la bomba'],['Bp','Panel LCS'],['Bm','Manómetros y pomos']]};
+const gal=l=>'<div class="gal">'+l.map(x=>'<button data-ph="'+x[0]+'" aria-label="Ver foto: '+esc(x[1])+'"><img src="img/bup/f_'+x[0]+'.jpg" alt="'+esc(x[1])+'" loading="lazy"><span>'+esc(x[1])+'</span></button>').join('')+'</div>';
+function armHtml(k){const a=ARM[k];let h='<h2 id="shT">'+esc(a.name)+'</h2><p class="sub">'+esc(a.pos)+'</p>'+(PH[k]?gal(PH[k]):'');
  if(a.fixed.length)h+='<h3>Equipado de fábrica</h3><ul>'+a.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  if(k==='G7')h+='<button class="btn" data-goto="vpan">Ver el cuadro de mandos de la bomba ›</button><h3>Salidas (dentro del armario)</h3><ul><li>Baja presión con tapa verde y volante de husillo: dos grandes arriba, a los lados, y una más pequeña abajo a la izquierda</li><li>Abajo a la derecha, «salida con espuma»: una con tapa verde y aro amarillo y otra con tapa amarilla</li><li>Abajo a la izquierda, dos pequeñas de tapa violeta: salidas de alta presión</li><li>En el centro, la boca de bronce de la aspiración exterior (Storz A)</li></ul><h3>Debajo de la persiana, por fuera</h3><ul><li>Izquierda: dos racores con tapa azul</li><li>Centro: cabrestante WARN ZEON y dos grilletes amarillos</li><li>Derecha: llaves amarillas de aspiración y limpieza de espuma, llenado y vaciado de espuma y vaciado de tanque</li></ul>';
  if(a.front){const L=x=>'<ul>'+x.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>';h+='<button class="btn" data-swing="'+k+'">↻ Girar el panel de herramientas</button><h3>Panel giratorio · cara exterior</h3>'+L(a.front)+'<h3>Panel giratorio · cara interior</h3>'+L(a.back)+'<h3>Al fondo del armario</h3>'+L(a.wall)+'<h3>Cofre bajo</h3>'+L(a.low)}
@@ -325,6 +344,7 @@ function extraHtml(k){const e=EXTRA[k];return '<h2 id="shT">'+esc(e.name)+'</h2>
 $('shBody').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){closeSheet();showTab(g.dataset.goto)}const w=e.target.closest('[data-swing]');if(w&&window.G3D){const on=G3D.swing(w.dataset.swing);w.textContent=on?'↺ Volver a meter el panel':'↻ Girar el panel de herramientas'}});
 
 /* chips */
+$('galT').innerHTML=gal([['ext_izq','Lateral izquierdo'],['izq','Izquierdo abierto'],['ext_der','Lateral derecho'],['der','Derecho abierto'],['trasera','Trasera'],['B','Bomba']]);
 $('chips').innerHTML=Object.keys(ARM).map(k=>'<button data-arm="'+k+'" class="'+(k==='G7'?'t7':'')+'"><b>'+(k==='G7'?'B':ARM[k].tag)+'</b>'+(k==='G7'?'Bomba':ARM[k].side==='L'?'Izq.':'Der.')+'</button>').join('')+['cab','mast','lad','box'].map(k=>'<button data-ex="'+k+'" class="ex"><b>·</b>'+EXTRA[k].name+'</button>').join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.arm)pick(b.dataset.arm);else pick(b.dataset.ex);document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})});
 function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,true)}else if(EXTRA[k]){openSheet(extraHtml(k),k);if(window.G3D)G3D.focus(k)}}
@@ -557,14 +577,14 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
   const a={k,sh,ins:[inU],o:0,to:0,ctr:new THREE.Vector3(cx,cyU,s*1.25),nrm:new THREE.Vector3(0,0,s),flap:null};
   let lowG=null;
   if(i!==1){/* cofre bajo con escalón abatible */
-   const hL=YPS-YB-.06,cyL=YB+.02+hL/2;const inL=interior(cx,cyL,zf,w,hL,.5,ry);a.ins.push(inL);lowG=inL.g;
+   const hL=YPS-YB-.06,cyL=YB+.02+hL/2;const inL=interior(cx,cyL,zf,w,hL,.5,ry);a.ins.push(inL);lowG=new THREE.Group();inL.g.add(lowG);a.lowP={g:inL.g,cg:lowG,w,h:hL};
    const pv=new THREE.Group();pv.position.set(cx,YB+.02,s*1.23);truck.add(pv);
    const fl=new THREE.Mesh(new THREE.BoxGeometry(w,hL,.04),red);fl.position.set(0,hL/2,0);pv.add(fl);
    const dc=decal(w,hL,i===2?battR:battF,0,hL/2,s*.0215,ry,pv,k);
    const ck=new THREE.Mesh(new THREE.BoxGeometry(w-.06,hL-.06,.01),M(0xbfc3c8,{metalness:.7,roughness:.5}));ck.position.set(0,hL/2,-s*.021);pv.add(ck);
    fl.userData.k=k;hits.push(fl);a.flap={pv,s};
   }else{/* paso de rueda: el panel se abate como escalón */
-   const lowI=interior(cx,1.29,zf,w,.3,.5,ry);a.ins.push(lowI);lowG=lowI.g;
+   const lowI=interior(cx,1.29,zf,w,.3,.5,ry);a.ins.push(lowI);lowG=new THREE.Group();lowI.g.add(lowG);a.lowP={g:lowI.g,cg:lowG,w,h:.3};
    const r=.7,top=YPM-.06-YB,x0=-w/2,x1=w/2,ax=AXR-cx,ang=Math.asin(.11/r);
    const sp=new THREE.Shape();sp.moveTo(x0,0);sp.lineTo(x0,top);sp.lineTo(x1,top);sp.lineTo(x1,0);sp.lineTo(ax+r*Math.cos(ang),0);sp.absarc(ax,.11,r,-ang,Math.PI+ang,false);sp.lineTo(x0,0);
    const at=tex(512,340,(c,W,H)=>{c.fillStyle=RED;c.fillRect(0,0,W,H);const X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-y/top*H;c.strokeStyle=FLU;c.lineWidth=(.13/top)*H;c.beginPath();c.arc(X(ax),Y(.11),(r+.06)/(x1-x0)*W,Math.PI*1.05,Math.PI*1.95);c.stroke();c.fillStyle=FLU;c.fillRect(0,Y(top-.02),W,(.1/top)*H);c.fillRect(0,0,(.16/(x1-x0))*W,H);c.fillRect(W-(.16/(x1-x0))*W,0,(.16/(x1-x0))*W,H)});
@@ -575,7 +595,8 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
    const ins=new THREE.Mesh(new THREE.ShapeGeometry(sp),M(0xbfc3c8,{metalness:.7,roughness:.5,side:THREE.DoubleSide}));ins.position.z=-s*.022;pv.add(ins);
    a.flap={pv,s};
   }
-  const ex=fillArm(k,inU.g,w,lowG);if(ex&&ex.swing)a.swing={g:ex.swing,o:0,to:0};
+  const cg=new THREE.Group();inU.g.add(cg);a.upP={g:inU.g,cg,w,h:hU};
+  const ex=fillArm(k,cg,w,lowG);if(ex&&ex.swing)a.swing={g:ex.swing,o:0,to:0};
   A[k]=a});});
  /* armario trasero: bomba (según las fotos) */
  (function(){const k='G7',w=1.12,hU=YR1-YR0,cyU=(YR0+YR1)/2,d=.82;
@@ -606,7 +627,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
   outl(-.44,-.32,.07,greenM);outl(.44,-.32,.07,greenM);outl(-.3,-.5,.055,greenM);outl(.22,-.5,.055,M(0x93b52d));outl(.38,-.53,.05,yel);
   [[-.5,-.56],[-.4,-.56]].forEach(p=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.06,12),M(0x9a6fe0));o.rotation.x=Math.PI/2;o.position.set(p[0],p[1],-.2);g.add(o)});
   const sh=makeShutter(k,w,hU-.02,BX1-.012,cyU,0,-Math.PI/2,7,{crest:[.78,-.56],rear:1});
-  A[k]={k,sh,ins:[inU],o:0,to:0,ctr:new THREE.Vector3(BX1,cyU,0),nrm:new THREE.Vector3(-1,0,0),flap:null};
+  A[k]={k,sh,ins:[inU],o:0,to:0,ctr:new THREE.Vector3(BX1,cyU,0),nrm:new THREE.Vector3(-1,0,0),flap:null,upP:{g,w,h:hU,list:g.children.slice(7)}};
  })();
  /* trasera exterior */
  const rcL=rearChev(1),rcR=rearChev(-1);
@@ -659,9 +680,17 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
  document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>{const v=VIEWS[b.dataset.cam],t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}));
  function focusArm(k){const a=A[k];const p=a.ctr.clone().add(a.nrm.clone().multiplyScalar((k==='G7'?3.6:4.0)*(fitK>1.2?1.25:1)));p.y+=.5;if(k!=='G7'){p.x+=.6;p.add(a.nrm.clone().multiplyScalar(.6))}else p.z+=.9;const t=a.ctr.clone();t.y-=.1;if(k==='G7'){t.x+=.3;t.y+=.3;p.y+=.4}flyTo(p,t,850)}
  const EXF={cab:[[6.8,2.8,-5.4],[2.2,1.9,0]],lad:[[-5.5,7,-6],[-1.4,3,0]],box:[[-5.5,7,6],[-1.4,3,0]],mast:[[-7.5,5.5,3.5],[-3,3,0]]};
- function open(k,focus){Object.keys(A).forEach(j=>{if(j!==k&&!allOpen)A[j].to=0});A[k].to=1;A[k].tag.classList.add('on');if(focus)focusArm(k)}
+ const TL=new THREE.TextureLoader();
+ function photoPlane(par,file,w,h,x,y,z,ry,k,done){TL.load('img/bup/t_'+file+'.jpg',t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.ph=1;par.add(m);if(k){m.userData.k=k;hits.push(m)}if(done)done()})}
+ function loadPhotos(a){if(a.phl)return;a.phl=1;const k=a.k,tag=ARM[k].tag;
+  if(k==='G7'){const u=a.upP;photoPlane(u.g,'Bu',u.w,u.h,0,0,-.12,0,'panel',()=>u.list.forEach(c=>c.visible=false));return}
+  if(k==='G1'){const u=a.upP,pg=a.swing.g;photoPlane(pg,'A1p',.95,1.15,-.475,.12,.013,0,k,()=>{pg.children.forEach((c,i)=>{if(i>0&&!c.userData.ph)c.visible=false});u.cg.children.forEach(c=>{if(c!==pg)c.visible=false})});
+   photoPlane(pg,'A1b',.95,1.15,-.475,.12,-.013,Math.PI,null);photoPlane(u.g,'A1w',u.w*.62,u.h*.92,-u.w*.18,-.02,-.53,0,null)}
+  else{const u=a.upP;photoPlane(u.g,tag+'u',u.w,u.h,0,0,-.09,0,k,()=>u.cg.visible=false)}
+  if(a.lowP){const l=a.lowP;photoPlane(l.g,tag+'l',l.w,l.h,0,0,-.07,0,k,()=>l.cg.visible=false)}}
+ function open(k,focus){loadPhotos(A[k]);Object.keys(A).forEach(j=>{if(j!==k&&!allOpen)A[j].to=0});A[k].to=1;A[k].tag.classList.add('on');if(focus)focusArm(k)}
  function close(k){A[k].to=0}
- function setAll(v){allOpen=v;Object.values(A).forEach(a=>a.to=v?1:0);$('allBtn').textContent=v?'Cerrar todo':'Abrir todo';if(!v)closeSheet(true)}
+ function setAll(v){allOpen=v;if(v)Object.values(A).forEach(loadPhotos);Object.values(A).forEach(a=>a.to=v?1:0);$('allBtn').textContent=v?'Cerrar todo':'Abrir todo';if(!v)closeSheet(true)}
  $('allBtn').addEventListener('click',()=>setAll(!allOpen));
 
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:36;const a=w/h;fitK=a<.8?1.3:a<1.2?1.12:1;cam.updateProjectionMatrix()}
