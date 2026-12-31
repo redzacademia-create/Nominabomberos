@@ -410,7 +410,9 @@ button.pri svg{width:18px;height:18px}
 .htx small{display:block;font-size:14px;opacity:.85;margin-top:4px}
 .harr{font-size:30px;opacity:.7;flex:none}
 body[data-tab=saved] .mes,body[data-sec=home] .mes,body[data-sec=cuad] .mes,body[data-sec=reten] .mes,body[data-sec=esc] .mes,body[data-sec=red] .mes #prev,body[data-sec=red] .mes #next{display:none}
-#cuadW,#escW{margin-top:6px}
+#cuadW,#escW,#bupW{margin-top:6px}
+#bupF{display:block;width:100%;height:calc(100vh - 120px);height:calc(100dvh - 120px);min-height:560px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.hbig.hv2{background:linear-gradient(135deg,#1d2433,#3a4660)}
 #escF{display:block;width:100%;height:calc(100vh - 120px);height:calc(100dvh - 120px);min-height:560px;border:0;border-radius:18px;background:#121212;box-shadow:var(--shadow)}
 .hbig.h4{background:linear-gradient(135deg,#1d2433,#c8141c);box-shadow:0 10px 28px rgba(160,20,20,.28)}
 #cuadF{display:block;width:100%;height:calc(100vh - 120px);min-height:560px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
@@ -461,6 +463,7 @@ html.locked,html.locked body{overflow:hidden}
 <main id="app"></main>
 <div id="cuadW" hidden><iframe id="cuadF" title="Cuadrante de guardias y localizaciones"></iframe></div>
 <div id="escW" hidden><iframe id="escF" title="Plantillas de las autoescalas AEA 1 y AEA 2"></iframe></div>
+<div id="bupW" hidden><iframe id="bupF" title="BUP-1 en 3D: armarios y cuadro de la bomba"></iframe></div>
 </div>
 <script id="engine">
 var NAMES={1:"SUELDO BASE",2:"ANTIGÜEDAD",3:"COMPLEMENTO DE DESTINO",4:"COMPLEMENTO ESPECÍFICO (T)",74:"ESPECÍFICO (FESTIVIDAD)",75:"ESPECÍFICO (ROTACIÓN 1)",76:"ESPECÍFICO (NOCTURNIDAD)",85:"ESPECÍFICO (JDA. SÁBADOS)",179:"ESPECÍFICO (ROTACIÓN 2)",180:"ESPECÍFICO (ROTACIÓN 3)",212:"GRATIFICACION VARIABLE E.",310:"EXTRAORDINARIA DICIEMBRE",327:"PRODUCT. VARIABLE 2ª SEMESTRE",336:"PRODUCT. FIJA 2º SEMESTRE",341:"ESPECÍFICO ADICIONAL DICIEMBRE",3550:"LOCALIZACIÓN BOMBEROS",
@@ -972,25 +975,30 @@ function savedView(){if(svOpen){var o=savedOne(svOpen);if(o)return o}
   if(!ks.length)return '<section class="card empty">'+STK.stack+'<h2 style="margin-top:8px">Guardadas</h2><p class="hint">Aún no hay nóminas guardadas.</p></section>';
   return realYearsHtml()+'<section class="card"><h2>Nóminas guardadas</h2><p class="hint">Pulsa <b class="pdfr">PDF</b> para subir la nómina real de cada mes. Con las que subas se calculan los totales del año.</p><div class="list">'+ks.map(function(k){var s=S.saved[k],up=hasSlip(k);return '<div class="row svr"><div class="lb"><b style="text-transform:capitalize">'+lbl(k)+'</b><small>Guardada el '+new Date(s.guardada).toLocaleDateString("es-ES")+'</small><small class="'+(up?'upok':'upno')+'">'+(up?'✓ Nómina real subida':'Sin nómina real')+'</small></div><div class="amt">Bruto '+fmt(s.total)+'<br><b>Líquido '+fmt(s.net)+'</b></div>'+(up?svDiff(k,s):'')+'<div class="svb"><button data-open="'+k+'">Ver</button><button class="pdfb'+(up?' done':'')+'" data-svpdf="'+k+'" aria-label="Subir PDF de la nómina real de '+lbl(k)+'">PDF'+(up?' <span aria-hidden="true">✓</span>':'')+'</button><button class="ghost" data-delsv="'+k+'">Borrar</button></div></div>'}).join("")+'</div><input type="file" id="svpdf" accept="application/pdf,.pdf" hidden><p class="note" id="svmsg" aria-live="polite"></p></section>';
 }
-var SECT={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuad",reten:"reten",esc:"esc",home:"home"};
+var SECT={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuad",reten:"reten",esc:"esc",bup:"bup",veh:"veh",home:"home"};
 function homeView(){var it=[["nomina","Nómina","Calcula y guarda tu nómina, calendario personal y ajustes.",'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
  ["red","RED","Horas extra de guardias de red por bombero y por mes.",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
  ["cuad","Cuadrante","Quién está de guardia y quién localizado cada día.",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>'],
  ["reten","Retén diario","Sube la foto del tablón y mira la alineación de día y de noche.",'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="13" r="2.5"/><path d="M3 21c0-3 2-5 4-5s4 2 4 5M13 21c0-3 2-5 4-5s4 2 4 5"/>'],
- ["esc","Plantillas ESCALAS","AEA 1 y AEA 2: plantilla de trabajo en 3D, ¿llego al rescate?",'<path d="M3 20h18"/><path d="M5 17l13-13"/><path d="M8 18l12-12"/><path d="M7 13l3 3M10 10l3 3M13 7l3 3"/><rect x="16" y="2" width="5" height="4" rx="1"/>']];
+ ["veh","Vehículos","AEA-1, AEA-2 y BUP-1 en 3D: plantillas, armarios y bomba.",'<path d="M2 17V7h11v10"/><path d="M13 10h4.5l3.5 4v3h-8"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M4 10h3M4 13h6"/>']];
  return '<section class="home"><div class="warnb" role="note"><span class="wic" aria-hidden="true">!</span><div><b>¡Atención!</b><p>¡Toda la información de esta app es meramente informativa y no tiene carácter oficial!</p></div></div><p class="hhint">¿Qué quieres ver?</p>'+it.map(function(x,i){return '<button class="hbig h'+i+'" data-go="'+x[0]+'"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span><span class="htx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="harr" aria-hidden="true">›</span></button>'}).join('')+'</section>'}
-var HASH={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuadrante",reten:"reten",esc:"escalas",home:""};
+var HASH={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuadrante",reten:"reten",esc:"escalas",bup:"bup1",veh:"vehiculos",home:""};
+function vehView(){var v=[["aea1","AEA-1","Autoescala Magirus 32L AT · plantilla de trabajo en 3D","h4"],["aea2","AEA-2","Autoescala Magirus DLA K 37 · plantilla de trabajo en 3D","hv2"],["bup1","BUP-1","Autobomba Rosenbauer · armarios en 3D y cuadro de la bomba","h2"]];
+ return '<section class="home"><p class="hhint">Vehículos del parque</p>'+v.map(function(x){return '<button class="hbig '+x[3]+'" data-veh="'+x[0]+'"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(x[0]==="bup1"?'<path d="M2 17V8h12v9"/><path d="M14 10h4l3 4v3h-7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M4 11h8M4 14h8M8 8v9"/>':'<path d="M2 17V11h12v6"/><path d="M14 13h4l3 3v1h-7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M4 10L18 3M6 11l13-6.5"/>')+'</svg></span><span class="htx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="harr" aria-hidden="true">›</span></button>'}).join("")+'</section>'}
+function openVeh(v){if(v==="bup1"){go("bup");return}var f=$("escF"),u="escalas.html#"+v;try{if(f.getAttribute("src")&&f.contentWindow&&f.contentWindow.location.pathname.indexOf("escalas")>=0){f.contentWindow.location.hash=v}else f.setAttribute("src",u)}catch(e){f.setAttribute("src",u)}go("esc")}
 function go(t){tab=t;svOpen=null;try{var h=HASH[t];if(("#"+h)!==location.hash&&!(h===""&&!location.hash))history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}render();window.scrollTo(0,0)}
 function render(){
   var sec=SECT[tab]||"nomina";document.body.dataset.sec=sec;
   $("homeBtn").hidden=sec==="home";$("tabs").hidden=sec!=="nomina";
-  var cw=$("cuadW");cw.hidden=sec!=="cuad";$("escW").hidden=sec!=="esc";$("app").hidden=sec==="cuad"||sec==="esc";
+  var cw=$("cuadW");cw.hidden=sec!=="cuad";$("escW").hidden=sec!=="esc";$("bupW").hidden=sec!=="bup";$("app").hidden=sec==="cuad"||sec==="esc"||sec==="bup";
   if(sec==="cuad"&&!$("cuadF").getAttribute("src"))$("cuadF").setAttribute("src","cuadrante.html");
   if(sec==="esc"&&!$("escF").getAttribute("src"))$("escF").setAttribute("src","escalas.html");
+  if(sec==="bup"&&!$("bupF").getAttribute("src"))$("bupF").setAttribute("src","bup.html");
   $("mesLbl").textContent=lbl(ym);
   document.body.dataset.tab=tab;["prev","mesLbl","next"].forEach(function(i){$(i).hidden=sec!=="nomina"||tab==="cal"||tab==="saved"||tab==="cfg"});var yh=$("ytHead");if(sec==="nomina"&&tab==="cfg"){yh.innerHTML=yearTabs();yh.hidden=false}else{yh.hidden=true;yh.innerHTML=""}
   if(sec==="home"){$("app").innerHTML=homeView();return}
-  if(sec==="cuad"||sec==="esc")return;
+  if(sec==="veh"){$("app").innerHTML=vehView();return}
+  if(sec==="cuad"||sec==="esc"||sec==="bup")return;
   if(sec==="reten"){$("app").innerHTML='<div id="retenRoot"></div>';if(window.RETEN)RETEN.mount($("retenRoot"));else $("retenRoot").innerHTML='<section class="card"><p class="hint">Cargando…</p></section>';return}
   document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===tab)});
   $("app").innerHTML=tab==="nomina"?nominaView():tab==="cal"?calView():tab==="cfg"?cfgView():tab==="red"?redView():savedView();
@@ -1071,8 +1079,9 @@ document.addEventListener("input",function(e){var q={rep_i:"ini",rep_c:"c",rep_f
   if(e.target.id!=="realnet")return;realOf().net=e.target.value;persist();var d=$("realdiff");if(d)d.innerHTML=realDiff()});
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;go(b.dataset.t)});
 $("homeBtn").addEventListener("click",function(){go("home")});
-$("app").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
-function fromHash(){var h=(location.hash||"").slice(1);return h==="nomina"?"nomina":h==="red"?"red":h==="cuadrante"?"cuad":h==="reten"?"reten":h==="escalas"?"esc":"home"}
+$("app").addEventListener("click",function(e){var v=e.target.closest("[data-veh]");if(v){openVeh(v.dataset.veh);return}var b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+window.addEventListener("message",function(e){if(e.data==="nav:veh"&&e.origin===location.origin)go("veh")});
+function fromHash(){var h=(location.hash||"").slice(1);return h==="nomina"?"nomina":h==="red"?"red":h==="cuadrante"?"cuad":h==="reten"?"reten":h==="escalas"?"esc":h==="bup1"?"bup":h==="vehiculos"?"veh":"home"}
 window.addEventListener("hashchange",function(){var t=fromHash();if(SECT[t]!==SECT[tab])go(t)});
 tab=fromHash();
 $("prev").addEventListener("click",function(){ym=prevYM(ym);calM=ym;render()});

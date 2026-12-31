@@ -87,7 +87,7 @@ td.hl{background:color-mix(in srgb,var(--red) 18%,transparent);font-weight:700}
 .msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--yel) 18%,transparent);font-size:14px}
 </style>
 <div id="calc" hidden>
- <div class="top"><button id="back" aria-label="Elegir otro vehículo">‹ Escalas</button><div><h1 id="vName">AEA-1</h1><small id="vModel"></small></div></div>
+ <div class="top"><button id="back" aria-label="Volver a vehículos">‹ Vehículos</button><div><h1 id="vName">AEA-1</h1><small id="vModel"></small></div></div>
  <nav id="tabsBar" role="tablist" aria-label="Secciones">
   <button role="tab" data-tab="plant" aria-selected="true">Plantilla</button>
   <button role="tab" data-tab="emer" aria-selected="false" class="tEm">Emergencia</button>
@@ -655,7 +655,7 @@ function openVeh(k){
 }
 function openPick(){$('calc').hidden=true;$('pick').hidden=false;history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)}
 document.querySelectorAll('.veh').forEach(b=>b.addEventListener('click',()=>openVeh(b.dataset.v)));
-$('back').addEventListener('click',openPick);
+$('back').addEventListener('click',()=>{if(window.parent!==window){try{parent.postMessage('nav:veh',location.origin)}catch(e){}return}openPick()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VEH[h]){if(h!==VK||$('calc').hidden)openVeh(h)}else openPick()});
 {const h=location.hash.slice(1);if(VEH[h])openVeh(h)}
 }

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BUP-1 · Autobomba urbana pesada</title>
+<meta name="claude:search" content="BUP-1 de Bomberos Cartagena en 3D: autobomba Rosenbauer TLF 3500-150-50 ET sobre Renault D16 4x4. Se gira el camión, se abren las persianas de los armarios y el armario trasero muestra la bomba NH35 con su cuadro de mandos LCS, cada mando explicado y un simulador con maniobras guiadas. Ficha técnica completa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#121212);--card:light-dark(#fff,#1d1d1d);--card2:light-dark(#f7f5f2,#242424);--ink:light-dark(#171615,#f2efea);--mut:light-dark(#6b6660,#a29d96);--line:light-dark(#e2ddd6,#2e2c2a);--red:#d7261e;--yel:#f5c400;--stage1:light-dark(#efece7,#262a30);--stage2:light-dark(#d9d4cc,#0f1113)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:820px;margin:0 auto;padding:0 12px 40px}
+/* cabecera */
+.top{display:flex;align-items:center;gap:12px;padding:12px 2px 8px}
+.back{flex:none;border:0;border-radius:99px;padding:8px 14px 8px 10px;background:#1d2433;color:#fff;font-weight:700}
+.top h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.top h1 span{color:var(--red)}
+.top small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:6px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;font-size:14.5px;color:var(--mut);white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff}
+section[hidden]{display:none!important}
+.note{margin:10px 0 0;color:var(--mut);font-size:13px;line-height:1.35}
+/* escena 3D */
+.stage{position:relative;margin-top:10px;height:min(64vh,560px);min-height:360px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,var(--stage1),var(--stage2));box-shadow:inset 0 0 0 1px var(--line)}
+#c3d{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:#d7261e;color:#fff;font:800 15px/26px "Barlow Condensed",sans-serif;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;padding:0}
+.tag.p7{background:#1d2433;width:auto;padding:0 10px;border-radius:99px;margin-left:-26px}
+.tag.on{background:#fff;color:#d7261e;border-color:#d7261e}
+.tag[hidden]{display:block;opacity:0;pointer-events:none;transform:scale(.6)}
+.views{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.views button{pointer-events:auto;border:0;border-radius:99px;padding:7px 12px;font-size:13.5px;font-weight:700;background:rgba(20,22,26,.72);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.views button.pri{background:#d7261e}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:600}
+.hintline{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mut);font-size:13px;margin:8px 0 0;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:14px;font-weight:600}
+.chips button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d7261e;color:#fff;font:800 13px/1 "Barlow Condensed",Barlow,sans-serif;margin-right:6px}
+.chips button.t7 b{background:#1d2433}
+.chips button.ex b{background:#6b6660}
+/* hoja inferior */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:52vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:8px 18px calc(22px + env(safe-area-inset-bottom));max-width:820px;margin:0 auto;overscroll-behavior:contain}
+.sheet.open{transform:none}
+.sheet.mini{max-height:38vh}
+.sheet.mini h2{font-size:23px}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 8px}
+.shx{position:absolute;right:10px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);font-size:22px;line-height:1}
+.sheet h2{font-size:28px;font-weight:800;padding-right:44px}
+.sheet .sub{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.sheet h3{font-size:18px;font-weight:700;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.sheet ul{margin:0;padding-left:20px}
+.sheet li{margin:3px 0}
+.pend{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:12px;color:var(--mut);font-size:14.5px}
+.pend i{font-style:normal;font-size:20px;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 16px;font-weight:700;background:#d7261e;color:#fff;margin-top:14px}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;color:#fff}
+.pill.green{background:#1f9d55}.pill.violet{background:#7b3fb6}.pill.yellow{background:#e5b400;color:#231c00}.pill.blue{background:#1f6fd1}.pill.red{background:#d7261e}.pill.grey{background:#5d6168}.pill.dark{background:#2a2d33}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.rng{display:flex;align-items:center;gap:10px;margin-top:12px}
+.rng input{flex:1;accent-color:#d7261e}
+.rng output{font:800 24px/1 "Barlow Condensed",Barlow,sans-serif;min-width:84px;text-align:right}
+.toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-160%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+/* cuadro de la bomba */
+.plate{margin-top:12px;border-radius:22px;padding:14px 12px 16px;background:linear-gradient(180deg,#3b3f45,#2a2d32 40%,#24272b);color:#eef0f2;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.28);position:relative}
+.plate::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px)}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 10px}
+.ptitle h2{font-size:22px;font-weight:800;letter-spacing:.02em}
+.ptitle small{color:#a9afb7;font-size:12px}
+.grp{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:10px 8px 12px;margin-top:10px;position:relative}
+.grp>h3{font:700 13px/1.1 Barlow;letter-spacing:.08em;text-transform:uppercase;color:#b9c0c8;margin:0 4px 8px;display:flex;align-items:center;gap:8px}
+.grp>h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:6px 14px}
+.gauge{border:0;background:none;padding:0;text-align:center;color:#dfe3e8}
+.gauge svg{width:100%;height:auto;display:block}
+.gauge span{display:block;font-size:11.5px;line-height:1.15;color:#aeb5bd;margin-top:2px}
+.lcsrow{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+.scrbox{background:#15171a;border-radius:14px;padding:8px;border:1px solid rgba(255,255,255,.08)}
+.scr{width:100%;border:0;padding:0;background:#0b1622;border-radius:8px;color:#d8ecff;font:600 13px/1.25 Barlow;text-align:left;overflow:hidden;aspect-ratio:4/3;max-height:260px;display:grid;grid-template-rows:auto 1fr auto;box-shadow:inset 0 0 0 1px #24405e}
+.scr .sh{display:flex;justify-content:space-between;padding:6px 10px;background:#13304d;font-size:12px;color:#9cc6ef}
+.scr .sb{padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-content:center}
+.scr .big{grid-column:1/-1;display:flex;align-items:baseline;gap:6px;font:800 40px/1 "Barlow Condensed",Barlow,sans-serif;color:#fff}
+.scr .big small{font:600 15px Barlow;color:#9cc6ef}
+.scr .bar{height:9px;border-radius:5px;background:#1d3550;overflow:hidden;margin-top:3px}
+.scr .bar b{display:block;height:100%;background:#3aa0ff}
+.scr .bar.f b{background:#f5c400}
+.scr .lbl{font-size:11.5px;color:#8fb3d6}
+.scr .val{font:700 18px/1.1 "Barlow Condensed",Barlow,sans-serif;color:#fff}
+.scr .sf{display:flex;justify-content:space-between;padding:5px 10px;font-size:11.5px;color:#7f9fbf;border-top:1px solid #1c3653}
+.scr .alarm{color:#ff6b5e;font-weight:800}
+.keys{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.key{width:54px;height:40px;border-radius:10px;border:0;background:linear-gradient(#4a4f56,#33373c);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 #15171a;color:#e8eaed;display:grid;place-items:center}
+.key svg{width:20px;height:20px}
+.lamps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px;align-content:start}
+.lamp{border:0;background:#16181b;border-radius:10px;padding:6px 2px 4px;display:grid;justify-items:center;gap:2px;color:#5a5f66;font-size:10px;line-height:1.1}
+.lamp svg{width:24px;height:24px}
+.lamp.on{color:#ff4a3d;background:#2a1513;box-shadow:0 0 14px rgba(255,74,61,.35)}
+.lamp.amb.on{color:#ffb020;background:#2a2213;box-shadow:0 0 14px rgba(255,176,32,.3)}
+.ctls{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 8px;justify-items:center}
+.cw{display:grid;justify-items:center;gap:5px;text-align:center;width:100%}
+.cw label{font-size:11.5px;line-height:1.15;color:#c4cad1;max-width:92px}
+.ct{position:relative;width:62px;height:62px;border-radius:14px;border:0;background:linear-gradient(#2d3035,#1b1d20);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;transition:transform .08s}
+.ct:active{transform:translateY(2px) scale(.98)}
+.ct svg{width:34px;height:34px}
+.ct em{font:800 12.5px/1 "Barlow Condensed",Barlow,sans-serif;font-style:normal;letter-spacing:.04em}
+.ct.c-green{background:radial-gradient(circle at 40% 30%,#7bcf3a,#3f8f12 70%)}
+.ct.c-red{background:radial-gradient(circle at 40% 30%,#ff6b57,#c51a10 70%)}
+.ct.c-blue{background:radial-gradient(circle at 40% 30%,#5cc3f0,#1677b8 75%)}
+.ct.c-yellow{background:radial-gradient(circle at 40% 30%,#ffe14d,#e0ad00 75%);color:#1b1600}
+.ct.c-violet{background:radial-gradient(circle at 40% 30%,#a06ad8,#5b2a92 75%)}
+.ct.c-white{background:radial-gradient(circle at 40% 30%,#ffffff,#c9cdd2 75%);color:#16181b}
+.ct.c-grey{background:radial-gradient(circle at 40% 30%,#c3c7cc,#80868e 75%);color:#121416}
+.ct.round{border-radius:50%}
+.led{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#2a2d31;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+.led.g{background:#46ff6a;box-shadow:0 0 8px #46ff6a}
+.led.o{background:#ffa21a;box-shadow:0 0 8px #ffa21a}
+.led.r{background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+.led.b{animation:blink .6s steps(2,start) infinite;background:#46ff6a;box-shadow:0 0 8px #46ff6a}
+@keyframes blink{to{visibility:hidden}}
+.dialw{grid-column:span 2}
+.dial{position:relative;width:118px;height:118px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle,#111 0 52%,#26292d 53% 100%);box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.dial .ring{position:absolute;inset:0}
+.dial .ring i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#33373c}
+.dial .ring i.on{background:#e8f4ff;box-shadow:0 0 6px #bfe2ff}
+.dial.blue .ring i.on{background:#3aa0ff;box-shadow:0 0 6px #3aa0ff}
+.dial .cap{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#4a4e54,#1a1c1f 70%);display:grid;place-items:center;font:800 15px/1 "Barlow Condensed",Barlow,sans-serif;color:#e9edf1}
+.dial .cap small{display:block;font:600 10px Barlow;color:#9aa3ad}
+.dial.ok .cap{box-shadow:0 0 0 3px #e8f4ff}
+.dial.blue .cap{box-shadow:0 0 0 3px #3aa0ff}
+.dial.yel .ring i.on{background:#ffd21a;box-shadow:0 0 6px #ffd21a}
+.levers{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 8px;justify-items:center}
+.lev{position:relative;width:48px;height:76px;border:0;padding:0;background:none}
+.lev .slot{position:absolute;left:50%;top:6px;bottom:6px;width:12px;margin-left:-6px;border-radius:8px;background:#121315;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+.lev .knob{position:absolute;left:50%;width:44px;height:30px;margin-left:-22px;border-radius:9px;top:40px;transition:top .25s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 6px rgba(0,0,0,.5)}
+.lev .knob svg{width:22px;height:22px}
+.lev.up .knob{top:4px}
+.lev.k-green .knob{background:#3f9a1a}.lev.k-blue .knob{background:#1677b8}.lev.k-violet .knob{background:#6a35a5}.lev.k-grey .knob{background:#8a9098}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:12px;font-size:13px;color:#c9ced4}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.simbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+.simbar .btn{margin:0;padding:9px 14px;font-size:14px}
+.hl{outline:3px solid #ffd21a;outline-offset:4px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:rgba(255,210,26,.25)}}
+.guide{position:sticky;top:60px;z-index:6;margin-top:10px;background:#ffd21a;color:#1a1500;border-radius:16px;padding:10px 12px;box-shadow:0 10px 26px rgba(0,0,0,.25);display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.guide b{font:800 13px/1 Barlow;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+.guide p{margin:2px 0 0;font-weight:600;line-height:1.3}
+.guide .ga{display:flex;gap:6px}
+.guide button{border:0;border-radius:10px;padding:8px 10px;font-weight:700;background:#1a1500;color:#ffd21a}
+.guide button.x{background:rgba(0,0,0,.12);color:#1a1500}
+.guide[hidden]{display:none}
+/* maniobras y ficha */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px;margin-top:12px}
+.card h2{font-size:23px;font-weight:800}
+.card .lead{color:var(--mut);font-size:14px;margin:4px 0 0}
+.man{display:grid;gap:10px;margin-top:12px}
+.mi{border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden}
+.mi>button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:14px}
+.mi>button .n{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:800 18px "Barlow Condensed",Barlow,sans-serif;color:#fff;background:#d7261e}
+.mi>button b{display:block;font:700 19px/1.15 "Barlow Condensed",Barlow,sans-serif}
+.mi>button small{display:block;color:var(--mut);font-size:13.5px;line-height:1.25}
+.mi .body{padding:0 14px 14px}
+.mi[open-x] .body{display:block}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:7px 0 7px 36px;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font:800 13px "Barlow Condensed",Barlow,sans-serif}
+.steps li .tag2{display:inline-block;margin-left:4px}
+.warn{margin-top:10px;border-radius:14px;padding:10px 12px;background:light-dark(#fff3f2,#2a1716);border:1px solid light-dark(#f3c6c2,#5a2b28);font-size:14px;line-height:1.35}
+.warn b{color:#d7261e}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.fc h3{font-size:20px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.fc h3 i{width:10px;height:22px;border-radius:3px;background:#d7261e;display:inline-block}
+.fc .kv{font-size:14.5px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.big3 div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.big3 b{display:block;font:800 30px/1 "Barlow Condensed",Barlow,sans-serif;color:#d7261e}
+.big3 small{color:var(--mut);font-size:12.5px;line-height:1.2;display:block;margin-top:3px}
+details.dot{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+details.dot summary{font:700 19px "Barlow Condensed",Barlow,sans-serif;cursor:pointer}
+details.dot ul{columns:2 260px;column-gap:24px;margin:10px 0 0;padding-left:18px;font-size:14px}
+details.dot li{break-inside:avoid;margin:2px 0}
+.src{color:var(--mut);font-size:12.5px;margin-top:14px;line-height:1.35}
+.scrbox{max-width:420px;width:100%;justify-self:center}
+@media (min-width:700px){.lcsrow{grid-template-columns:1.25fr 1fr}.lamps{grid-template-columns:repeat(3,1fr);margin-top:0}.stage{height:min(66vh,620px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <button class="back" id="back" aria-label="Volver a vehículos">‹ Vehículos</button>
+  <div><h1>BUP<span>-1</span></h1><small>Autobomba urbana pesada · Rosenbauer TLF 3500-150-50 ET · Renault D16 4x4</small></div>
+ </div>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="v3d" aria-selected="true">Camión</button>
+  <button role="tab" data-tab="vpan" aria-selected="false">Bomba</button>
+  <button role="tab" data-tab="vman" aria-selected="false">Maniobras</button>
+  <button role="tab" data-tab="vfic" aria-selected="false">Ficha</button>
+ </nav>
+
+ <!-- ============ 3D ============ -->
+ <section id="v3d">
+  <div class="stage" id="stage">
+   <canvas id="c3d" aria-label="BUP-1 en 3D. Arrastra para girar, pellizca para acercar y toca una persiana para abrirla."></canvas>
+   <div id="tags"></div>
+   <div id="loading">Cargando el camión…</div>
+   <div class="views">
+    <button data-cam="iso">3/4</button><button data-cam="L">Izquierda</button><button data-cam="R">Derecha</button><button data-cam="B">Trasera</button><button id="allBtn" class="pri">Abrir todo</button>
+   </div>
+  </div>
+  <p class="hintline">Gira con un dedo · acerca con dos · toca un número o una persiana para abrirla</p>
+  <div class="chips" id="chips"></div>
+  <p class="note">Numeración de armarios según el manual de Rosenbauer: impares en el lado izquierdo (conductor), pares en el derecho, de delante hacia atrás; el 7 es el trasero, el de la bomba.</p>
+ </section>
+
+ <!-- ============ CUADRO DE LA BOMBA ============ -->
+ <section id="vpan" hidden>
+  <div class="guide" id="guide" hidden><div><b id="gStep">Paso</b><p id="gTxt"></p></div><div class="ga"><button id="gDone">Hecho</button><button class="x" id="gExit" aria-label="Salir de la maniobra">✕</button></div></div>
+  <div class="plate" id="plate">
+   <div class="ptitle"><h2>Puesto de mando · NH35</h2><small>Rosenbauer LCS 2.0 · armario 7</small></div>
+   <div class="grp"><h3>Instrumentos</h3><div class="gauges" id="gauges"></div></div>
+   <div class="grp"><h3>Pantalla y testigos</h3>
+    <div class="lcsrow">
+     <div class="scrbox"><button class="scr" id="scr" data-c="scr" aria-label="Pantalla LCS de 3,5 pulgadas"></button>
+      <div class="keys"><button class="key" data-c="kback" aria-label="Pantalla anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="key" data-c="kok" aria-label="Confirmar mensaje"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button><button class="key" data-c="knext" aria-label="Pantalla siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+     </div>
+     <div class="lamps" id="lamps"></div>
+    </div>
+   </div>
+   <div class="grp"><h3><i style="background:#5fbf2a"></i>Bomba · funcionamiento con agua</h3><div class="ctls" id="gWater"></div></div>
+   <div class="grp"><h3><i style="background:#f5c400"></i>Espuma · Variomatic</h3><div class="ctls" id="gFoam"></div></div>
+   <div class="grp"><h3><i style="background:#8a9098"></i>Palancas de accionamiento</h3><div class="levers" id="gLev"></div></div>
+   <div class="legend"><span><i style="background:#5fbf2a"></i>Verde · baja presión</span><span><i style="background:#8a4fd0"></i>Violeta · alta presión</span><span><i style="background:#f5c400"></i>Amarillo · espuma</span><span><i style="background:#2b8fd6"></i>Azul · aspiración / agua sin presión</span></div>
+   <div class="legend"><span><i style="background:#46ff6a;border-radius:50%"></i>LED verde · función activa</span><span><i style="background:#ffa21a;border-radius:50%"></i>LED naranja · preseleccionada</span><span><i style="background:#46ff6a;border-radius:50%;opacity:.5"></i>Verde parpadeando · espera otra función</span><span><i style="background:#ff3b30;border-radius:50%"></i>LED rojo · fallo</span></div>
+  </div>
+  <div class="simbar"><span class="note" style="margin:0">Toca cualquier mando: se acciona en el simulador y te explica para qué sirve.</span><button class="btn alt" id="simReset">Reiniciar simulador</button></div>
+  <p class="note">Simulación orientativa para aprender el cuadro. Los valores reales dependen del motor, la altura de aspiración y las mangueras.</p>
+ </section>
+
+ <!-- ============ MANIOBRAS ============ -->
+ <section id="vman" hidden>
+  <div class="card"><h2>Maniobras con la bomba</h2><p class="lead">Pasos del manual de operación de Rosenbauer. Pulsa «Practicar» y te llevo al cuadro: el mando que toca parpadea en amarillo.</p></div>
+  <div class="man" id="manList"></div>
+ </section>
+
+ <!-- ============ FICHA ============ -->
+ <section id="vfic" hidden>
+  <div class="big3"><div><b>3.500 l</b><small>cisterna de agua</small></div><div><b>150 l</b><small>espumógeno (100 + 50)</small></div><div><b>6</b><small>plazas (1+1 y 4)</small></div></div>
+  <div class="grid2" id="ficha" style="margin-top:12px"></div>
+  <details class="dot"><summary>Dotación de serie (memoria de Rosenbauer)</summary><ul id="dotList"></ul><p class="note">Es el equipamiento ofertado. La distribución por armarios llegará más adelante.</p></details>
+  <p class="src">Fuentes: Memoria descriptiva (nov. 2024), Manual de operación 24V0829, Reparto de cargas 050-V24066, Ficha técnica del chasis Renault y plano de carrozado. Información meramente orientativa, sin carácter oficial.</p>
+ </section>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shT"><div class="grab"></div><button class="shx" id="shX" aria-label="Cerrar">×</button><div id="shBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===================== DATOS DE ARMARIOS ===================== */
+const ARM={
+ G1:{n:1,side:'L',col:0,name:'Armario 1',pos:'Lateral izquierdo · delantero',fixed:['Caja de distribución de 230 V con interruptor diferencial (alimentada desde la toma exterior)','Cargador de las baterías del vehículo','Toma de corriente de 230 V para equipos eléctricos'],extra:'Debajo, cofre bajo con escalón abatible.'},
+ G2:{n:2,side:'R',col:0,name:'Armario 2',pos:'Lateral derecho · delantero',fixed:['Mando a distancia del mástil de iluminación Teklite (cable espiral de 1,25 m + 10 m)'],extra:'Debajo, cofre bajo con escalón abatible.'},
+ G3:{n:3,side:'L',col:1,name:'Armario 3',pos:'Lateral izquierdo · central (sobre la rueda)',fixed:[],extra:'Sobre el paso de rueda; tapa de aluminio en el interior.'},
+ G4:{n:4,side:'R',col:1,name:'Armario 4',pos:'Lateral derecho · central (sobre la rueda)',fixed:['Devanadera eléctrica para manguera flexible, sin conexión a la bomba (mínimo 120 m de 25 mm en tramos de 20 m)','Interruptor «Enrollar» dentro del armario y manivela para rebobinado manual'],extra:'Sobre el paso de rueda.'},
+ G5:{n:5,side:'L',col:2,name:'Armario 5',pos:'Lateral izquierdo · trasero',fixed:[],extra:'Debajo, cofre bajo con escalón abatible.'},
+ G6:{n:6,side:'R',col:2,name:'Armario 6',pos:'Lateral derecho · trasero',fixed:['Panel de higiene extraíble sobre carriles: grifo (agua de la cisterna, NO potable), dispensador de jabón, pistola de aire comprimido y papel'],extra:'Debajo, cofre bajo con escalón abatible.'},
+ G7:{n:7,side:'B',name:'Armario 7 · bomba',pos:'Trasero',fixed:['Bomba Rosenbauer NH35 (baja y alta presión)','Puesto de mando LCS 2.0 con pantalla de 3,5", manómetros y palancas','Carrete de pronto socorro de alta presión sobre la bomba: 40 m de manguera semirrígida Ø25 con lanza Nepiro Ergo','Dosificador de espumógeno Variomatic','Bloque de válvulas electroneumáticas con accionamiento de emergencia y válvula de cierre del aire comprimido','Faro de trabajo del compartimento, salida de AP en el lado izquierdo y varillas de aceite de la bomba y del cebador'],extra:''}
+};
+const EXTRA={
+ cab:{name:'Cabina',pos:'Renault D16 High K · doble cabina',body:'<dl class="kv"><dt>Plazas</dt><dd>1+1 delante y 4 detrás</dd><dt>Motor</dt><dd>320 CV (235 kW) a 2.100 rpm · 1.200 Nm</dd><dt>Caja</dt><dd>Optishift 8AP automática con convertidor</dd><dt>Tracción</dt><dd>4x4, bloqueos y reductora</dd></dl><p class="note">En el salpicadero hay testigos de persiana abierta, mástil desplegado, toma de fuerza conectada y descensores de escalera y cofre fuera de su sitio.</p>'},
+ lad:{name:'Escaleras del techo',pos:'Techo · lado izquierdo',body:'<p>Soporte con descensor manual Rosenbauer COMFORT: se bajan por detrás desde el suelo, sin subir al techo. Carga máxima 100 kg.</p><p class="note">Escalera de asalto Arizona de 12 peldaños (3,82 m) y escalera multiuso en la dotación.</p>'},
+ box:{name:'Cofre del techo',pos:'Techo · lado derecho',body:'<p>Cofre estanco de aluminio con tapa de cilindros de gas, para material que no cabe en los armarios. Baja con un descensor COMFORT, también desde el suelo.</p><p class="note">Si un descensor no está recogido se enciende un testigo en cabina y suena un aviso al quitar el freno de mano.</p>'},
+ mast:{name:'Mástil de iluminación',pos:'Techo · delante',body:'<dl class="kv"><dt>Modelo</dt><dd>Teklite GME-Motion 2.3</dd><dt>Altura</dt><dd>1.275 mm recogido · 2.280 mm extendido</dd><dt>Focos</dt><dd>2 LED de 100 W, 12.500 lm cada uno</dd><dt>Giro</dt><dd>±180° y cabezal ±180°</dd></dl><p class="note">Se maneja con el mando del armario 2. Se extiende en unos 15 s.</p>'}
+};
+
+/* ===================== PESTAÑAS ===================== */
+let tab='v3d';
+function showTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ ['v3d','vpan','vman','vfic'].forEach(id=>$(id).hidden=id!==t);closeSheet(true);
+ if(t==='v3d'&&window.G3D)G3D.resize();try{history.replaceState(null,'','#'+t)}catch(e){}window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('back').addEventListener('click',()=>{if(window.parent!==window){parent.postMessage('nav:veh','*')}else location.href='index.html#vehiculos'});
+
+/* ===================== HOJA INFERIOR Y AVISOS ===================== */
+let sheetOn=null;
+function openSheet(html,key,mini){const sh=$('sheet');$('shBody').innerHTML=html;sh.classList.toggle('mini',!!mini);sh.classList.add('open');sheetOn=key||'x';sh.scrollTop=0;requestAnimationFrame(()=>{document.body.style.paddingBottom=sh.offsetHeight+'px'})}
+function closeSheet(silent){if(!sheetOn)return;const k=sheetOn;sheetOn=null;$('sheet').classList.remove('open');document.body.style.paddingBottom='';if(!silent&&window.G3D&&ARM[k]&&!G3D.allOpen)G3D.close(k)}
+$('shX').addEventListener('click',()=>closeSheet());
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+function armHtml(k){const a=ARM[k];let h='<h2 id="shT">'+esc(a.name)+'</h2><p class="sub">'+esc(a.pos)+'</p>';
+ if(a.fixed.length)h+='<h3>Equipado de fábrica</h3><ul>'+a.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ if(k==='G7')h+='<button class="btn" data-goto="vpan">Ver el cuadro de mandos de la bomba ›</button><h3>Salidas en la trasera</h3><ul><li>4 salidas de baja presión de 2½" hacia atrás, con válvula de husillo: 2 con racor TB70 y 2 con TB45</li><li>1 salida TB45 de agua y espuma (dosificador)</li><li>Salidas de alta presión DN25 (TB45 y TB25) y la del carrete de pronto socorro</li><li>Aspiración exterior DN125 con racor Storz A (Ø110), debajo, en el centro</li></ul>';
+ h+='<h3>Material</h3><div class="pend"><i>📦</i><div>Distribución de material pendiente de cargar. Cuando esté, aquí verás todo lo que lleva este armario.</div></div>';
+ if(a.extra)h+='<p class="note">'+esc(a.extra)+'</p>';return h}
+function extraHtml(k){const e=EXTRA[k];return '<h2 id="shT">'+esc(e.name)+'</h2><p class="sub">'+esc(e.pos)+'</p>'+e.body}
+$('shBody').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){closeSheet();showTab(g.dataset.goto)}});
+
+/* chips */
+$('chips').innerHTML=Object.keys(ARM).map(k=>'<button data-arm="'+k+'" class="'+(k==='G7'?'t7':'')+'"><b>'+ARM[k].n+'</b>'+(k==='G7'?'Bomba':ARM[k].side==='L'?'Izq.':'Der.')+'</button>').join('')+['cab','mast','lad','box'].map(k=>'<button data-ex="'+k+'" class="ex"><b>·</b>'+EXTRA[k].name+'</button>').join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.arm)pick(b.dataset.arm);else pick(b.dataset.ex);document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})});
+function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,true)}else if(EXTRA[k]){openSheet(extraHtml(k),k);if(window.G3D)G3D.focus(k)}}
+
+/* ===================== ESCENA 3D ===================== */
+(function(){
+ if(!window.THREE){$('loading').textContent='No se ha podido cargar el visor 3D.';return}
+ const cv=$('c3d'),stage=$('stage');let R;
+ try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('loading').textContent='Tu navegador no puede mostrar 3D. Usa la lista de armarios de abajo.';return}
+ R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setClearColor(0x000000,0);
+ const scene=new THREE.Scene();
+ const cam=new THREE.PerspectiveCamera(36,1,.1,200);cam.position.set(9.5,4.6,-8.5);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.target.set(0,1.6,0);ctl.minDistance=3.2;ctl.maxDistance=22;ctl.maxPolarAngle=Math.PI*.49;ctl.enablePan=true;ctl.screenSpacePanning=true;
+ /* entorno para reflejos */
+ const pm=new THREE.PMREMGenerator(R);{const es=new THREE.Scene();const g=new THREE.SphereGeometry(30,32,16);const cols=[];const pos=g.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i)/30;const c=new THREE.Color();if(y>0)c.setRGB(.55+.4*y,.6+.38*y,.68+.3*y);else c.setRGB(.18+.1*(1+y),.17+.1*(1+y),.16+.1*(1+y));cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));es.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true})));
+  const lp=(x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};lp(0,20,0,16,8);lp(18,8,10,8,6);lp(-16,10,-12,8,5);scene.environment=pm.fromScene(es,.035).texture}
+ scene.add(new THREE.HemisphereLight(0xffffff,0x3a3f46,.55));
+ const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(7,12,-5);scene.add(sun);
+ const fill=new THREE.DirectionalLight(0xdde8ff,.45);fill.position.set(-8,6,7);scene.add(fill);
+
+ const C=h=>new THREE.Color(h).convertSRGBToLinear();
+ const M=(h,o)=>new THREE.MeshStandardMaterial(Object.assign({color:C(h)},o||{}));
+ const red=M(0xc8141c,{metalness:.35,roughness:.32,envMapIntensity:1}),redD=M(0x9e0f15,{metalness:.3,roughness:.45}),
+  dark=M(0x1c1e22,{roughness:.7,metalness:.2}),blk=M(0x0d0e10,{roughness:.9}),glass=M(0x0b131c,{metalness:.2,roughness:.05,envMapIntensity:1.6,side:THREE.DoubleSide}),
+  alu=M(0xc6cad0,{metalness:.75,roughness:.32}),aluD=M(0x8c9199,{metalness:.7,roughness:.45}),chrome=M(0xe8eaee,{metalness:1,roughness:.15}),
+  tire=M(0x141414,{roughness:.92}),rim=M(0xb9bdc3,{metalness:.8,roughness:.3}),inner=M(0xe6e8eb,{roughness:.75,metalness:.05}),innerD=M(0xaeb3ba,{roughness:.6,metalness:.4}),
+  white=M(0xf4f4f2,{roughness:.5}),orange=M(0xff7a00,{roughness:.5,emissive:C(0x401800)}),yellow=M(0xffcf1a,{roughness:.4,emissive:C(0x221a00)}),
+  blueL=M(0x2a6bff,{emissive:C(0x1a3dff),emissiveIntensity:.9,roughness:.2,transparent:true,opacity:.92}),headL=M(0xf2f6ff,{emissive:C(0xb8c8e8),emissiveIntensity:.6,roughness:.1}),
+  tailR=M(0xd0101a,{emissive:C(0x600008),roughness:.25}),amber=M(0xff9a00,{emissive:C(0x4a2600),roughness:.25}),greenM=M(0x3f9a1a,{roughness:.4}),violetM=M(0x6a35a5,{roughness:.4}),blueM=M(0x1677b8,{roughness:.4}),scrM=M(0x2c6fb0,{emissive:C(0x1b5d9e),emissiveIntensity:1.1,roughness:.2});
+ const truck=new THREE.Group();scene.add(truck);
+ const hits=[];
+ function box(w,h,d,mat,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(p||truck).add(m);return m}
+ function cyl(r,len,mat,x,y,z,axis,p,seg){const g=new THREE.CylinderGeometry(r,r,len,seg||28);if(axis==='z')g.rotateX(Math.PI/2);if(axis==='x')g.rotateZ(Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);(p||truck).add(m);return m}
+ function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{x.clearRect(0,0,w,h);draw(x,w,h);t.needsUpdate=true});return t}
+
+ /* medidas reales (m): largo 7,43 · ancho 2,50 · alto 3,40 · batalla 4,10 · voladizos 1,39 / 1,94 */
+ const XF=3.716,XR=-3.716,AXF=XF-1.39,AXR=AXF-4.1,HZ=1.25,RW=.527;
+ const BX0=.36,BX1=-3.62,YB=.49,YP0=1.27,YP1=2.86,YT=3.0;
+ const COLS=[[BX0,-1.07],[-1.07,-2.48],[-2.48,BX1]];
+
+ /* ---------- ruedas ---------- */
+ function wheel(x,z,twin){const g=new THREE.Group();g.position.set(x,RW,z);truck.add(g);
+  const tw=twin?.27:.3;const offs=twin?[-.15,.15]:[0];
+  offs.forEach(o=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(RW,RW,tw,36),tire);t.rotation.x=Math.PI/2;t.position.z=o;g.add(t);
+   const tr=new THREE.Mesh(new THREE.TorusGeometry(RW-.02,.035,8,36),tire);tr.position.z=o+tw/2*Math.sign(o||z);g.add(tr)});
+  const s=Math.sign(z),face=(twin?.3:.15)*s+.005*s;
+  const r1=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.02,30),rim);r1.rotation.x=Math.PI/2;r1.position.z=face;g.add(r1);
+  const r2=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.07,20),chrome);r2.rotation.x=Math.PI/2;r2.position.z=face+.02*s;g.add(r2);
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const n=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.05,8),chrome);n.rotation.x=Math.PI/2;n.position.set(Math.cos(a)*.18,Math.sin(a)*.18,face+.02*s);g.add(n)}
+  return g}
+ [[AXF,-1.03,0],[AXF,1.03,0],[AXR,-.92,1],[AXR,.92,1]].forEach(w=>wheel(w[0],w[1],w[2]));
+ /* chasis */
+ box(7.1,.26,.12,dark,-.05,.86,-.44);box(7.1,.26,.12,dark,-.05,.86,.44);
+ cyl(.09,2.1,dark,AXF,RW,0,'z');cyl(.11,1.7,dark,AXR,RW,0,'z');
+ cyl(.12,.9,aluD,1.2,.72,-.66,'x');cyl(.12,.9,aluD,1.2,.72,.66,'x');
+
+ /* ---------- cabina Renault D16 doble ---------- */
+ (function(){const s=new THREE.Shape();const a=Math.asin(.4/.72);
+  s.moveTo(.8,.95);s.lineTo(AXF-.6,.95);s.absarc(AXF,.55,.72,Math.PI-a,a,true);s.lineTo(3.70,.95);s.lineTo(3.735,1.9);s.lineTo(3.64,2.92);s.quadraticCurveTo(3.6,3.11,3.42,3.12);s.lineTo(.92,3.12);s.quadraticCurveTo(.8,3.12,.8,3.0);s.lineTo(.8,.95);
+  const g=new THREE.ExtrudeGeometry(s,{depth:2.42,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:3,curveSegments:18});g.translate(0,0,-1.21);
+  const m=new THREE.Mesh(g,red);truck.add(m);m.userData.k='cab';hits.push(m);
+  /* parabrisas */
+  const ws=new THREE.Mesh(new THREE.PlaneGeometry(2.22,.98),glass);ws.position.set(3.736,2.41,0);ws.rotation.set(0,Math.PI/2,0);ws.rotateOnWorldAxis(new THREE.Vector3(0,0,1),.093);truck.add(ws);
+  const wsF=box(.03,.08,2.3,blk,3.74,1.88,0);
+  /* ventanillas laterales */
+  [-1,1].forEach(sd=>{const z=sd*1.255;
+   const win=(pts)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>sh.lineTo(p[0],p[1]));const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),glass);w.position.z=z;truck.add(w);return w};
+   win([[2.38,1.86],[3.25,1.86],[3.50,2.62],[3.40,2.86],[2.38,2.86]]);win([[1.78,1.95],[2.28,1.95],[2.28,2.86],[1.78,2.86]]);win([[.9,1.86],[1.72,1.86],[1.72,2.86],[.9,2.86]]);
+   /* juntas de puertas, manetas y peldaños */
+   box(.015,1.9,.01,blk,2.33,1.95,z+.005*sd);box(.015,1.9,.01,blk,1.75,1.95,z+.005*sd);box(.015,1.9,.01,blk,.86,1.95,z+.005*sd);
+   box(.16,.035,.03,chrome,2.48,1.72,z+.02*sd);box(.16,.035,.03,chrome,.98,1.72,z+.02*sd);
+   box(.62,.05,.26,aluD,1.25,.6,sd*1.13);box(.62,.05,.22,aluD,1.25,.82,sd*1.15);
+   /* espejos */
+   box(.06,.06,.32,blk,3.5,2.62,sd*1.38);box(.1,.5,.24,blk,3.47,2.35,sd*1.55);box(.1,.2,.2,blk,3.47,1.98,sd*1.52);
+   /* franja reflectante */
+  });
+  /* frontal: rejilla, faros, parachoques */
+  box(.06,.62,1.62,blk,3.74,1.47,0);for(let i=0;i<4;i++)box(.07,.035,1.5,chrome,3.765,1.24+i*.15,0);
+  box(.05,.1,.38,chrome,3.77,1.85,0);
+  [-1,1].forEach(sd=>{box(.07,.2,.42,headL,3.735,1.07,sd*.92);box(.075,.08,.18,amber,3.735,1.07,sd*1.18)});
+  box(.22,.32,2.46,dark,3.78,.72,0);box(.23,.05,1.2,alu,3.80,.6,0);
+  /* barra de luces y rotulo */
+  box(.36,.13,2.0,blueL,3.15,3.2,0);box(.3,.05,.5,white,3.15,3.28,0);
+  box(.5,.08,1.6,dark,1.2,3.17,0);/* climatizador */
+  const lab=tex(512,128,(c,w,h)=>{c.fillStyle='#fff';c.font='800 92px "Barlow Condensed",Arial Narrow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BUP-1',w/2,h/2+4)});
+  const labM=new THREE.MeshBasicMaterial({map:lab,transparent:true});
+  [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.155),labM);p.position.set(2.88,1.45,sd*1.258);if(sd<0)p.rotation.y=Math.PI;truck.add(p)});
+  const bom=tex(512,128,(c,w,h)=>{c.fillStyle='#fff';c.font='800 100px "Barlow Condensed",Arial Narrow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BOMBEROS',w/2,h/2+4,w-10)});
+  const bomM=new THREE.MeshBasicMaterial({map:bom,transparent:true});
+  [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.78,.2),bomM);p.position.set(1.31,1.42,sd*1.258);if(sd<0)p.rotation.y=Math.PI;truck.add(p)});
+  const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.25),bomM);fr.position.set(3.72,2.985,0);fr.rotation.set(0,Math.PI/2,0);fr.rotateOnWorldAxis(new THREE.Vector3(0,0,1),.25);truck.add(fr);
+ })();
+
+ /* escape vertical (detrás de la cabina, lado izquierdo) */
+ cyl(.07,2.5,aluD,.58,2.05,-1.06);cyl(.085,.35,chrome,.58,3.3,-1.06);
+
+ /* ---------- carrocería ---------- */
+ const BL=BX0-BX1,BCx=(BX0+BX1)/2;
+ box(3.12,2.45,1.26,dark,-1.22,1.73,0);/* núcleo (cisterna) */box(.82,.76,1.2,dark,-3.19,.88,0);
+ box(BL,.14,2.5,red,BCx,YT-.07,0);/* cornisa */
+ box(BL,.03,2.36,M(0x2c2f34,{roughness:.95}),BCx,YT+.005,0);/* techo antideslizante */
+ [-1,1].forEach(sd=>{const z=sd*1.22;
+  COLS.forEach((c,i)=>{box(.07,YT-YB,.1,red,c[0],(YT+YB)/2,z)});box(.07,YT-YB,.1,red,BX1+.035,(YT+YB)/2,z);
+  box(BL,.05,.1,red,BCx,YP0-.01,z);/* larguero entre persiana y cofre */
+  box(BL,.06,.04,white,BCx,.66,sd*1.265);/* franja blanca */
+ });
+ /* cofres bajos sobre el paso de rueda central */
+ [-1,1].forEach(sd=>{const s=new THREE.Shape(),x0=COLS[1][1],x1=COLS[1][0],r=.66;
+  s.moveTo(x0,YB);s.lineTo(x0,YP0-.04);s.lineTo(x1,YP0-.04);s.lineTo(x1,YB);s.lineTo(AXR+r,YB);s.absarc(AXR,.55,r,-.09,Math.PI+.09,false);s.lineTo(x0,YB);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.06,bevelEnabled:false,curveSegments:24});g.translate(0,0,-.03);const m=new THREE.Mesh(g,red);m.position.z=sd*1.215;truck.add(m);
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.5,28,1,true,Math.PI/2,Math.PI),blk);w.rotation.x=Math.PI/2;w.position.set(AXR,.55,sd*1.0);w.material=M(0x16171a,{side:THREE.DoubleSide,roughness:1});truck.add(w);
+ });
+
+ /* textura de persiana */
+ const shTex=tex(32,256,(c,w,h)=>{for(let i=0;i<16;i++){const y=i*16;const g=c.createLinearGradient(0,y,0,y+16);g.addColorStop(0,'#f3f4f6');g.addColorStop(.55,'#c9cdd3');g.addColorStop(.9,'#9ba1a9');g.addColorStop(1,'#5f646b');c.fillStyle=g;c.fillRect(0,y,w,16)}});
+ shTex.wrapS=shTex.wrapT=THREE.RepeatWrapping;
+
+ /* armarios: interior + persiana + escalón abatible */
+ const A={};let allOpen=false;
+ function makeShutter(k,w,h,cx,cy,cz,ry,n){const t=shTex.clone();t.needsUpdate=true;t.repeat.set(1,h*3.2);
+  const mat=new THREE.MeshStandardMaterial({map:t,color:0xffffff,metalness:.55,roughness:.38});
+  const g=new THREE.BoxGeometry(w,h,.025);g.translate(0,-h/2,0);const m=new THREE.Mesh(g,mat);
+  const grp=new THREE.Group();grp.position.set(cx,cy+h/2,cz);grp.rotation.y=ry;truck.add(grp);grp.add(m);m.userData.k=k;hits.push(m);
+  const bar=new THREE.Group();grp.add(bar);const b1=new THREE.Mesh(new THREE.BoxGeometry(w,.06,.05),alu);b1.position.z=.015;bar.add(b1);
+  const hd=new THREE.Mesh(new THREE.BoxGeometry(.18,.05,.05),orange);hd.position.set(0,-.045,.04);bar.add(hd);b1.userData.k=k;hd.userData.k=k;hits.push(b1,hd);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(w+.02,.08,.08),red);top.position.set(0,.03,-.01);grp.add(top);
+  return {grp,m,t,h,bar,n}}
+ function interior(cx,cy,cz,w,h,d,ry,opt){const g=new THREE.Group();g.position.set(cx,cy,cz);g.rotation.y=ry;truck.add(g);
+  const im=M(0xe9ebee,{roughness:.8,side:THREE.DoubleSide,emissive:C(0xfff2dc),emissiveIntensity:0});
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(w,h),im);back.position.z=-d;g.add(back);
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(w,d),im);top.rotation.x=Math.PI/2;top.position.set(0,h/2,-d/2);g.add(top);
+  const bot=new THREE.Mesh(new THREE.PlaneGeometry(w,d),innerD);bot.rotation.x=-Math.PI/2;bot.position.set(0,-h/2,-d/2);g.add(bot);
+  [-1,1].forEach(s=>{const sw=new THREE.Mesh(new THREE.PlaneGeometry(d,h),im);sw.rotation.y=Math.PI/2;sw.position.set(s*w/2,0,-d/2);g.add(sw)});
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(w*.9,.02,.03),M(0xffffff,{emissive:C(0xfff0d0),emissiveIntensity:0}));strip.position.set(0,h/2-.02,-.05);g.add(strip);
+  return {g,im,strip}}
+ /* contenido orientativo */
+ function shelf(p,w,y,d){const s=new THREE.Mesh(new THREE.BoxGeometry(w-.02,.025,d),innerD);s.position.set(0,y,-d/2-.02);p.add(s)}
+ function crate(p,w,h,d,x,y,z,mat){const c=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||M(0x9aa1a8,{roughness:.7,transparent:true,opacity:.55}));c.position.set(x,y,z);p.add(c);return c}
+ COLS.forEach((c,i)=>{['L','R'].forEach(sd=>{
+  const k='G'+(i*2+(sd==='L'?1:2)),s=sd==='L'?-1:1,w=c[0]-c[1]-.08,cx=(c[0]+c[1])/2,ry=s>0?0:Math.PI,zf=s*1.2;
+  const hU=YP1-YP0,cyU=(YP0+YP1)/2;
+  const inU=interior(cx,cyU,zf,w,hU,.56,ry);shelf(inU.g,w,.2,.5);shelf(inU.g,w,-.38,.5);
+  const sh=makeShutter(k,w,hU-.02,cx,cyU,s*1.232,ry,ARM[k].n);
+  const a={k,sh,ins:[inU],o:0,to:0,ctr:new THREE.Vector3(cx,cyU,s*1.25),nrm:new THREE.Vector3(0,0,s),flap:null};
+  /* contenido */
+  if(k==='G1'){crate(inU.g,.42,.34,.16,-w/4,-.05,-.48,M(0x6c737b,{roughness:.6}));crate(inU.g,.1,.06,.02,-w/4,.06,-.39,orange);crate(inU.g,.3,.2,.2,w/4,-.6,-.35,M(0x2b2f35,{roughness:.6}))}
+  else if(k==='G2'){crate(inU.g,.16,.26,.08,-w/3,.38,-.45,yellow)}
+  else if(k==='G4'){const d=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.42,28),M(0x26508f,{roughness:.5,metalness:.2}));d.rotation.x=Math.PI/2;d.position.set(0,-.05,-.3);inU.g.add(d);const hz=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.34,28),M(0xeae3d3,{roughness:.9}));hz.rotation.x=Math.PI/2;hz.position.copy(d.position);inU.g.add(hz)}
+  else if(k==='G6'){crate(inU.g,.5,.9,.04,w/5,0,-.2,M(0xf3f3f3,{roughness:.4}));crate(inU.g,.08,.05,.1,w/5,.2,-.13,chrome);crate(inU.g,.12,.18,.06,w/5+.15,.05,-.14,M(0x2f7fd0,{roughness:.4}))}
+  else{crate(inU.g,.35,.3,.4,-w/4,-.6,-.3);crate(inU.g,.45,.22,.4,w/5,-.18,-.3);crate(inU.g,.3,.3,.35,w/4,.38,-.3)}
+  if(i!==1){/* cofre bajo con escalón abatible */
+   const hL=YP0-YB-.06,cyL=YB+.02+hL/2;const inL=interior(cx,cyL,zf,w,hL,.5,ry);crate(inL.g,.5,.3,.4,-w/5,-.2,-.25);a.ins.push(inL);
+   const pv=new THREE.Group();pv.position.set(cx,YB+.02,s*1.23);truck.add(pv);
+   const fl=new THREE.Mesh(new THREE.BoxGeometry(w,hL,.04),red);fl.position.set(0,hL/2,0);pv.add(fl);
+   const ck=new THREE.Mesh(new THREE.BoxGeometry(w-.06,hL-.06,.01),M(0xbfc3c8,{metalness:.7,roughness:.5}));ck.position.set(0,hL/2,-s*.021);pv.add(ck);
+   const hd=new THREE.Mesh(new THREE.BoxGeometry(.18,.04,.04),orange);hd.position.set(0,hL-.06,s*.03);pv.add(hd);
+   fl.userData.k=k;hd.userData.k=k;hits.push(fl,hd);a.flap={pv,s};
+  }
+  A[k]=a});});
+ /* armario 7 trasero: bomba */
+ (function(){const k='G7',w=1.12,hU=YP1-YP0,cyU=(YP0+YP1)/2,d=.82;
+  const inU=interior(BX1+.02,cyU,0,w,hU,d,-Math.PI/2);const g=inU.g;
+  /* carrete de pronto socorro sobre la bomba */
+  const dr=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.72,32),M(0xb51219,{roughness:.55}));dr.rotation.z=Math.PI/2;dr.position.set(0,.42,-.42);g.add(dr);
+  [-.37,.37].forEach(x=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.03,32),alu);f.rotation.z=Math.PI/2;f.position.set(x,.42,-.42);g.add(f)});
+  const gd=new THREE.Mesh(new THREE.BoxGeometry(.5,.05,.12),alu);gd.position.set(0,.15,-.12);g.add(gd);
+  const lz=new THREE.Mesh(new THREE.BoxGeometry(.08,.3,.08),M(0x222,{roughness:.6}));lz.position.set(.46,.2,-.2);g.add(lz);
+  /* cuadro de mandos */
+  const pn=new THREE.Group();pn.position.set(0,-.38,-.3);pn.rotation.x=-.18;g.add(pn);
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(1.04,.7,.04),M(0x2e3237,{roughness:.55,metalness:.4}));pn.add(pl);pl.userData.k='panel';hits.push(pl);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(.2,.15),scrM);sc.position.set(-.02,.14,.022);pn.add(sc);sc.userData.k='panel';hits.push(sc);
+  [[-.38,.2],[-.2,.2],[.18,.2]].forEach((p,i)=>{const gg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.03,28),M(0xf4f4f4,{roughness:.3}));gg.rotation.x=Math.PI/2;gg.position.set(p[0]+(i==2?.2:0),p[1],.03);pn.add(gg);const rr=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,8,28),chrome);rr.position.copy(gg.position);pn.add(rr)});
+  const bt=(x,y,m,r)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(r||.028,r||.028,.025,18),m);b.rotation.x=Math.PI/2;b.position.set(x,y,.03);pn.add(b)};
+  bt(-.4,-.02,greenM,.04);bt(-.29,-.02,M(0xd2160c,{roughness:.4}),.04);bt(-.12,-.04,blk,.075);
+  for(let i=0;i<4;i++)bt(.08+i*.075,-.02,M(0x222428,{roughness:.5}));for(let i=0;i<4;i++)bt(.08+i*.075,-.1,yellow);
+  [greenM,blueM,blueM,violetM,violetM,violetM,aluD].forEach((m,i)=>{const lv=new THREE.Mesh(new THREE.BoxGeometry(.075,.05,.06),m);lv.position.set(-.42+i*.14,-.26,.05);pn.add(lv)});
+  /* salidas y aspiración (trasera baja) */
+  const sh=makeShutter(k,w,hU-.02,BX1-.012,cyU,0,-Math.PI/2,7);
+  A[k]={k,sh,ins:[inU],o:0,to:0,ctr:new THREE.Vector3(BX1,cyU,0),nrm:new THREE.Vector3(-1,0,0),flap:null};
+ })();
+ /* trasera exterior */
+ [-1,1].forEach(sd=>{box(.06,YT-YB,.66,red,BX1-.01,(YT+YB)/2,sd*.92);
+  box(.05,.42,.16,tailR,BX1-.045,.86,sd*1.08);box(.05,.12,.16,amber,BX1-.045,1.13,sd*1.08);box(.05,.08,.16,white,BX1-.045,.6,sd*1.08);
+  box(.08,.12,.12,blueL,BX1-.02,YT+.1,sd*1.12);});
+ box(.06,YP0-YB,1.2,aluD,BX1-.01,(YP0+YB)/2,0);
+ box(.2,.05,2.36,M(0xb8bcc2,{metalness:.7,roughness:.55}),BX1-.12,.44,0);/* escalón trasero */
+ [-.42,-.2,.2,.42].forEach((z,i)=>{const r=i==0||i==3?.06:.045;cyl(r,.14,alu,BX1-.09,1.02,z,'x');cyl(r+.012,.03,greenM,BX1-.035,1.02,z,'x');cyl(.03,.12,aluD,BX1-.08,1.15,z,'y')});
+ cyl(.095,.16,alu,BX1-.09,.66,0,'x');cyl(.07,.04,blk,BX1-.17,.66,0,'x');/* aspiración Storz A 110 */
+ cyl(.03,.1,violetM,BX1-.06,.84,-.32,'x');/* salida AP */
+ /* techo: escaleras (izq), cofre (dcho), mástil, focos perimetrales */
+ (function(){const lg=new THREE.Group();truck.add(lg);
+  [-.82,-.42].forEach(z=>box(3.7,.05,.06,alu,BCx-.1,YT+.2,z,lg));for(let i=0;i<12;i++)box(.04,.04,.42,alu,BX0-.25-i*.31,YT+.2,-.62,lg);
+  [-.9,-.34].forEach(z=>box(3.75,.06,.08,M(0xd9a400,{metalness:.2,roughness:.5}),BCx-.1,YT+.29,z,lg));
+  for(let i=0;i<5;i++){const m=box(.05,.2,.05,aluD,BX0-.3-i*.85,YT+.1,-.62,lg)}
+  lg.children.forEach(c=>{c.userData.k='lad';hits.push(c)});
+  const bx=box(2.2,.42,.86,alu,-1.55,YT+.22,.6);bx.userData.k='box';hits.push(bx);box(2.22,.04,.88,aluD,-1.55,YT+.44,.6);
+  const mb=cyl(.1,.5,aluD,BX0-.35,YT+.25,.45,'y');const mh=box(.2,.16,.62,M(0x3a3d42,{roughness:.5,metalness:.4}),BX0-.35,YT+.56,.45);
+  [-.2,.2].forEach(z=>{const f=box(.06,.15,.22,headL,BX0-.47,YT+.56,.45+z);f.userData.k='mast';hits.push(f)});mb.userData.k='mast';mh.userData.k='mast';hits.push(mb,mh);
+  COLS.forEach(c=>[-1,1].forEach(s=>box(.25,.03,.05,headL,(c[0]+c[1])/2,YT-.155,s*1.27)));
+ })();
+ /* sombra de contacto y suelo */
+ const blob=tex(256,128,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.55,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(9.6,4.2),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.004;scene.add(sh);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(5.9,5.93,96),new THREE.MeshBasicMaterial({color:0x888888,transparent:true,opacity:.25}));ring.rotation.x=-Math.PI/2;ring.position.y=.003;scene.add(ring);
+
+ /* etiquetas numeradas */
+ const tagsEl=$('tags');Object.keys(A).forEach(k=>{const b=document.createElement('button');b.className='tag'+(k==='G7'?' p7':'');b.textContent=k==='G7'?'7 · Bomba':A[k].sh.n;b.setAttribute('aria-label','Abrir '+ARM[k].name);b.addEventListener('click',e=>{e.stopPropagation();pick(k)});tagsEl.appendChild(b);A[k].tag=b});
+
+ /* ---------- interacción ---------- */
+ const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null;
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+ cv.addEventListener('pointerup',e=>{if(!down)return;const dx=Math.abs(e.clientX-down.x),dy=Math.abs(e.clientY-down.y),dt=performance.now()-down.t;down=null;if(dx>7||dy>7||dt>500)return;
+  const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const hit=ray.intersectObjects(hits,false)[0];
+  if(!hit){return}const k=hit.object.userData.k;
+  if(k==='panel'){showTab('vpan');return}
+  if(A[k]){if(A[k].to>.5&&sheetOn===k){closeSheet()}else pick(k)}else if(EXTRA[k])pick(k)});
+ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down)return;const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);cv.style.cursor=ray.intersectObjects(hits,false).length?'pointer':'grab'});
+
+ /* cámara animada */
+ let tw=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ let fitK=1,vOff=0;function flyTo(pos,tgt,ms){tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:pos,t1:tgt,s:performance.now(),d:ms||800}}
+ const fitPos=(p,t)=>t.clone().add(p.clone().sub(t).multiplyScalar(fitK));
+ const VIEWS={iso:[[9.5,4.6,-8.5],[0,1.6,0]],L:[[-.2,2.2,-10.5],[-.2,1.7,0]],R:[[-.2,2.2,10.5],[-.2,1.7,0]],B:[[-10.5,2.4,1.6],[0,1.6,0]]};
+ document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>{const v=VIEWS[b.dataset.cam],t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}));
+ function focusArm(k){const a=A[k];const p=a.ctr.clone().add(a.nrm.clone().multiplyScalar((k==='G7'?3.6:4.0)*(fitK>1.2?1.25:1)));p.y+=.5;if(k!=='G7')p.x+=a.nrm.z>0?.6:.6;else p.z+=.9;const t=a.ctr.clone();t.y-=.1;if(k==='G7'){t.x+=.25;t.y+=.05}flyTo(p,t,850)}
+ const EXF={cab:[[6.8,2.8,-5.4],[2.2,1.9,0]],lad:[[-5.5,7,-6],[-1.4,3,0]],box:[[-5.5,7,6],[-1.4,3,0]],mast:[[4.5,6,4.5],[0,3.2,0]]};
+ function open(k,focus){Object.keys(A).forEach(j=>{if(j!==k&&!allOpen)A[j].to=0});A[k].to=1;A[k].tag.classList.add('on');if(focus)focusArm(k)}
+ function close(k){A[k].to=0}
+ function setAll(v){allOpen=v;Object.values(A).forEach(a=>a.to=v?1:0);$('allBtn').textContent=v?'Cerrar todo':'Abrir todo';if(!v)closeSheet(true)}
+ $('allBtn').addEventListener('click',()=>setAll(!allOpen));
+
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:36;const a=w/h;fitK=a<.8?1.3:a<1.2?1.12:1;cam.updateProjectionMatrix()}
+ addEventListener('resize',resize);
+ window.G3D={open,close,resize,focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};
+ resize();{const t=new THREE.Vector3(...VIEWS.iso[1]);cam.position.copy(fitPos(new THREE.Vector3(...VIEWS.iso[0]),t));ctl.target.copy(t)}$('loading').remove();
+
+ const tmp=new THREE.Vector3(),toCam=new THREE.Vector3();let last=performance.now();
+ function frame(now){requestAnimationFrame(frame);if(tab!=='v3d'||document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tw){const t=Math.min(1,(now-tw.s)/tw.d),e=ease(t);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null}
+  ctl.update();
+  const W=stage.clientWidth,H=stage.clientHeight;
+  const vt=sheetOn&&!String(sheetOn).startsWith('c_')?.2:0;if(Math.abs(vt-vOff)>.001){vOff+=(vt-vOff)*Math.min(1,dt*7);if(Math.abs(vt-vOff)<.002)vOff=vt;if(vOff>0)cam.setViewOffset(W,H,0,H*vOff,W,H);else cam.clearViewOffset()}
+  for(const k in A){const a=A[k];const sp=dt*2.6;a.o+=Math.max(-sp,Math.min(sp,a.to-a.o));const o=ease(Math.max(0,Math.min(1,a.o)));
+   const s=1-.93*o;a.sh.m.scale.y=s;a.sh.t.repeat.y=a.sh.h*3.2*s;a.sh.bar.position.y=-a.sh.h*s;
+   if(a.flap)a.flap.pv.rotation.x=a.flap.s*o*Math.PI/2*.98;
+   a.ins.forEach(n=>{n.im.emissiveIntensity=o*.32;n.strip.material.emissiveIntensity=o*1.4});
+   if(a.to<.5)a.tag.classList.remove('on');const vis0=a.o<.4;
+   tmp.copy(a.ctr);tmp.y+=a.sh.h*.18;toCam.copy(cam.position).sub(a.ctr).normalize();const vis=toCam.dot(a.nrm)>.28;tmp.project(cam);
+   const show=vis0&&vis&&tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05;a.tag.hidden=!show;if(show){a.tag.style.transform='translate('+((tmp.x+1)/2*W).toFixed(1)+'px,'+((1-tmp.y)/2*H).toFixed(1)+'px)'}}
+  R.render(scene,cam)}
+ requestAnimationFrame(frame);
+})();
+
+/* ===================== CUADRO DE LA BOMBA ===================== */
+const IC={
+ tank:'<path d="M5 7h14v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 12c2.3 1.4 4.7-1.4 7 0s4.7-1.4 7 0" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+ tankOut:'<path d="M3 6h11v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 11c1.8 1.2 3.7-1.2 5.5 0s3.7-1.2 5.5 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15 14h6m-2.5-2.5L21 14l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+ tankIn:'<path d="M9 6h12v11a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 9h6m-2.5-2.5L8 9l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 13c2 1.2 4-1.2 6 0s4-1.2 6 0" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+ bulb:'<path d="M9 17h6M10 20h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ truckL:'<path d="M2 15V8h11v7M13 10h4l3 3v2h-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="6" cy="16.5" r="1.6" fill="currentColor"/><circle cx="17" cy="16.5" r="1.6" fill="currentColor"/><path d="M4 20l-1.5 2M8 20.5V22.5M12 20l1.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+ spot:'<path d="M4 8l7-3v14l-7-3z" fill="currentColor"/><path d="M14 8l6-2M14 12h7M14 16l6 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+ reel:'<circle cx="10" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 4.5a7.5 7.5 0 0 1 6.5 3.7" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+ engine:'<path d="M5 9h3V7h6v2h2l2 2h2v6h-2l-2 2H8l-3-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M2 11v4M2 13h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+ wrench:'<path d="M14.5 4.5a4.5 4.5 0 0 0-5.7 5.7L3.5 15.5a2.1 2.1 0 0 0 3 3l5.3-5.3a4.5 4.5 0 0 0 5.7-5.7l-2.8 2.8-2.3-.6-.6-2.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+ turtle:'<path d="M4 15a8 6 0 0 1 16 0z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 15v2M18 15v2M20 13h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ gaugeP:'<path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 16l3.5-4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><text x="12" y="23" font-size="7" text-anchor="middle" fill="currentColor" font-weight="800" font-family="Barlow">P</text>',
+ foamT:'<path d="M6 7h12v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="13" r="1.6" fill="currentColor"/><circle cx="14" cy="15" r="1.3" fill="currentColor"/><circle cx="13" cy="11" r="1" fill="currentColor"/>',
+ bubbles:'<circle cx="8" cy="15" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+ inject:'<path d="M3 12h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M11 4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 8l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M18 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ extIn:'<path d="M2 12h9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 6h8v12h-8z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+ spray:'<path d="M3 10h7v4H3z" fill="currentColor"/><path d="M13 8l7-3M13 12h8M13 16l7 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2 2"/>',
+ air:'<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ drain:'<path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13v8m-3-3l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ prime:'<path d="M12 4a8 8 0 1 0 8 8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8a4 4 0 1 0 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 12l-2-3m2 3l2.5-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ hp:'<text x="12" y="15" font-size="10" text-anchor="middle" fill="currentColor" font-weight="800" font-family="Barlow">AP</text><path d="M4 19h16" stroke="currentColor" stroke-width="1.6"/>',
+ hpReel:'<circle cx="8" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 12H20l2-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+ valve:'<path d="M3 12h4l3-4v8l-3-4M21 12h-4l-3-4v8l3-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 4v8" stroke="currentColor" stroke-width="1.8"/>'
+};
+const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+/* definición de mandos: g grupo, c color, n nombre, f función, t consejos */
+const CT={
+ start:{c:'green',round:1,em:'START',n:'Puesta en marcha del sistema de bomba',f:'Conecta la bomba de agua: se embraga la toma de fuerza y la bomba empieza a girar.',t:['Antes: vehículo parado, punto muerto, freno de estacionamiento y motor al ralentí.','La bomba no debe girar en seco más de 3 minutos.','Hazla trabajar siempre con alguna salida abierta para que no se caliente.']},
+ stop:{c:'red',round:1,em:'STOP',n:'Parada del sistema de bomba',f:'Desconecta la bomba. Las válvulas del sistema vuelven a su posición inicial.',t:['PELIGRO: apágala solo al terminar la intervención; puede haber compañeros en una línea.','Antes baja la presión y lleva el motor al ralentí.','Después cierra mangueras, vacía la bomba y haz el aspirado en seco del cebador.']},
+ reg:{dial:1,n:'Regulador de presión',f:'Gira a la derecha para subir revoluciones (y presión) y a la izquierda para bajarlas. Los LED del anillo se encienden uno a uno según la presión; el regulador se ilumina en blanco al alcanzar la presión elegida. Pulsando el centro se activa el regulador automático de presión (DRE): mantiene esa presión aunque se abran o cierren salidas.',t:['Con el DRE activo, la presión de baja no varía más de 1,8 bar al doblar o reducir a la mitad el caudal.','Para guardar la presión actual en Preselección: mantén pulsados Preselección y el centro del regulador unos 5 s.']},
+ idle:{c:'white',ico:'turtle',n:'Revoluciones en ralentí',f:'Baja el motor al ralentí y con ello la presión de la bomba. Desactiva el regulador automático.',t:['Úsalo antes de parar la bomba y antes de cambiar a alimentación desde hidrante.']},
+ pre:{c:'white',ico:'gaugeP',n:'Preselección',f:'Lleva el motor a unas revoluciones prefijadas y genera la presión guardada; el regulador se ilumina en azul.',t:['La presión guardada se cambia con Preselección + centro del regulador durante unos 5 s.']},
+ tankV:{c:'blue',ico:'tankOut',n:'Válvula de aspiración del tanque de agua',f:'Abre y cierra la válvula (mariposa neumática Ø5") entre la cisterna y la bomba.',t:['Ciérrala para aspirar de fuera o alimentar desde hidrante.','Con alimentación exterior mantén cerrada la tapa de aspiración del tanque: la presión podría dañar la cisterna.']},
+ light:{c:'white',ico:'truckL',n:'Iluminación perimetral de proximidad',f:'Enciende y apaga todos los focos perimetrales (LED de 1.100 lm sobre cada persiana y doble en la trasera).'},
+ faro:{c:'white',ico:'spot',n:'Faro del compartimento de bomba',f:'Enciende y apaga el faro de trabajo del puesto de la bomba.'},
+ reel:{c:'white',ico:'reel',n:'Rebobinado de carrete',f:'Activa el motor eléctrico del carrete de pronto socorro para enrollar la manguera.',t:['Suelta el freno, sube la guía, enrolla despacio y en capas bien pegadas, frena y baja la guía.','Despresuriza la manguera antes (dispara brevemente la lanza).','Si falla el motor hay manivela para enrollar a mano.']},
+ eng:{c:'white',ico:'engine',n:'Arranque / parada del motor del vehículo',f:'Arranca o detiene el motor del camión desde el puesto de la bomba (con el encendido conectado en cabina).'},
+ maint:{c:'white',ico:'wrench',n:'Mantenimiento de la bomba',f:'Activa el modo mantenimiento, que se usa para el aspirado en seco del cebador y la prueba de estanqueidad (vacío).'},
+ fstart:{c:'green',round:1,em:'START',foam:1,n:'Inicio del suministro de espuma',f:'Arranca el funcionamiento con espuma: se abre el punto de inyección y se dosifica espumógeno según el porcentaje y el caudal de agua.',t:['La primera vez, la bomba de espumógeno se purga sola.','Antes elige la fuente (tanque 1, 2 o aspiración externa) y preselecciona el punto de inyección.']},
+ fstop:{c:'red',round:1,em:'STOP',foam:1,n:'Detención del suministro de espuma',f:'Para el funcionamiento con espuma (y también un llenado del tanque de espumógeno en marcha).',t:['Enjuaga el sistema como máximo un mes después de usarlo.']},
+ fpct:{dial:1,foam:1,n:'Concentración de espumógeno',f:'Regulador giratorio del porcentaje de mezcla: de 0,1 a 6 % en pasos de 0,1. El valor sale en la pantalla y los LED del anillo lo acompañan.'},
+ ft1:{c:'yellow',ico:'foamT',sub:'1',n:'Tanque de espumógeno 1',f:'Selecciona el tanque 1 (100 l) como fuente de espumógeno. LED naranja: preseleccionado.'},
+ ft2:{c:'yellow',ico:'foamT',sub:'2',n:'Tanque de espumógeno 2',f:'Selecciona el tanque 2 (50 l) como fuente de espumógeno.'},
+ fext:{c:'yellow',ico:'extIn',n:'Aspiración externa de espumógeno',f:'Abre y cierra la válvula de aspiración externa de espumógeno, para aspirar de un bidón con la manguera de aspiración.',t:['Si aspiras del tanque del camión, la entrada externa debe estar cerrada con su tapón.']},
+ fpurge:{c:'yellow',ico:'bubbles',n:'Purga de la bomba de espumógeno',f:'Activa o desactiva la purga de la bomba de espumógeno. Manteniéndolo pulsado se purga a mano.',t:['La bomba de espumógeno no debe girar en seco más de 20 segundos.']},
+ inj:{c:'yellow',ico:'inject',sub:'1',n:'Punto de inyección 1 de presión normal',f:'Preselecciona el punto de inyección del Variomatic. Da espuma a las salidas del lado derecho: TB45 y TB70.'},
+ ffill1:{c:'yellow',ico:'tankIn',sub:'1',n:'Llenado del tanque 1 de espumógeno',f:'Abre y cierra la válvula de llenado del tanque 1 usando la bomba de espumógeno, desde un bidón por la aspiración externa. Se para sola al llenarse.'},
+ ffill2:{c:'yellow',ico:'tankIn',sub:'2',n:'Llenado del tanque 2 de espumógeno',f:'Igual que el anterior, para el tanque 2.'},
+ rinse:{c:'yellow',ico:'spray',n:'Enjuague',f:'Arranca y detiene el enjuague automático del sistema de espuma con agua de la cisterna (tres ciclos con pausas).',t:['Tanque de agua por encima del 25 % y bomba de agua apagada.']},
+ fair:{c:'yellow',ico:'air',n:'Drenaje y limpieza con aire a presión',f:'Inicia y detiene el soplado con aire comprimido del sistema de espuma y abre y cierra la válvula de drenaje.'},
+ drain:{lev:'grey',ico:'drain',n:'Drenaje de la bomba',f:'Abre y cierra la válvula de drenaje de todo el sistema de bomba.',t:['Para vaciar: salidas abiertas, drenaje abierto y conmuta varias veces las llaves de bola.']},
+ fill:{lev:'green',ico:'tankIn',n:'Llenado del tanque de agua a través de la bomba',f:'Abre y cierra la válvula de llenado de la cisterna desde la bomba. Con la bomba en marcha también sirve de circuito de refrigeración (recircula al tanque).',t:['Si sale agua por el rebosadero, baja la presión y ciérralo.','Presión de llenado de la cisterna: máximo 5 bar.']},
+ extV:{lev:'blue',ico:'extIn',n:'Válvula de aspiración externa de agua',f:'Abre y cierra la válvula de la toma de aspiración exterior DN125 (Storz A).',t:['Úsala para aspirar con mangotes o para alimentar desde hidrante.','No sirve para reducir la presión de entrada; si supera 10 bar usa un reductor.']},
+ cebado:{lev:'blue',ico:'prime',n:'Sistema de cebado',f:'Activa el cebador de pistones: saca el aire de la aspiración hasta que llega el agua. Si se deja activado, vuelve a cebar solo si se rompe la columna de agua o la presión baja de 2 bar.',t:['Mantenlo hasta que salga agua o la bomba pase de 2 bar; después desactívalo.','Ceba hasta 7,5 m de altura (unos 25 s); a 3 m, unos 4 s.','Con alimentación desde hidrante NO se acciona.']},
+ hp:{lev:'violet',ico:'hp',n:'Válvula inversora PN – PN/AP',f:'Cambia entre solo presión normal y presión normal + alta presión. Conecta la etapa de alta (4 rodetes) sin cortar la baja.',t:['Prerrequisito para el pronto socorro.','Alta presión nominal: 400 l/min a 40 bar.']},
+ hpReel:{lev:'violet',ico:'hpReel',n:'Pronto socorro de alta presión',f:'Abre y cierra el carrete de pronto socorro (40 m Ø25 semirrígida, lanza Nepiro Ergo).',t:['Presión nominal 40 bar; puede haber picos más altos.','Antes de desconectar la manguera, despresurízala disparando la lanza.']},
+ hpOut:{lev:'violet',ico:'valve',n:'Salida de alta presión',f:'Abre y cierra la salida libre de alta presión del compartimento de la bomba (lado izquierdo).'},
+ gBP:{n:'Manómetro de agua (baja presión)',f:'Presión de salida de la bomba, de 0 a 25 bar.',t:['Presión máxima habitual en el manómetro: unos 17 bar.']},
+ gVac:{n:'Manovacuómetro',f:'Presión o vacío en la aspiración: de −1 a 25 bar. Negativo = aspirando (vacío); positivo = entra agua con presión (hidrante).',t:['Alimentando desde hidrante no debe bajar de 1–2 bar o la manguera se estrangula.','Prueba de estanqueidad: vacío de 0,8 bar que no debe perder más de 0,1 bar en un minuto.']},
+ gHP:{n:'Manómetro de alta presión',f:'Presión de salida de la etapa de alta, de 0 a 100 bar.'},
+ scr:{n:'Pantalla LCS de 3,5"',f:'Muestra nivel de agua y espumógeno, revoluciones del motor y de la bomba, presión, temperaturas y horas de servicio. En modo espuma: concentración y caudales de agua y espumógeno.',t:['Las advertencias se confirman con la tecla central.']},
+ kback:{n:'Volver a la pantalla anterior',f:'Vuelve a la pantalla anterior; en ajustes mueve el campo hacia la izquierda.'},
+ kok:{n:'Confirmar mensaje',f:'Confirma un mensaje o una selección.'},
+ knext:{n:'Ir a la pantalla siguiente',f:'Pasa a la pantalla siguiente; en ajustes mueve el campo hacia la derecha.'},
+ lPump:{n:'Testigo de bomba',f:'Indica una avería o fallo de la bomba (en el simulador: bomba en seco o cisterna vacía).'},
+ lEng:{n:'Testigo de motor',f:'Indica un fallo en el motor.'},
+ lOil:{n:'Presión de aceite',f:'Presión de aceite del motor insuficiente (se enciende con el motor parado).'},
+ lFuel:{n:'Combustible',f:'Nivel del depósito de gasoil (150 l) insuficiente.'},
+ lBat:{n:'Tensión de batería',f:'Tensión de las baterías insuficiente.'},
+ lAir:{n:'Aire comprimido',f:'Presión del sistema de aire comprimido insuficiente: sin aire no se mueven las válvulas electroneumáticas.'}
+};
+const WATER=['start','stop','reg','idle','pre','tankV','light','faro','reel','eng','maint'];
+const FOAM=['fstart','fstop','fpct','ft1','ft2','fext','fpurge','inj','ffill1','ffill2','rinse','fair'];
+const LEV=['drain','fill','extV','cebado','hp','hpReel','hpOut'];
+const LAMPS=[['lPump','Bomba','<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v5m0 3v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],['lEng','Motor','<path d="M5 9h3V7h6v2h2l2 2h2v6h-2l-2 2H8l-3-3z" fill="currentColor"/>'],['lOil','Aceite','<path d="M3 13h9l6-4 3 2-5 6H5zM12 9V7m-2 0h4M20 15c0 1-.6 2-1.4 2S17 16 17 15s1.4-2.5 1.4-2.5S20 14 20 15z" fill="currentColor"/>'],['lFuel','Gasoil','<path d="M5 4h8v16H5zM13 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-2-2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 6h4v4H7z" fill="currentColor"/>'],['lBat','Batería','<path d="M3 8h18v11H3zM6 5h3v3H6zm9 0h3v3h-3zM6 13h4m6-2v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="2"/>'],['lAir','Aire','<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5m0 3v.5M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
+
+function ctlHtml(id){const d=CT[id];
+ if(d.dial)return '<div class="cw dialw"><button class="dial'+(d.foam?' yel':'')+'" data-c="'+id+'" aria-label="'+esc(d.n)+'"><span class="ring">'+Array.from({length:16},(_,i)=>{const a=(-135+i*18)*Math.PI/180;return '<i style="transform:translate('+(Math.sin(a)*49).toFixed(1)+'px,'+(-Math.cos(a)*49).toFixed(1)+'px)"></i>'}).join('')+'</span><span class="cap" id="cap_'+id+'"></span></button><label>'+esc(d.n)+'</label></div>';
+ if(d.lev)return '<div class="cw"><button class="lev k-'+d.lev+'" data-c="'+id+'" aria-label="'+esc(d.n)+'"><span class="slot"></span><span class="knob">'+ic(d.ico)+'</span></button><label>'+esc(d.n)+'</label></div>';
+ return '<div class="cw"><button class="ct c-'+d.c+(d.round?' round':'')+'" data-c="'+id+'" aria-label="'+esc(d.n)+'"><span class="led" id="led_'+id+'"></span>'+(d.em?'<em>'+d.em+'</em>':ic(d.ico))+(d.sub?'<b style="position:absolute;left:7px;bottom:4px;font:800 13px Barlow,sans-serif">'+d.sub+'</b>':'')+'</button><label>'+esc(d.n.replace(' del sistema de bomba','').replace(' del vehículo',''))+'</label></div>'}
+$('gWater').innerHTML=WATER.map(ctlHtml).join('');$('gFoam').innerHTML=FOAM.map(ctlHtml).join('');$('gLev').innerHTML=LEV.map(ctlHtml).join('');
+$('lamps').innerHTML=LAMPS.map(l=>'<button class="lamp" data-c="'+l[0]+'" id="'+l[0]+'"><svg viewBox="0 0 24 24">'+l[2]+'</svg>'+l[1]+'</button>').join('');
+/* manómetros */
+function gaugeSvg(id,lab,ticks,unit,ang){let s='<svg viewBox="0 0 120 120"><defs><radialGradient id="gf'+id+'" cx="50%" cy="40%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe2e6"/></radialGradient></defs><circle cx="60" cy="60" r="57" fill="#1a1c1f" stroke="#8d939b" stroke-width="2.5"/><circle cx="60" cy="60" r="51" fill="url(#gf'+id+')"/>';
+ ticks.forEach(t=>{const a=ang(t)*Math.PI/180,x1=60+Math.sin(a)*46,y1=60-Math.cos(a)*46,x2=60+Math.sin(a)*39,y2=60-Math.cos(a)*39,xt=60+Math.sin(a)*30,yt=60-Math.cos(a)*30;s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1a1c1f" stroke-width="2"/><text x="'+xt.toFixed(1)+'" y="'+(yt+3.5).toFixed(1)+'" font-size="9.5" text-anchor="middle" fill="#1a1c1f" font-family="Barlow" font-weight="700">'+t+'</text>'});
+ s+='<text x="60" y="84" font-size="9" text-anchor="middle" fill="#555" font-family="Barlow" font-weight="700">'+unit+'</text><g id="nd_'+id+'" style="transition:transform .3s;transform-origin:60px 60px"><path d="M58 64 L60 14 L62 64z" fill="#d7261e"/></g><circle cx="60" cy="60" r="5" fill="#1a1c1f"/></svg>';return s}
+const GA={gBP:{t:[0,5,10,15,20,25],u:'bar',a:v=>-135+v/25*270},gVac:{t:[-1,0,5,10,15,20,25],u:'bar',a:v=>v<0?-135+(v+1)*90:-45+v/25*180},gHP:{t:[0,20,40,60,80,100],u:'bar AP',a:v=>-135+v/100*270}};
+$('gauges').innerHTML=[['gBP','Manómetro BP'],['gVac','Manovacuómetro'],['gHP','Manómetro AP']].map(g=>'<button class="gauge" data-c="'+g[0]+'">'+gaugeSvg(g[0],g[1],GA[g[0]].t,GA[g[0]].u,GA[g[0]].a)+'<span>'+g[1]+'</span></button>').join('');
+
+/* ---------- simulador ---------- */
+let S;function resetSim(){S={eng:true,pump:false,set:0,P:0,dre:false,pre:false,preset:8,tankV:false,extV:false,hydrant:false,cebado:false,primeT:0,primed:false,vac:0,hp:false,hpReel:false,hpOut:false,fill:false,drain:false,light:false,faro:false,reel:0,maint:false,outlets:false,water:100,f1:100,f2:100,foam:false,ft:0,fext:false,inj:false,ffill:0,filling:false,pct:3,rinse:0,fair:0,purged:false,dryT:0,rpm:0,prpm:0,scr:0,blink:{},alarm:''};}
+resetSim();
+function blink(id){S.blink[id]=performance.now()+2200}
+function press(id){const s=S;switch(id){
+ case'start':if(!s.eng){blink(id);toast('El motor está parado: arráncalo primero');break}s.pump=true;break;
+ case'stop':if(s.pump){Object.assign(s,{pump:false,set:0,dre:false,pre:false,tankV:false,extV:false,cebado:false,primed:false,hp:false,hpReel:false,hpOut:false,fill:false,foam:false,inj:false,filling:false})}break;
+ case'idle':s.set=0;s.dre=false;s.pre=false;break;
+ case'pre':if(!s.pump){blink(id);toast('Primero pon en marcha la bomba');break}s.set=s.preset;s.dre=true;s.pre=true;break;
+ case'tankV':s.tankV=!s.tankV;break;
+ case'light':s.light=!s.light;break;case'faro':s.faro=!s.faro;break;
+ case'reel':s.reel=performance.now()+2500;break;
+ case'eng':if(s.eng&&s.pump){blink(id);toast('Para antes la bomba (STOP)');break}s.eng=!s.eng;break;
+ case'maint':s.maint=!s.maint;break;
+ case'fstart':if(!s.pump){blink(id);toast('El sistema de espuma necesita la bomba de agua en marcha');break}
+  if(s.ffill){s.filling=true;break}
+  if(!s.ft&&!s.fext){blink(id);toast('Elige antes la fuente: tanque 1, tanque 2 o aspiración externa');break}
+  if(!s.inj){blink(id);toast('Falta preseleccionar el punto de inyección');break}
+  s.foam=true;if(!s.purged){s.purged=true;toast('Primera puesta en marcha: la bomba de espumógeno se purga sola')}break;
+ case'fstop':s.foam=false;s.filling=false;break;
+ case'ft1':case'ft2':{const n=id==='ft1'?1:2;s.ft=s.ft===n?0:n;if(s.ft)s.fext=false;break}
+ case'fext':s.fext=!s.fext;if(s.fext)s.ft=0;break;
+ case'inj':s.inj=!s.inj;break;
+ case'fpurge':s.purged=true;toast('Purga de la bomba de espumógeno');break;
+ case'ffill1':case'ffill2':{if(s.foam){blink(id);toast('Detén antes la espuma: no se puede llenar mientras se usa');break}const n=id==='ffill1'?1:2;s.ffill=s.ffill===n?0:n;break}
+ case'rinse':if(s.foam){blink(id);toast('Detén antes la espuma');break}s.rinse=performance.now()+4000;break;
+ case'fair':s.fair=performance.now()+3000;break;
+ case'drain':s.drain=!s.drain;break;
+ case'fill':s.fill=!s.fill;break;
+ case'extV':s.extV=!s.extV;if(!s.extV)s.primed=false;break;
+ case'cebado':if(!s.pump){blink(id);toast('El cebador trabaja con la bomba en marcha');break}s.cebado=!s.cebado;s.primeT=0;break;
+ case'hp':s.hp=!s.hp;break;
+ case'hpReel':s.hpReel=!s.hpReel;if(s.hpReel&&!s.hp)toast('Ojo: activa también la etapa de AP (válvula inversora)');break;
+ case'hpOut':s.hpOut=!s.hpOut;break;
+ case'kback':case'knext':s.scr=s.scr?0:1;break;
+ case'kok':s.alarm='';break;
+ }ui()}
+function src(){const s=S;if(!s.pump)return null;if(s.tankV&&s.water>.2)return'tank';if(s.extV&&(s.hydrant||s.primed))return'ext';return null}
+let lastT=performance.now();
+function tick(){const now=performance.now(),dt=Math.min(.25,(now-lastT)/1000);lastT=now;const s=S;
+ const w=src();
+ /* cebado */
+ if(s.pump&&s.cebado){s.primeT+=dt;if(s.extV&&!s.hydrant&&s.primeT>3)s.primed=true;}
+ /* presión */
+ let tgt=0;if(w)tgt=Math.max(1.2,s.set);if(s.hydrant&&s.extV&&!s.pump)tgt=0;
+ s.P+=(tgt-s.P)*Math.min(1,dt*2.2);if(Math.abs(s.P-tgt)<.02)s.P=tgt;
+ if(s.pump&&!w){s.dryT+=dt}else s.dryT=0;
+ /* manovacuómetro */
+ let vt=0;if(s.pump&&s.tankV)vt=.2;else if(s.extV&&s.hydrant)vt=s.pump?4.2-s.P*.08:4.5;else if(s.extV&&s.pump&&s.cebado&&!s.primed)vt=-.55;else if(s.extV&&s.primed&&s.pump)vt=-.3;else if(s.maint&&s.cebado&&s.pump&&!s.tankV&&!s.extV)vt=-.8;
+ s.vac+=(vt-s.vac)*Math.min(1,dt*1.6);
+ /* caudal y niveles */
+ const flow=(s.outlets&&s.P>.5)?Math.round(150*Math.sqrt(s.P)):0;s.flow=flow;
+ if(w==='tank')s.water=Math.max(0,s.water-flow/60*dt/3500*100);
+ if(s.fill&&w==='ext')s.water=Math.min(100,s.water+(s.P>1?900:0)/60*dt/3500*100);
+ s.ffl=s.foam&&w?flow*s.pct/100:0;if(s.foam&&w){if(s.ft===1)s.f1=Math.max(0,s.f1-s.ffl/60*dt);if(s.ft===2)s.f2=Math.max(0,s.f2-s.ffl/60*dt*2)}
+ if(s.filling&&s.ffill){if(s.ffill===1){s.f1=Math.min(100,s.f1+dt*2.5);if(s.f1>=100){s.filling=false;toast('Tanque 1 lleno: la bomba de espumógeno se para sola')}}else{s.f2=Math.min(100,s.f2+dt*5);if(s.f2>=100){s.filling=false;toast('Tanque 2 lleno: la bomba de espumógeno se para sola')}}}
+ /* revoluciones */
+ const rt=s.eng?(s.pump&&w?650+s.set*95:s.pump?700:620):0;s.rpm+=(rt-s.rpm)*Math.min(1,dt*2.5);s.prpm=s.pump?Math.min(3320,s.rpm*1.45):0;
+ if(s.dryT>10&&!s.alarm)s.alarm='Bomba en seco';if(s.water<=.2&&s.tankV&&s.pump)s.alarm='Cisterna vacía';
+ ui();guideTick()}
+function ui(){const s=S,now=performance.now();
+ const led=(id,st)=>{const e=$('led_'+id);if(!e)return;e.className='led'+(S.blink[id]>now?' b':st?' '+st:'')};
+ led('start',s.pump?'g':'');led('stop','');led('idle',s.pump&&s.set===0?'g':'');led('pre',s.pre?'g':'');led('tankV',s.tankV?'g':'');led('light',s.light?'g':'');led('faro',s.faro?'g':'');led('reel',s.reel>now?'g':'');led('eng',s.eng?'g':'');led('maint',s.maint?'g':'');
+ led('fstart',s.foam||s.filling?'g':'');led('fstop','');led('ft1',s.ft===1?(s.foam?'g':'o'):'');led('ft2',s.ft===2?(s.foam?'g':'o'):'');led('fext',s.fext?(s.foam?'g':'o'):'');led('fpurge','');led('inj',s.inj?(s.foam?'g':'o'):'');led('ffill1',s.ffill===1?(s.filling?'g':'o'):'');led('ffill2',s.ffill===2?(s.filling?'g':'o'):'');led('rinse',s.rinse>now?'g':'');led('fair',s.fair>now?'g':'');
+ LEV.forEach(id=>{const b=document.querySelector('[data-c="'+id+'"]');if(b)b.classList.toggle('up',!!s[id])});
+ /* reguladores */
+ const ring=(id,frac,cls)=>{const d=document.querySelector('[data-c="'+id+'"]');if(!d)return;const n=Math.round(frac*16);d.querySelectorAll('.ring i').forEach((e,i)=>e.classList.toggle('on',i<n));d.classList.toggle('blue',cls==='blue');d.classList.toggle('ok',cls==='ok')};
+ ring('reg',s.set/17,s.pre?'blue':(s.dre?'ok':(s.pump&&s.set>0&&Math.abs(s.P-s.set)<.15?'ok':'')));$('cap_reg').innerHTML=s.set.toFixed(1)+'<small>bar</small>';
+ ring('fpct',s.pct/6,'');$('cap_fpct').innerHTML=s.pct.toFixed(1)+'<small>%</small>';
+ /* manómetros */
+ const nd=(id,v)=>{$('nd_'+id).style.transform='rotate('+GA[id].a(v)+'deg)'};nd('gBP',Math.min(25,s.P));nd('gVac',Math.max(-1,Math.min(25,s.vac)));nd('gHP',s.hp&&s.P>0?Math.min(100,s.P*4.2):0);
+ /* testigos */
+ const L=(id,on)=>$(id).classList.toggle('on',!!on);L('lPump',s.alarm);L('lEng',false);L('lOil',!s.eng);L('lFuel',false);L('lBat',!s.eng);L('lAir',false);
+ /* pantalla */
+ const bar=(v,f)=>'<div class="bar'+(f?' f':'')+'"><b style="width:'+Math.max(0,Math.min(100,v)).toFixed(0)+'%"></b></div>';
+ let h='<div class="sh"><span>'+(s.scr?'ESPUMA':'AGUA')+(s.maint?' · MANTENIMIENTO':'')+'</span><span>Bomba '+(s.pump?'ON':'OFF')+'</span></div>';
+ if(!s.scr)h+='<div class="sb"><div class="big">'+s.P.toFixed(1)+'<small>bar presión bomba</small></div><div><span class="lbl">Agua '+s.water.toFixed(0)+' %</span>'+bar(s.water)+'</div><div><span class="lbl">Espumógeno '+((s.f1*100+s.f2*50)/150).toFixed(0)+' %</span>'+bar((s.f1*100+s.f2*50)/150,1)+'</div><div><span class="lbl">Motor</span><div class="val">'+Math.round(s.rpm)+' rpm</div></div><div><span class="lbl">Bomba</span><div class="val">'+Math.round(s.prpm)+' rpm</div></div></div>';
+ else h+='<div class="sb"><div class="big">'+s.pct.toFixed(1)+'<small>% concentración</small></div><div><span class="lbl">Caudal agua</span><div class="val">'+s.flow+' l/min</div></div><div><span class="lbl">Caudal espumógeno</span><div class="val">'+(s.ffl||0).toFixed(1)+' l/min</div></div><div><span class="lbl">Tanque 1 (100 l)</span>'+bar(s.f1,1)+'</div><div><span class="lbl">Tanque 2 (50 l)</span>'+bar(s.f2,1)+'</div></div>';
+ h+='<div class="sf">'+(s.alarm?'<span class="alarm">⚠ '+s.alarm+' · confirma con ■</span>':'<span>Refrig. '+(s.eng?82:20)+' °C · Aceite '+(s.eng?94:20)+' °C</span><span>Salidas '+(s.outlets?'abiertas':'cerradas')+'</span>')+'</div>';
+ $('scr').innerHTML=h}
+setInterval(()=>{if(tab==='vpan')tick()},120);
+$('simReset').addEventListener('click',()=>{resetSim();ui();toast('Simulador reiniciado')});
+
+function ctlInfo(id){const d=CT[id];const col={green:'green',red:'red',blue:'blue',yellow:'yellow',violet:'violet',white:'grey',grey:'grey'}[d.c||d.lev]||'dark';
+ const grpN=FOAM.includes(id)?'Espuma':LEV.includes(id)?'Palanca':WATER.includes(id)?'Bomba · agua':GA[id]?'Instrumento':LAMPS.some(l=>l[0]===id)?'Testigo':'Pantalla';
+ let h='<h2 id="shT">'+esc(d.n)+'</h2><p class="sub"><span class="pill '+col+'">'+grpN+'</span></p><p>'+esc(d.f)+'</p>';
+ if(id==='reg')h+='<div class="rng"><input type="range" min="0" max="17" step=".5" value="'+S.set+'" id="rgSet" aria-label="Presión deseada"><output id="rgOut">'+S.set.toFixed(1)+' bar</output></div><button class="btn" id="rgC">Pulsar el centro (fijar con DRE)</button>';
+ if(id==='fpct')h+='<div class="rng"><input type="range" min=".1" max="6" step=".1" value="'+S.pct+'" id="rgPct" aria-label="Concentración"><output id="rgPo">'+S.pct.toFixed(1)+' %</output></div>';
+ if(d.t)h+='<h3>A tener en cuenta</h3><ul>'+d.t.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ if(['start','fstart','tankV','ft1','ft2','fext','inj','ffill1','ffill2'].includes(id))h+='<p class="note">LED: verde = activo · naranja = preseleccionado · verde parpadeando = espera a otra función · rojo = fallo.</p>';
+ return h}
+$('shBody').addEventListener('input',e=>{if(e.target.id==='rgSet'){if(!S.pump){toast('Pon en marcha la bomba para subir la presión');e.target.value=0;return}S.set=+e.target.value;S.pre=false;S.dre=false;$('rgOut').textContent=S.set.toFixed(1)+' bar';ui();if(guide)guideCheck('reg')}if(e.target.id==='rgPct'){S.pct=+e.target.value;$('rgPo').textContent=S.pct.toFixed(1)+' %';ui();if(guide)guideCheck('fpct')}});
+$('shBody').addEventListener('click',e=>{if(e.target.id==='rgC'){if(!S.pump||S.set<=0){toast('Primero sube la presión con el regulador');return}S.dre=true;ui();toast('Regulador automático activado: presión fijada');if(guide)guideCheck('regc')}});
+$('plate').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c;const d=CT[id];if(!d)return;
+ const act=!GA[id]&&!LAMPS.some(l=>l[0]===id)&&id!=='scr'&&!d.dial;
+ if(act)press(id);
+ if(guide&&act){guideCheck(id);return}
+ openSheet(ctlInfo(id),'c_'+id,true)});
+
+/* ===================== MANIOBRAS ===================== */
+/* paso: [texto, mando a pulsar | null (manual), condición opcional] */
+const MAN=[
+ {id:'tank',t:'Aspiración desde la cisterna',d:'Lo normal al llegar: agua del propio tanque.',w:'La bomba no debe girar en seco más de 3 minutos. Trabaja siempre con alguna salida abierta.',st:[
+  ['Detén el vehículo, punto muerto, freno de estacionamiento y motor al ralentí.'],
+  ['Conecta las mangueras a las salidas de presión.'],
+  ['Pulsa START para poner en marcha la bomba.','start',()=>S.pump],
+  ['Abre la válvula de aspiración del tanque de agua (azul).','tankV',()=>S.tankV],
+  ['Activa el sistema de cebado hasta que salga agua o la bomba pase de 2 bar.','cebado',()=>S.cebado],
+  ['Desactiva el cebado para que no siga funcionando.','cebado',()=>!S.cebado],
+  ['Abre las salidas de presión (válvulas de husillo).',null,null,()=>{S.outlets=true}],
+  ['Sube la presión con el regulador hasta unos 7 bar.','reg',()=>S.set>=6.5],
+  ['Pulsa el centro del regulador para fijar la presión (DRE).','reg',()=>S.dre]]},
+ {id:'ext',t:'Aspiración externa (mangotes)',d:'Desde balsa, piscina o depósito abierto.',w:'Riesgo de cavitación: si la bomba suena como si llevara piedrecitas y cae el caudal, baja revoluciones, caudal o altura de aspiración. Filtro siempre al menos 20 cm bajo el agua, sin barro ni arena.',st:[
+  ['Conecta los mangotes a la aspiración Storz A (Ø110) con válvula de pie y filtro, y las mangueras de presión.'],
+  ['Comprueba que la válvula de aspiración del tanque está cerrada (LED apagado).',null,()=>!S.tankV],
+  ['Abre la válvula de aspiración externa (palanca azul).','extV',()=>S.extV],
+  ['Pulsa START.','start',()=>S.pump],
+  ['Activa el sistema de cebado y espera a que el manovacuómetro marque vacío y llegue el agua.','cebado',()=>S.cebado],
+  ['Espera a tener agua: la presión pasa de 2 bar.',null,()=>S.primed&&S.P>1.1,null,'wait'],
+  ['Abre las salidas de presión.',null,null,()=>{S.outlets=true}],
+  ['Ajusta la presión con el regulador (unos 7 bar).','reg',()=>S.set>=6.5],
+  ['Trabaja por encima de 2 bar o desactiva el cebado.','cebado',()=>!S.cebado]]},
+ {id:'hyd',t:'Alimentación desde hidrante',d:'Entrada de agua con presión por la aspiración.',w:'NO accionar el cebado. Presión de entrada máx. 10 bar (si es mayor, reductor). El manovacuómetro no debe bajar de 1–2 bar. Con espuma no se alimenta por la aspiración: se llena la cisterna y se aspira de ella.',pre:()=>{S.hydrant=true},st:[
+  ['Conecta las mangueras de presión y el colector a la aspiración exterior. Deja abierta al menos una salida.',null,null,()=>{S.outlets=true}],
+  ['Baja la bomba al ralentí.','idle',()=>S.set===0],
+  ['Cierra la válvula de aspiración del tanque (LED apagado).',null,()=>!S.tankV],
+  ['Abre la válvula de aspiración externa (palanca azul).','extV',()=>S.extV],
+  ['Abre poco a poco el hidrante: el manovacuómetro sube a presión positiva.'],
+  ['Cuando llegue el agua, pulsa START.','start',()=>S.pump],
+  ['Ajusta la presión con el regulador.','reg',()=>S.set>=6.5]]},
+ {id:'hp',t:'Pronto socorro de alta presión',d:'Carrete de 40 m con lanza Nepiro Ergo.',w:'Presión nominal 40 bar, con posibles picos. Antes de desconectar la manguera, despresurízala disparando la lanza. Baja la guía antes de cerrar el armario.',st:[
+  ['Bomba en marcha aspirando de la cisterna.','start',()=>S.pump],
+  ['Abre la aspiración del tanque si no lo está.','tankV',()=>S.tankV],
+  ['Activa la etapa de alta: válvula inversora PN-PN/AP (violeta).','hp',()=>S.hp],
+  ['Suelta el freno del carrete, saca la lanza, sube la guía, saca la manguera necesaria y vuelve a frenar.'],
+  ['Abre el pronto socorro de alta presión (violeta).','hpReel',()=>S.hpReel],
+  ['Sube la presión: el manómetro de AP debe acercarse a 40 bar.','reg',()=>S.set>=9],
+  ['Al terminar: cierra el pronto socorro.','hpReel',()=>!S.hpReel],
+  ['Despresuriza disparando la lanza y enrolla con «Rebobinado de carrete».','reel',()=>S.reel>performance.now()]]},
+ {id:'foam',t:'Espuma con Variomatic',d:'Inyección en las salidas derechas TB45 y TB70.',w:'La bomba de espumógeno no debe girar en seco más de 20 s. Enjuaga el sistema como mucho un mes después de usarlo.',st:[
+  ['Bomba funcionando desde la cisterna.','start',()=>S.pump],
+  ['Aspiración del tanque abierta.','tankV',()=>S.tankV],
+  ['Selecciona el tanque de espumógeno 1 (LED naranja).','ft1',()=>S.ft===1],
+  ['Preselecciona el punto de inyección 1 (LED naranja).','inj',()=>S.inj],
+  ['Pulsa START espuma (amarillo).','fstart',()=>S.foam],
+  ['Ajusta la concentración con el regulador de espuma (por ejemplo 3 %).','fpct',()=>true],
+  ['Abre las salidas y ajusta la presión del agua.','reg',()=>{S.outlets=true;return S.set>=6}],
+  ['Al terminar, pulsa STOP espuma.','fstop',()=>!S.foam],
+  ['Con la bomba de agua parada y el tanque por encima del 25 %, lanza el enjuague.','rinse',()=>S.rinse>performance.now()]]},
+ {id:'fill',t:'Llenar la cisterna con la bomba',d:'Aspirando de fuera o desde hidrante.',w:'Presión de llenado del tanque máx. 5 bar. Desde red: máx. 3.600 l/min a 8 bar; a partir del 95 %, máx. 2.000 l/min a 5 bar. La válvula de vaciado del tanque debe estar cerrada.',pre:()=>{S.hydrant=true;S.water=40},st:[
+  ['Abre la aspiración externa con la alimentación conectada.','extV',()=>S.extV],
+  ['Pulsa START.','start',()=>S.pump],
+  ['Ajusta una presión baja con el regulador (unos 3–4 bar).','reg',()=>S.set>=3],
+  ['Acciona la palanca de llenado del tanque a través de la bomba (verde).','fill',()=>S.fill],
+  ['Vigila el nivel en la pantalla. Si sale por el rebosadero, baja la presión.',null,()=>S.water>41,null,'wait'],
+  ['Cierra la palanca de llenado.','fill',()=>!S.fill]]},
+ {id:'stop',t:'Parada, vaciado y aspirado en seco',d:'Al terminar la intervención.',w:'PELIGRO: apaga la bomba solo al terminar; puede haber compañeros en una línea.',pre:()=>{Object.assign(S,{pump:true,tankV:true,set:7,P:7,outlets:true})},st:[
+  ['Baja la presión: Revoluciones en ralentí.','idle',()=>S.set===0],
+  ['Pulsa STOP.','stop',()=>!S.pump],
+  ['Abre las salidas y acciona el drenaje de la bomba (palanca gris).','drain',()=>S.drain],
+  ['Cuando no salga más agua, cierra el drenaje.','drain',()=>!S.drain],
+  ['Activa Mantenimiento de la bomba.','maint',()=>S.maint],
+  ['Pulsa START.','start',()=>S.pump],
+  ['Acciona el cebado unos 30 segundos (aspirado en seco).','cebado',()=>S.cebado],
+  ['Desactiva el cebado y pulsa STOP.','stop',()=>!S.pump],
+  ['Desactiva Mantenimiento y deja todas las válvulas cerradas.','maint',()=>!S.maint]]},
+ {id:'leak',t:'Prueba de estanqueidad (vacío)',d:'Comprobar que la bomba aspira sin pérdidas.',w:'La bomba es estanca si el vacío no cae más de 0,1 bar en un minuto. Si no llega a 0,8 bar, prueba con presión de agua de 3–6 bar por la aspiración.',st:[
+  ['Cierra todas las válvulas del sistema de bomba.',null,()=>!S.tankV&&!S.extV],
+  ['Activa Mantenimiento de la bomba.','maint',()=>S.maint],
+  ['Pulsa START.','start',()=>S.pump],
+  ['Acciona el cebado hasta unos 0,8 bar de vacío en el manovacuómetro.','cebado',()=>S.cebado],
+  ['Espera a que llegue a −0,8 bar.',null,()=>S.vac<-.75,null,'wait'],
+  ['Desactiva el cebado y observa la aguja durante un minuto.','cebado',()=>!S.cebado],
+  ['Termina: desactiva Mantenimiento y quita el vacío abriendo brevemente una salida.','maint',()=>!S.maint]]}
+];
+$('manList').innerHTML=MAN.map((m,i)=>'<div class="mi" id="mi_'+m.id+'"><button aria-expanded="false" data-mi="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(m.t)+'</b><small>'+esc(m.d)+'</small></span></button><div class="body" hidden><ol class="steps">'+m.st.map(s=>'<li>'+esc(s[0])+(s[1]?' <span class="pill '+(({start:'green',stop:'red',idle:'grey',pre:'grey',tankV:'blue',extV:'blue',cebado:'blue',fill:'green',hp:'violet',hpReel:'violet',hpOut:'violet',drain:'grey',maint:'grey',reel:'grey'})[s[1]]||'yellow')+' tag2">'+esc(CT[s[1]].em||CT[s[1]].n.split(' (')[0])+'</span>':'')+'</li>').join('')+'</ol><div class="warn"><b>Ojo:</b> '+esc(m.w)+'</div><button class="btn" data-practice="'+i+'">Practicar en el cuadro ›</button></div></div>').join('');
+$('manList').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(b){const body=b.nextElementSibling;const o=body.hidden;body.hidden=!o;b.setAttribute('aria-expanded',o);return}const p=e.target.closest('[data-practice]');if(p)startGuide(+p.dataset.practice)});
+
+let guide=null;
+function startGuide(i){const m=MAN[i];resetSim();if(m.pre)m.pre();guide={m,i:0};showTab('vpan');ui();guideShow();}
+function guideShow(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(!guide){$('guide').hidden=true;return}
+ const st=guide.m.st[guide.i];$('guide').hidden=false;$('gStep').textContent=guide.m.t+' · paso '+(guide.i+1)+' de '+guide.m.st.length;$('gTxt').textContent=st[0];
+ $('gDone').hidden=!!st[1]||st[4]==='wait';
+ if(st[1]){const el=document.querySelector('[data-c="'+st[1]+'"]');if(el){el.classList.add('hl');const r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-40)el.scrollIntoView({behavior:'smooth',block:'center'})}}}
+function guideCheck(tr){if(!guide)return;const st=guide.m.st[guide.i];if(!st[1])return;if(tr!==st[1]&&!(tr==='regc'&&st[1]==='reg'))return;if(!st[2]||st[2]())setTimeout(guideNext,250)}
+function guideTick(){if(!guide)return;const st=guide.m.st[guide.i];if(st[4]==='wait'&&st[2]&&st[2]())guideNext()}
+function guideNext(){if(!guide)return;const st=guide.m.st[guide.i];if(st[3])st[3]();guide.i++;if(guide.i>=guide.m.st.length){const t=guide.m.t;guide=null;guideShow();toast('¡Maniobra completada! '+t);return}guideShow()}
+$('gDone').addEventListener('click',()=>{if(!guide)return;const st=guide.m.st[guide.i];if(st[2]&&!st[2]()){toast('Aún no: revisa el cuadro');return}guideNext()});
+$('gExit').addEventListener('click',()=>{guide=null;guideShow()});
+
+/* ===================== FICHA ===================== */
+const FICHA=[
+ ['Vehículo',[['Tipo','BUP 3500/150/50 L 4x4 (TLF 3500-150-50 ET)'],['Carrocero','Rosenbauer Española'],['Chasis','Renault D16 High K R4x4 320 doble cabina'],['Plazas','1+1 delante · 4 detrás'],['Neumáticos','11 R22.5 · delante sencillo, detrás gemelo'],['Presión ruedas','8,15 bar del. · 8,25 bar tras.']]],
+ ['Dimensiones',[['Largo','7,47 m'],['Ancho','2,51 m'],['Alto','3,45 m'],['Batalla','4.100 mm'],['Voladizos','1.390 mm del. · 1.942 mm tras.'],['Ángulos','ataque 27° · salida 23° · ventral 24°']]],
+ ['Pesos',[['MMA','16.000 kg'],['En orden de marcha','15.750 kg'],['En vacío','10.302 kg'],['Máx. eje delantero','5.600 kg'],['Máx. eje trasero','10.900 kg'],['Equipamiento','1.200 kg']]],
+ ['Motor y transmisión',[['Motor','Renault DTI 8 · 7,7 l · Euro VI'],['Potencia','320 CV (235 kW) a 2.100 rpm'],['Par','1.200 Nm de 1.050 a 1.600 rpm'],['Caja','Optishift 8AP automática con convertidor'],['Freno motor','ralentizador de escape + Optibrake'],['Gasoil','150 l (≈10 h de bomba a régimen nominal)']]],
+ ['Bomba NH35',[['Tipo','centrífuga combinada: 1 rodete BP + 4 rodetes AP'],['Baja presión','3.500 l/min a 10 bar (3 m de aspiración)'],['Alta presión','400 l/min a 40 bar'],['Clasificación','FPN 10-3000 y FPH 40-250 (EN 1028)'],['Rev. máximas','3.320 rpm'],['Material','acero inoxidable dúplex (vale agua salada)'],['Protección','válvula térmica: se abre a 55–60 °C']]],
+ ['Cebado y regulación',[['Cebador','pistones de doble efecto, automático'],['Tiempos','3 m en 4 s · 7,5 m en 25 s'],['Regulador','DRE automático de presión'],['Variación BP','≤ 1,8 bar al doblar/reducir caudal'],['Variación AP','≤ 3,19 bar']]],
+ ['Agua y espuma',[['Cisterna','3.500 l en polipropileno, con rompeolas'],['Espumógeno','2 tanques: 100 l y 50 l'],['Dosificador','Variomatic, 0,1–6 % en pasos de 0,1'],['Inyección','salidas derechas TB45 y TB70'],['Llenado red','máx. 3.600 l/min a 8 bar; >95 %: 2.000 l/min a 5 bar']]],
+ ['Salidas y aspiración',[['Aspiración','DN125 Storz A (Ø110), hacia atrás'],['Baja presión','4 × 2½": 2 TB70 + 2 TB45 (husillo)'],['Espuma','1 TB45 con válvula de bola'],['Recirculación','DN25 al tanque'],['Alta presión','salida DN25 (TB45 y TB25) + carrete'],['Pronto socorro','40 m Ø25 semirrígida · Storz 38 · Nepiro Ergo']]],
+ ['Equipos del vehículo',[['Cabrestante','WARN ZEON 10 · 4.536 kg · Dyneema 10 mm × 25 m'],['Mástil','Teklite · 2 × 12.500 lm · 2,28 m'],['Devanadera','manguera flexible ≥120 m de 25 mm (armario 4)'],['Techo','escaleras con descensor (izq.) y cofre con descensor (dcho.)'],['Eléctrico','24 V · 2 baterías de 185 Ah · cámara 360°']]]
+];
+$('ficha').innerHTML=FICHA.map(f=>'<div class="fc"><h3><i></i>'+esc(f[0])+'</h3><dl class="kv">'+f[1].map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></div>').join('');
+const DOT=['Extintores: polvo ABC 9 kg, CO₂ 5 kg e hídrico 9 l','4 mangotes de aspiración de 2 m Storz A, válvula de pie DN100 y 2 llaves de mangote','Mangueras: 5 de 70×15 m, 6 de 45×20 m, 20 de 25×20 m y 1 Gomtex 70×8 m','Lanzas Ultimatic: 3 de 45 mm (150–500 l/min) y 3 de 25 mm (50–220 l/min)','3 mochilas portamangueras Tanker','Lanzas de espuma (baja y media expansión, humectante)','Columna de hidrante DN80, bifurcaciones 70/2×45 y 45/2×25, reducciones, tapafugas y tapones','Llaves de hidrante, bolardo, boca de riego, minihidrante y levantatapas','Iluminación portátil LED RLS 2000 y maletín de 10 balizas','Azadón, pala, Halligan, maza 5 kg, cortapernos, alcotana, hacha, bichero 3 m, horcas, batefuegos','Motosierra Stihl MS 194 con equipo forestal de protección','Equipo eléctrico: pértiga 45 kV, detector de tensión, banqueta, alfombra aislante y cizalla 25 kV','Excarcelación Weber a batería: cizalla RSC 170, separador SP 44 y cilindro RZT 2-1360, 6 baterías Milwaukee M18 y cargadores','Estabilización Weber Stab Fast y Stab Pack, trinquetes, cojines de elevación W20/W25/W41 de 8 bar','Tableros de rescate, protectores de airbag, cubiertas y escudos de protección, manta de víctima','Desfibrilador Zoll Plus y férulas','Cuerdas guía de 50 m, Auto Roll Courant V6 Max y guía luminosa Waysafe','Minicojines de sellado Vetter y protección química (guantes, botas, trajes Tychem F)','Escalera multiuso y escalera de asalto Arizona 12 peldaños (3,82 m)','Ventiladores: térmico Leader MT236 y a batería Batfan 3 Li+','Sierras sable Weber FSX a batería'];
+$('dotList').innerHTML=DOT.map(x=>'<li>'+esc(x)+'</li>').join('');
+
+/* arranque */
+ui();
+{const h=location.hash.slice(1);if(['vpan','vman','vfic'].includes(h))showTab(h)}
+</script>
+</body>
+</html>
