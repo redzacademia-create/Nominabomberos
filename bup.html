@@ -284,11 +284,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 /* ===================== DATOS DE ARMARIOS ===================== */
 const ARM={
- G1:{n:1,tag:'A1',side:'L',col:0,name:'Armario A1',pos:'Lateral izquierdo · delantero (junto a la cabina)',fixed:['Caja de distribución de 230 V con interruptor diferencial (alimentada desde la toma exterior)','Cargador de las baterías del vehículo','Toma de corriente de 230 V para equipos eléctricos'],seen:[],extra:'Debajo, cofre bajo con escalón abatible.'},
+ G1:{n:1,tag:'A1',side:'L',col:0,name:'Armario A1',pos:'Lateral izquierdo · delantero (junto a la cabina)',fixed:['Caja de distribución de 230 V con interruptor diferencial (alimentada desde la toma exterior)','Cargador de las baterías del vehículo','Toma de corriente de 230 V para equipos eléctricos'],seen:[],front:['Halligan','Maza','Pala','Pico de mango largo','Alcotana','Cizalla pequeña (roja)','Cizalla de cable aislada (amarilla)','Cortapernos (naranja)','Hacha'],back:['Cargadores rápidos Milwaukee con baterías M18 de 8 Ah','Regletas de 230 V','Maletín amarillo','Casco forestal amarillo flúor y caja con el equipo de corte de motosierra (protecciones y motosierra)'],wall:['Dos horcas (Bellota)','Escoba','Bolsa amarilla y piezas de madera curvas en el lateral'],low:['Herramientas de rescate Weber Smart Force a batería en soporte inclinado, con su batería y un bloque amarillo de estabilización'],extra:'Por fuera, debajo del armario, está el depósito de AdBlue (32 l).'},
  G2:{n:2,tag:'A2',side:'R',col:0,name:'Armario A2',pos:'Lateral derecho · delantero (junto a la cabina)',fixed:['Mando a distancia del mástil de iluminación Teklite'],seen:['Arriba, con fondo azul claro: pieza roja con lanza y llaves (parece un monitor portátil)','En medio: bolsa roja grande sujeta con cinchas amarillas','Bandeja extraíble de abajo: filtro de aspiración, lanzas y bifurcaciones rojas','Cofre bajo: dos extintores y el ventilador a batería Batfan 3 Li+'],extra:''},
- G3:{n:3,tag:'A3',side:'L',col:1,name:'Armario A3',pos:'Lateral izquierdo · central (sobre la rueda)',fixed:[],seen:[],extra:'El panel del paso de rueda se abate y hace de escalón.'},
+ G3:{n:3,tag:'A3',side:'L',col:1,name:'Armario A3',pos:'Lateral izquierdo · central (sobre la rueda)',fixed:[],seen:['Balda de arriba: tres focos rojos en su base de carga, bolsa amarilla, una caja gris pequeña y otra grande','Debajo de la balda: tubo de cartón con una pértiga amarilla','Caja amarilla «Airbag-Sicherung» (protección de airbag)','Tacos de madera de estabilización sujetos con cincha','Bolsas o protecciones rojas plegadas','Maleta negra rotulada «BUP-1 7778NNR»','Maletín naranja y negro con una bolsa roja encima, y una caja gris debajo','Abajo, sobre la rueda: calzos'],extra:'El panel del paso de rueda se abate y hace de escalón.'},
  G4:{n:4,tag:'A4',side:'R',col:1,name:'Armario A4',pos:'Lateral derecho · central (sobre la rueda)',fixed:['Devanadera eléctrica de manguera flexible, sin conexión a la bomba (mínimo 120 m de 25 mm en tramos de 20 m), con interruptor «Enrollar» y manivela'],seen:['Arriba: la devanadera de manguera amarilla y un soporte con cuatro rollos de manguera','Bandeja extraíble: ventilador rojo','Bandeja extraíble: bolsas de rescate, negra y roja','Abajo, sobre la rueda: calzos y una barra'],extra:'El panel del paso de rueda se abate y hace de escalón.'},
- G5:{n:5,tag:'A5',side:'L',col:2,name:'Armario A5',pos:'Lateral izquierdo · trasero',fixed:[],seen:[],extra:'Pegatina DEA en la persiana. Debajo, cofre bajo con escalón abatible.'},
+ G5:{n:5,tag:'A5',side:'L',col:2,name:'Armario A5',pos:'Lateral izquierdo · trasero',fixed:[],seen:['Arriba: botiquín rojo y una bolsa negra','En medio: bolsa azul grande sujeta con cincha','Bandeja extraíble: extintor de CO₂, dos botellas de ERA Dräger de repuesto y un equipo de respiración completo','Cofre bajo: sacas amarillas Petzl (cuerdas), un barreño negro, una caja de herramientas con su lista y sacos de sepiolita absorbente de derrames de 20 kg'],extra:'Pegatina DEA en la persiana. Debajo, cofre bajo con escalón abatible.'},
  G6:{n:6,tag:'A6',side:'R',col:2,name:'Armario A6',pos:'Lateral derecho · trasero',fixed:['Panel de higiene extraíble (agua de la cisterna, NO potable, jabón y aire comprimido)'],seen:['Arriba: seis mangueras amarillas y una azul enrolladas y un depósito blanco','Una herramienta larga con punta roja, en horizontal','Dos cajas grises y una nevera portátil','A la derecha, el panel de higiene con la manguera de aire azul en espiral','Cofre bajo: manguera roja, bidón amarillo y mangueras amarillas plegadas'],extra:'Pegatina DEA en la persiana.'},
  G7:{n:7,tag:'Bomba',side:'B',name:'Armario trasero · bomba',pos:'Trasero',fixed:['Bomba Rosenbauer NH35 de baja y alta presión, con el puesto de mando LCS','Carrete de alta presión sobre la bomba, con manguera negra semirrígida y lanza en su soporte (izquierda)','Carcasa azul con manovacuómetro, manómetro de baja y manómetro de alta','Foco de trabajo LED a la izquierda y tiras LED en los laterales','Pegatina: la toma de fuerza se conecta y desconecta SOLO desde la bomba; NUNCA apagar el vehículo con la toma de fuerza conectada'],seen:[],extra:''}
 };
@@ -317,11 +317,12 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on'
 function armHtml(k){const a=ARM[k];let h='<h2 id="shT">'+esc(a.name)+'</h2><p class="sub">'+esc(a.pos)+'</p>';
  if(a.fixed.length)h+='<h3>Equipado de fábrica</h3><ul>'+a.fixed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  if(k==='G7')h+='<button class="btn" data-goto="vpan">Ver el cuadro de mandos de la bomba ›</button><h3>Salidas (dentro del armario)</h3><ul><li>Baja presión con tapa verde y volante de husillo: dos grandes arriba, a los lados, y una más pequeña abajo a la izquierda</li><li>Abajo a la derecha, «salida con espuma»: una con tapa verde y aro amarillo y otra con tapa amarilla</li><li>Abajo a la izquierda, dos pequeñas de tapa violeta: salidas de alta presión</li><li>En el centro, la boca de bronce de la aspiración exterior (Storz A)</li></ul><h3>Debajo de la persiana, por fuera</h3><ul><li>Izquierda: dos racores con tapa azul</li><li>Centro: cabrestante WARN ZEON y dos grilletes amarillos</li><li>Derecha: llaves amarillas de aspiración y limpieza de espuma, llenado y vaciado de espuma y vaciado de tanque</li></ul>';
+ if(a.front){const L=x=>'<ul>'+x.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>';h+='<button class="btn" data-swing="'+k+'">↻ Girar el panel de herramientas</button><h3>Panel giratorio · cara exterior</h3>'+L(a.front)+'<h3>Panel giratorio · cara interior</h3>'+L(a.back)+'<h3>Al fondo del armario</h3>'+L(a.wall)+'<h3>Cofre bajo</h3>'+L(a.low)}
  if(a.seen.length)h+='<h3>Visto en las fotos</h3><ul>'+a.seen.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  if(k!=='G7')h+='<h3>Inventario</h3><div class="pend"><i>📦</i><div>Inventario oficial pendiente de cargar. Cuando esté, aquí verás todo lo que lleva este armario.</div></div>';
  if(a.extra)h+='<p class="note">'+esc(a.extra)+'</p>';return h}
 function extraHtml(k){const e=EXTRA[k];return '<h2 id="shT">'+esc(e.name)+'</h2><p class="sub">'+esc(e.pos)+'</p>'+e.body}
-$('shBody').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){closeSheet();showTab(g.dataset.goto)}});
+$('shBody').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){closeSheet();showTab(g.dataset.goto)}const w=e.target.closest('[data-swing]');if(w&&window.G3D){const on=G3D.swing(w.dataset.swing);w.textContent=on?'↺ Volver a meter el panel':'↻ Girar el panel de herramientas'}});
 
 /* chips */
 $('chips').innerHTML=Object.keys(ARM).map(k=>'<button data-arm="'+k+'" class="'+(k==='G7'?'t7':'')+'"><b>'+(k==='G7'?'B':ARM[k].tag)+'</b>'+(k==='G7'?'Bomba':ARM[k].side==='L'?'Izq.':'Der.')+'</button>').join('')+['cab','mast','lad','box'].map(k=>'<button data-ex="'+k+'" class="ex"><b>·</b>'+EXTRA[k].name+'</button>').join('');
@@ -507,12 +508,51 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
    const st=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.08,20),blkB);st.rotation.x=Math.PI/2;st.position.set(-.35,-.62,-.25);g.add(st);
    for(let i=0;i<5;i++){const n=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.26,12),blkB);n.position.set(-.12+i*.08,-.65,-.22);g.add(n)}crate(g,.08,.2,.08,.33,-.66,-.22,redB);crate(g,.08,.2,.08,.43,-.66,-.22,redB);
    if(lowG){[-.38,-.24].forEach(x=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.5,16),redB);e.position.set(x,-.05,-.22);lowG.add(e)});crate(lowG,.24,.54,.22,.02,-.04,-.22,redB)}}
+  else if(k==='G1'){const wood=M(0xc9955a,{roughness:.7}),orgM=M(0xe86a1c,{roughness:.5}),yl=M(0xf2c418,{roughness:.5}),rd=M(0xc8161c,{roughness:.5});
+   const vc=(p,r,l,m,x,y,z,rz)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,10),m);c.position.set(x,y,z);if(rz)c.rotation.z=rz;p.add(c);return c};
+   /* fondo: horcas, escoba y bolsa */
+   [-.05,.12].forEach(x=>{vc(g,.016,.8,wood,x,-.05,-.5);for(let i=0;i<4;i++)crate(g,.012,.25,.012,x-.045+i*.03,.47,-.5,blkB)});
+   vc(g,.016,.95,wood,-.25,-.15,-.48);crate(g,.3,.08,.08,-.25,-.64,-.46,blkB);crate(g,.12,.36,.16,-w/2+.09,-.5,-.25,yl);
+   /* panel giratorio con bisagra en el lado trasero */
+   const pg=new THREE.Group();pg.position.set(w/2-.05,0,-.1);g.add(pg);
+   crate(pg,.95,1.15,.02,-.475,.12,0,M(0xc4c8cd,{metalness:.7,roughness:.4}));
+   const F=.035;
+   vc(pg,.015,.95,alu,-.88,.1,F);crate(pg,.14,.03,.03,-.88,.6,F);crate(pg,.06,.12,.02,-.88,-.38,F);
+   vc(pg,.018,.72,wood,-.79,.05,F);crate(pg,.1,.06,.06,-.79,-.32,F,blkB);
+   vc(pg,.016,.6,wood,-.68,-.1,F);crate(pg,.2,.3,.012,-.68,.36,F,blueH);
+   vc(pg,.017,.85,wood,-.56,.0,F);vc(pg,.015,.2,wood,-.46,.48,F);crate(pg,.2,.03,.025,-.46,.58,F,blkB);
+   vc(pg,.012,.24,rd,-.39,-.12,F,.12);vc(pg,.012,.24,rd,-.35,-.12,F,-.12);
+   vc(pg,.016,.45,yl,-.3,.18,F,.06);vc(pg,.016,.45,yl,-.24,.18,F,-.06);crate(pg,.1,.1,.03,-.27,-.12,F,blkB);
+   vc(pg,.016,.62,orgM,-.17,.06,F,.05);vc(pg,.016,.62,orgM,-.11,.06,F,-.05);crate(pg,.07,.08,.03,-.14,-.3,F,greyB);
+   vc(pg,.015,.32,wood,-.06,.42,F);crate(pg,.08,.1,.025,-.08,.57,F,blkB);
+   /* cara interior: baldas, cargadores, casco y caja de motosierra */
+   [.42,.04,-.36].forEach(y=>crate(pg,.55,.02,.22,-.5,y,-.13,M(0xc4c8cd,{metalness:.7,roughness:.4})));
+   crate(pg,.26,.05,.06,-.55,.48,-.12,whiteB);crate(pg,.3,.12,.18,-.62,.11,-.12,yl);crate(pg,.18,.05,.05,-.42,.1,-.08,whiteB);
+   crate(pg,.32,.16,.2,-.52,-.27,-.12,greyB);const hm=new THREE.Mesh(new THREE.SphereGeometry(.1,16,10,0,Math.PI*2,0,Math.PI/2),M(0xd8f21a,{roughness:.4}));hm.position.set(-.5,-.19,-.12);pg.add(hm);crate(pg,.08,.1,.06,-.7,-.27,-.1,orgM);
+   [.42,.08,-.26].forEach(y=>{crate(pg,.1,.14,.08,-.1,y,-.06,rd);crate(pg,.08,.06,.06,-.1,y-.1,-.06,blkB)});
+   if(lowG){const t1=crate(lowG,.55,.16,.2,-.08,0,-.25,blkB);t1.rotation.z=.55;const t2=crate(lowG,.4,.07,.07,-.12,-.08,-.12,blkB);t2.rotation.z=.55;crate(lowG,.26,.12,.2,.22,-.24,-.25,yl);crate(lowG,.1,.12,.08,.38,.0,-.2,blkB)}
+   return {swing:pg}}
+  else if(k==='G3'){const wood=M(0xb8854f,{roughness:.8}),yl=M(0xf2c418,{roughness:.5});
+   shelf(g,w,.25,.5);shelf(g,w,-.69,.5);
+   for(let i=0;i<3;i++)crate(g,.08,.15,.1,-.62+i*.09,.35,-.25,redB);crate(g,.2,.22,.25,-.3,.37,-.28,yl);crate(g,.3,.2,.35,.02,.36,-.3,greyB);crate(g,.55,.22,.38,.43,.37,-.3,greyB);
+   const tb=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.9,16),M(0xc79a6b,{roughness:.9}));tb.rotation.z=Math.PI/2;tb.position.set(-.22,.17,-.12);g.add(tb);const pl=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.45,8),yl);pl.rotation.z=Math.PI/2;pl.position.set(.45,.17,-.12);g.add(pl);
+   crate(g,.3,.06,.25,-.55,.02,-.3,blkB);crate(g,.3,.1,.25,-.55,-.2,-.25,yl);for(let i=0;i<4;i++)crate(g,.14,.09,.22,-.62+(i%2)*.15,-.62+Math.floor(i/2)*.1,-.25,wood);
+   crate(g,.12,.45,.35,-.27,-.45,-.27,redB);crate(g,.2,.32,.25,-.07,-.5,-.25,blkB);
+   crate(g,.5,.12,.35,.35,-.38,-.27,M(0xe8731c,{roughness:.5}));crate(g,.5,.16,.35,.35,-.52,-.27,blkB);crate(g,.4,.1,.3,.35,-.25,-.27,redB);crate(g,.5,.12,.35,.35,-.62,-.28,greyB);
+   if(lowG){crate(lowG,.3,.08,.2,-.3,-.08,-.2,blkB);crate(lowG,.3,.08,.2,.2,-.08,-.2,blkB)}}
+  else if(k==='G5'){shelf(g,w,.45,.5);shelf(g,w,.05,.5);shelf(g,w,-.8,.5);
+   crate(g,.45,.18,.25,-.08,.56,-.28,redB);const sl=new THREE.Mesh(new THREE.CircleGeometry(.03,12),whiteB);sl.position.set(.05,.56,-.152);g.add(sl);crate(g,.18,.2,.2,.35,.56,-.28,blkB);
+   crate(g,.95,.33,.4,0,.24,-.28,M(0x2747a8,{roughness:.7}));
+   const bt=(x,y,r,h,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);c.position.set(x,y,-.25);g.add(c);return c};
+   bt(-.38,-.5,.07,.55,redB);bt(-.15,-.55,.07,.48,M(0xe5bf1c,{roughness:.5}));bt(.03,-.55,.07,.48,M(0xe5bf1c,{roughness:.5}));bt(-.15,-.27,.02,.06,greyB);bt(.03,-.27,.02,.06,greyB);bt(.24,-.47,.075,.5,M(0xe5bf1c,{roughness:.5}));crate(g,.1,.56,.12,.42,-.5,-.25,blkB);
+   if(lowG){[-.38,-.2].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.42,14),M(0xe8c21a,{roughness:.6}));c.position.set(x,-.07,-.25);lowG.add(c)});
+    const bk=new THREE.Mesh(new THREE.CylinderGeometry(.15,.12,.12,18),blkB);bk.position.set(.15,.16,-.25);lowG.add(bk);crate(lowG,.18,.12,.2,.4,.16,-.25,blkB);crate(lowG,.5,.22,.3,.2,-.18,-.26,whiteB)}}
   else{shelf(g,w,.05,.5);crate(g,.35,.3,.4,-w/4,-.5,-.3);crate(g,.45,.22,.4,w/5,-.18,-.3);crate(g,.3,.3,.35,w/4,.3,-.3);if(lowG)crate(lowG,.5,.3,.4,-w/5,-.08,-.25)}}
  const battF=battTex(4,2,false,.3),battR=battTex(4,2,true,.3);
  COLS.forEach((c,i)=>{['L','R'].forEach(sd=>{
   const k='G'+(i*2+(sd==='L'?1:2)),s=sd==='L'?-1:1,w=c[0]-c[1]-.08,cx=(c[0]+c[1])/2,ry=s>0?0:Math.PI,zf=s*1.2;
   const y0=i===1?YPM:YPS,hU=YP1-y0,cyU=(y0+YP1)/2;
-  const inU=interior(cx,cyU,zf,w,hU,.56,ry,k==='G2'?0xa9d4e4:undefined);
+  const inU=interior(cx,cyU,zf,w,hU,.56,ry,k==='G2'?0xa9d4e4:k==='G1'?0xb8cde0:undefined);
   const sh=makeShutter(k,w,hU-.02,cx,cyU,s*1.232,ry,ARM[k].n,{label:ARM[k].tag,crest:i===1?[.86,-.66]:null,dea:i===2?(s>0?-1:1):0});
   const a={k,sh,ins:[inU],o:0,to:0,ctr:new THREE.Vector3(cx,cyU,s*1.25),nrm:new THREE.Vector3(0,0,s),flap:null};
   let lowG=null;
@@ -535,7 +575,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
    const ins=new THREE.Mesh(new THREE.ShapeGeometry(sp),M(0xbfc3c8,{metalness:.7,roughness:.5,side:THREE.DoubleSide}));ins.position.z=-s*.022;pv.add(ins);
    a.flap={pv,s};
   }
-  fillArm(k,inU.g,w,lowG);
+  const ex=fillArm(k,inU.g,w,lowG);if(ex&&ex.swing)a.swing={g:ex.swing,o:0,to:0};
   A[k]=a});});
  /* armario trasero: bomba (según las fotos) */
  (function(){const k='G7',w=1.12,hU=YR1-YR0,cyU=(YR0+YR1)/2,d=.82;
@@ -617,7 +657,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
  const fitPos=(p,t)=>t.clone().add(p.clone().sub(t).multiplyScalar(fitK));
  const VIEWS={iso:[[9.5,4.6,-8.5],[0,1.6,0]],L:[[-.2,2.4,-15.5],[-.2,1.6,0]],R:[[-.2,2.4,15.5],[-.2,1.6,0]],B:[[-11,2.6,1.8],[0,1.6,0]]};
  document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>{const v=VIEWS[b.dataset.cam],t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}));
- function focusArm(k){const a=A[k];const p=a.ctr.clone().add(a.nrm.clone().multiplyScalar((k==='G7'?3.6:4.0)*(fitK>1.2?1.25:1)));p.y+=.5;if(k!=='G7')p.x+=a.nrm.z>0?.6:.6;else p.z+=.9;const t=a.ctr.clone();t.y-=.1;if(k==='G7'){t.x+=.3;t.y+=.3;p.y+=.4}flyTo(p,t,850)}
+ function focusArm(k){const a=A[k];const p=a.ctr.clone().add(a.nrm.clone().multiplyScalar((k==='G7'?3.6:4.0)*(fitK>1.2?1.25:1)));p.y+=.5;if(k!=='G7'){p.x+=.6;p.add(a.nrm.clone().multiplyScalar(.6))}else p.z+=.9;const t=a.ctr.clone();t.y-=.1;if(k==='G7'){t.x+=.3;t.y+=.3;p.y+=.4}flyTo(p,t,850)}
  const EXF={cab:[[6.8,2.8,-5.4],[2.2,1.9,0]],lad:[[-5.5,7,-6],[-1.4,3,0]],box:[[-5.5,7,6],[-1.4,3,0]],mast:[[-7.5,5.5,3.5],[-3,3,0]]};
  function open(k,focus){Object.keys(A).forEach(j=>{if(j!==k&&!allOpen)A[j].to=0});A[k].to=1;A[k].tag.classList.add('on');if(focus)focusArm(k)}
  function close(k){A[k].to=0}
@@ -626,7 +666,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
 
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:36;const a=w/h;fitK=a<.8?1.3:a<1.2?1.12:1;cam.updateProjectionMatrix()}
  addEventListener('resize',resize);
- window.G3D={open,close,resize,focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};
+ window.G3D={open,close,resize,swing:k=>{const a=A[k];if(!a||!a.swing)return false;if(a.to<.5)open(k,true);a.swing.to=a.swing.to>.5?0:1;if(a.swing.to)flyTo(new THREE.Vector3(a.ctr.x+3.5,a.ctr.y+.4,a.ctr.z-4.6),new THREE.Vector3(a.ctr.x-.45,a.ctr.y-.2,a.ctr.z-.5),900);return a.swing.to>.5},focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};
  resize();{const t=new THREE.Vector3(...VIEWS.iso[1]);cam.position.copy(fitPos(new THREE.Vector3(...VIEWS.iso[0]),t));ctl.target.copy(t)}$('loading').remove();
 
  const tmp=new THREE.Vector3(),toCam=new THREE.Vector3();let last=performance.now();
@@ -634,10 +674,11 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
   if(tw){const t=Math.min(1,(now-tw.s)/tw.d),e=ease(t);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null}
   ctl.update();
   const W=stage.clientWidth,H=stage.clientHeight;
-  const vt=sheetOn&&!String(sheetOn).startsWith('c_')?.2:0;if(Math.abs(vt-vOff)>.001){vOff+=(vt-vOff)*Math.min(1,dt*7);if(Math.abs(vt-vOff)<.002)vOff=vt;if(vOff>0)cam.setViewOffset(W,H,0,H*vOff,W,H);else cam.clearViewOffset()}
+  const vt=sheetOn&&!String(sheetOn).startsWith('c_')?.13:0;if(Math.abs(vt-vOff)>.001){vOff+=(vt-vOff)*Math.min(1,dt*7);if(Math.abs(vt-vOff)<.002)vOff=vt;if(vOff>0)cam.setViewOffset(W,H,0,H*vOff,W,H);else cam.clearViewOffset()}
   for(const k in A){const a=A[k];const sp=dt*2.6;a.o+=Math.max(-sp,Math.min(sp,a.to-a.o));const o=ease(Math.max(0,Math.min(1,a.o)));
    const s=1-.93*o;a.sh.m.scale.y=s;a.sh.t.repeat.y=a.sh.h*3.2*s;a.sh.bar.position.y=-a.sh.h*s;
    if(a.flap)a.flap.pv.rotation.x=a.flap.s*o*Math.PI/2*.98;
+   if(a.swing){if(a.to<.5)a.swing.to=0;const q=a.swing;q.o+=Math.max(-dt*3,Math.min(dt*1.6,q.to-q.o));q.g.rotation.y=ease(Math.max(0,Math.min(1,q.o)))*Math.PI/2*.95}
    a.ins.forEach(n=>{n.im.emissiveIntensity=o*.3;n.leds.forEach(l=>l.material.emissiveIntensity=o*1.5)});a.sh.ov.forEach(mt=>mt.opacity=Math.max(0,1-o*3));
    if(a.to<.5)a.tag.classList.remove('on');const vis0=a.o<.4;
    tmp.copy(a.ctr);tmp.y+=a.sh.h*.18;toCam.copy(cam.position).sub(a.ctr).normalize();const vis=toCam.dot(a.nrm)>.28;tmp.project(cam);
