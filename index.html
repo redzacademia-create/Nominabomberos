@@ -117,6 +117,7 @@ details.card[open]>summary{margin-bottom:10px}
 .cal button.t-gd{background:var(--c-gd);border-color:transparent}
 .cal button.t-ev{background:var(--c-ev);border-color:transparent}
 .cal button.t-vac{background:var(--c-vac);border-color:transparent}
+.sosp{margin-top:10px;padding:12px;border-radius:12px;background:var(--c-loc)}.sosp ul{margin:6px 0;padding-left:20px}.sosp p{margin:4px 0}
 .cal button.t-cur{background:var(--c-cur);border-color:transparent}
 .cal button.multi{border-color:transparent}
 .cal button.sel{outline:2px solid var(--ink);outline-offset:1px}
@@ -856,6 +857,59 @@ function rotCard(){var r=S.cal.rot||{},nx=[],t=Date.UTC(now.getFullYear(),now.ge
    '<p class="note">Si cambias de turno con "Repetir cada 5 días desde aquí", las guardias anteriores a ese día se quedan como estaban. Si lo pulsas en un día anterior al turno actual, solo rellena el hueco hasta que empieza. Una guardia suelta se quita o se añade con "Guardia ordinaria". Un día con asuntos propios cuenta siempre como guardia (con sus pluses); con libranza, no.</p></section>'}
 function gdText(k){var D=S.cal.days[k]||{};if(!gdOn(S.cal,k))return"";var g=gdParts(k),nm={n:"laborable",s:"sábado",f:"festivo"},cl=g.d.map(function(d){return blockClass(S.cal,d)}),f=cl.filter(function(x){return x==="f"}).length,s=cl.filter(function(x){return x==="s"}).length;
   return '<p class="note">Guardia ordinaria de 24 h en 3 bloques de 8 h ('+cl.map(function(c){return nm[c]}).join(", ")+'). Suma 1 guardia'+(f?', '+f+' festivo'+(f>1?'s':''):'')+(s?', '+s+' sábado'+(s>1?'s':''):'')+'. Se cobra en la nómina de '+lbl(nextYM(ymd(g.d[0]).slice(0,7)))+'.</p>'}
+/* ===== Importar el «Informe de servicio anual» de Sosfy Pro (todo en el teléfono) ===== */
+var SOSP=null,SOS_MES=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"],SOS_COD=["T","TR","HE","AP","SU","CG","BE","BA","LI","LC","EX","F","M","LD","V","VA"];
+function sosCard(){return '<section class="card sos"><h2>Importar de Sosfy Pro</h2><p class="hint">En Sosfy descarga tu «Informe de servicio anual» en PDF y súbelo aquí. Se rellenan solas tus guardias, localizados (TR), asuntos propios, horas extra, cambios, vacaciones y libranzas. Se lee en tu teléfono y no se sube a ningún sitio.</p><button id="sosbtn">Subir informe de Sosfy (PDF)</button><input type="file" id="sosf" accept="application/pdf,.pdf" hidden><div id="sosout" aria-live="polite">'+(SOSP?sosPreview(SOSP):'')+'</div></section>'}
+function sosMed(a){a=a.slice().sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:0}
+async function sosParse(file){var lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,pg=await doc.getPage(1),sc=2,vp=pg.getViewport({scale:sc});
+ var cv=document.createElement("canvas");cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);var cx=cv.getContext("2d",{willReadFrequently:true});cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;
+ var tc=await pg.getTextContent(),it=tc.items.filter(function(i){return i.str&&i.str.trim()}).map(function(i){var p=vp.convertToViewportPoint(i.transform[4],i.transform[5]),fh=Math.hypot(i.transform[2],i.transform[3])*sc;return {s:i.str.trim(),x:p[0],y:p[1]-fh*.35,w:i.width*sc,h:fh}});
+ var all=it.map(function(i){return i.s}).join(" "),ym=all.match(/Diciembre del\s*(\d{4})/i)||all.match(/del\s+(\d{4})/i),wk=all.match(/Trabajador:\s*(.+?)\s+Cargo/i),gr=all.match(/Grupo:\s*(\S+)/i);
+ if(!/INFORME DE SERVICIO/i.test(all))throw new Error("no parece un «Informe de servicio» de Sosfy");
+ var Y=ym?+ym[1]:0;if(!Y)throw new Error("no encuentro el año del informe");
+ var nums=it.filter(function(i){return /^\d\d$/.test(i.s)&&+i.s>=1&&+i.s<=31}),rowsY={};nums.forEach(function(i){var k=Math.round(i.y/6);(rowsY[k]=rowsY[k]||[]).push(i)});
+ var hdr=Object.values(rowsY).sort(function(a,b){return b.length-a.length})[0];if(!hdr||hdr.length<28)throw new Error("no encuentro la fila de los días");
+ var dx={};hdr.forEach(function(i){dx[+i.s]=i.x+i.w/2});var colW=sosMed(hdr.map(function(i){return i.x}).sort(function(a,b){return a-b}).map(function(x,j,a){return j?x-a[j-1]:0}).filter(Boolean));
+ var my={};it.forEach(function(i){var m=SOS_MES.indexOf(i.s.toUpperCase());if(m>=0&&i.y>hdr[0].y&&my[m]==null)my[m]=i.y});var mk=Object.keys(my);if(mk.length<1)throw new Error("no encuentro los meses");
+ var rowH=sosMed(mk.map(function(k){return my[k]}).sort(function(a,b){return a-b}).map(function(y,j,a){return j?y-a[j-1]:0}).filter(Boolean))||colW*.7;
+ var x0=dx[1]-colW/2,ymax=Math.max.apply(null,mk.map(function(k){return my[k]}))+rowH/2,cells={};
+ function cls1(r,g,b){if(r>235&&g>235&&b>235&&Math.min(r,g,b)>246)return "";if(r>232&&g<238&&b<238&&g>180)return "w";if(g>232&&r<238&&b<238&&r>180)return "d";if(b>232&&r<238&&g<238&&r>180)return "r";if(r>232&&g>232&&b<230&&b>170)return "p";return ""}
+ function bg(x,y){var W=Math.round(colW*.8),H=Math.round(rowH*.6),x1=Math.round(x-W/2),y1=Math.round(y-H/2),dt=cx.getImageData(x1,y1,W,H).data,v={w:0,d:0,r:0,p:0};for(var q=0;q<dt.length;q+=4*3){var c=cls1(dt[q],dt[q+1],dt[q+2]);if(c)v[c]++}var best="",bn=4;Object.keys(v).forEach(function(k){if(v[k]>bn){bn=v[k];best=k}});return best}
+ it.forEach(function(i){if(SOS_COD.indexOf(i.s)<0)return;var cxm=i.x+i.w/2;if(cxm<x0||i.y>ymax||i.y<hdr[0].y+rowH*.4)return;
+  var m=null,bd=1e9;mk.forEach(function(k){var d=Math.abs(my[k]-i.y);if(d<bd){bd=d;m=+k}});if(bd>rowH*.6)return;
+  var dd=null,bx=1e9;Object.keys(dx).forEach(function(k){var d=Math.abs(dx[k]-cxm);if(d<bx){bx=d;dd=+k}});if(bx>colW*.6)return;
+  var dim=new Date(Date.UTC(Y,m+1,0)).getUTCDate();if(dd>dim)return;
+  var key=Y+"-"+pad(m+1)+"-"+pad(dd);cells[key]={c:i.s,b:bg(dx[dd],my[m])}});
+ return {Y:Y,who:wk?wk[1]:"",grp:gr?gr[1]:"",months:mk.map(Number).sort(function(a,b){return a-b}),cells:cells}}
+function sosPlan(P){var st={gd:0,loc:0,he:0,ap:0,lib:0,vac:0,suT:0,suD:0,cur:0,no:[]};Object.keys(P.cells).forEach(function(k){var c=P.cells[k],w=c.b!=="d";
+  if(c.c==="T")st.gd++;else if(c.c==="TR")st.loc++;else if(c.c==="HE")st.he++;else if(c.c==="AP"||c.c==="LD")st.ap++;else if(c.c==="LI")st.lib++;else if(c.c==="V"||c.c==="VA")st.vac++;else if(c.c==="F")st.cur++;
+  else if(c.c==="SU"||c.c==="CG"||c.c==="M"||c.c==="EX"){if(w){st.suT++;st.gd++}else st.suD++}else st.no.push(k.split("-").reverse().join("/")+" "+c.c)});return st}
+function sosPreview(P){var s=sosPlan(P),M=P.months.map(function(m){return MESES[m]});
+ return '<div class="sosp"><p><b>'+esc(P.who||"Informe")+'</b>'+(P.grp?' · grupo '+esc(P.grp):'')+' · '+P.Y+'</p><p class="hint">Meses: '+(M.length===12?'todo el año':esc(M.join(", ")))+'</p><ul>'+
+ '<li><b>'+s.gd+'</b> guardias que trabajas'+(s.suT?' (incluye '+s.suT+' por cambio o sustitución)':'')+'</li>'+
+ (s.suD?'<li><b>'+s.suD+'</b> guardias que no trabajas por cambio o sustitución</li>':'')+
+ '<li><b>'+s.loc+'</b> días de localizado (TR)</li>'+
+ (s.he?'<li><b>'+s.he+'</b> días de horas extra: se ponen como RED de 24 h; las horas buenas las da el PDF del RED</li>':'')+
+ (s.ap?'<li><b>'+s.ap+'</b> asuntos propios / libre disposición</li>':'')+(s.lib?'<li><b>'+s.lib+'</b> libranzas</li>':'')+(s.vac?'<li><b>'+s.vac+'</b> días de vacaciones</li>':'')+(s.cur?'<li><b>'+s.cur+'</b> días de formación</li>':'')+
+ '</ul>'+(s.no.length?'<p class="hint">Sin equivalente en la app, no se importan: '+esc(s.no.join(", "))+'.</p>':'')+
+ '<p class="hint">Se sustituyen tus guardias y localizados de esos meses por los del informe. Lo demás (RED, retenes, notas) no se toca.</p><div class="row" style="gap:8px;justify-content:flex-start"><button id="sosok">Importar</button><button class="ghost" id="sosno">Cancelar</button></div></div>'}
+function sosApply(P){var cal=S.cal,days=cal.days=cal.days||{},n=0;
+ P.months.forEach(function(m){var dim=new Date(Date.UTC(P.Y,m+1,0)).getUTCDate(),hasTR=false;for(var d=1;d<=dim;d++){var c=P.cells[P.Y+"-"+pad(m+1)+"-"+pad(d)];if(c&&c.c==="TR")hasTR=true}
+  for(var d2=1;d2<=dim;d2++){var k=P.Y+"-"+pad(m+1)+"-"+pad(d2),c2=P.cells[k],D=days[k]=days[k]||{},w=c2&&c2.b!=="d",cd=c2?c2.c:"";
+   D.gd=cd==="T"||(["SU","CG","M","EX"].indexOf(cd)>=0&&w);
+   if(cd==="TR")D.loc=true;else if(hasTR)delete D.loc;
+   if(cd==="HE"&&!(D.red||[]).length){D.red=[{t:c2.b==="p"?"RED horas":"RED 24 h",ini:"08:00",h:c2.b==="p"?"8":"24"}]}
+   if(cd==="AP"||cd==="LD"||cd==="LI"){var t=cd==="LI"?"lib":"aapp";D.ev=D.ev||[];if(!D.ev.some(function(v){return v.t===t}))D.ev.push({t:t,h:"24",anio:(t==="aapp"&&k.slice(5,7)==="01")?String(+k.slice(0,4)-1):k.slice(0,4)})}
+   if(cd==="V"||cd==="VA")D.vac=true;
+   if(cd==="F")D.cur=true;
+   D.sos=cd||undefined;if(!cd)delete D.sos;n++}});
+ return n}
+document.addEventListener("click",function(e){if(e.target.id==="sosbtn"){var f=$("sosf");if(f)f.click()}
+ if(e.target.id==="sosno"){SOSP=null;var o=$("sosout");if(o)o.innerHTML=""}
+ if(e.target.id==="sosok"&&SOSP){var P=SOSP;sosApply(P);SOSP=null;persist();calM=P.Y+"-"+pad(P.months[0]+1);render();var o2=$("sosout");if(o2)o2.innerHTML='<p class="ok">Importado: '+P.months.length+' meses de '+P.Y+'. Revisa el calendario y, si hay cambios en Sosfy, vuelve a subir el informe.</p>'}});
+document.addEventListener("change",function(e){if(e.target.id!=="sosf")return;var file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;var o=$("sosout");if(o)o.textContent="Leyendo el informe…";
+ (async function(){try{SOSP=await sosParse(file);if(!Object.keys(SOSP.cells).length)throw new Error("no he encontrado ningún día marcado");var o2=$("sosout");if(o2)o2.innerHTML=sosPreview(SOSP)}catch(x){SOSP=null;var o3=$("sosout");if(o3)o3.textContent="No he podido leer el informe: "+((x&&x.message)||x)+". Tiene que ser el PDF original descargado de Sosfy."}})()});
+
 function calView(){
   var C=calM,p=C.split("-"),y=+p[0],mo=+p[1]-1,n=new Date(Date.UTC(y,mo+1,0)).getUTCDate(),off=(new Date(Date.UTC(y,mo,1)).getUTCDay()+6)%7,nx=nextYM(C);
   if(!selDay||selDay.slice(0,7)!==C)selDay=(TK.slice(0,7)===C?TK:C+"-01");
@@ -876,7 +930,7 @@ function calView(){
    fl=Object.keys(S.cal.fest).filter(function(k){return k.slice(0,7)===C}).sort().map(function(k){var q=new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)));return '<div class="row"><span>'+Number(k.slice(8))+' · '+WD[q.getUTCDay()]+'</span><span>'+esc(S.cal.fest[k])+'</span></div>'}).join("");
   return '<div class="grid"><section class="card"><div class="bar" style="margin-bottom:12px"><h2 style="margin:0;text-transform:capitalize">'+lbl(C)+'</h2><div class="mes"><button class="sq" data-cm="-1" aria-label="Mes anterior">‹</button><button class="sq" data-cm="1" aria-label="Mes siguiente">›</button></div></div><div class="cal">'+g+'</div>'+
    '<div class="legend"><span><i class="sw" style="background:var(--c-gd)"></i>Guardia ordinaria</span><span><i class="sw" style="background:var(--c-red)"></i>RED o retén</span><span><i class="sw" style="background:var(--c-loc)"></i>Localización</span><span><i class="sw" style="background:var(--c-ev)"></i>Asuntos propios</span><span><i class="sw" style="background:var(--c-vac)"></i>Vacaciones</span><span><i class="sw" style="background:var(--c-cur)"></i>Curso</span><span><span class="fe">12</span>Festivo o domingo</span></div></section>'+
-   '<div class="stack"><section class="card"><h2>'+WD[dk.getUTCDay()].charAt(0).toUpperCase()+WD[dk.getUTCDay()].slice(1)+' '+Number(selDay.slice(8))+' de '+MESES[mo]+'</h2>'+
+   '<div class="stack">'+sosCard()+'<section class="card"><h2>'+WD[dk.getUTCDay()].charAt(0).toUpperCase()+WD[dk.getUTCDay()].slice(1)+' '+Number(selDay.slice(8))+' de '+MESES[mo]+'</h2>'+
     '<div class="row" style="border-top:0"><label for="festin">Festivo</label><input type="text" id="festin" class="wide" style="max-width:230px" data-p="cal/fest/'+selDay+'" data-o="1" data-re="1" value="'+esc(S.cal.fest[selDay]||"")+'" placeholder="No es festivo"></div>'+
     quick()+gdText(selDay)+ed+dayExtra()+'</section>'+
    rotCard()+'<section class="card"><h2>Guardias ordinarias</h2><p class="sub">Se cobran en la nómina de '+lbl(nx)+'</p><div class="sum s3"><div><span>Guardias</span><b>'+gc.n+'</b></div><div><span>Festivos</span><b>'+gc.fest+'</b></div><div><span>Sábados</span><b>'+gc.sab+'</b></div></div><p class="note">Cada guardia son 3 bloques de 8 h. Un bloque en domingo o festivo cuenta como festivo y en sábado como sábado. Cada guardia suma además 1 nocturnidad y 1 rotación-2. Una guardia cuenta en el mes en que empieza.</p></section>'+
