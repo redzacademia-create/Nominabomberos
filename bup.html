@@ -111,7 +111,23 @@ section[hidden]{display:none!important}
 .rvhi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14.5px}
 .rvhi .d{font-weight:800}.rvhi .w{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvhi .w i{font-style:normal;font-size:12px}.rvhi .r{font-weight:700;color:#1f9d55}.rvhi .r b{color:#b07800}
 .rvtxt{white-space:pre-wrap;font:14px/1.45 Barlow,sans-serif;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0}
-.tag.rv-ok{background:#1f9d55}.tag.rv-ko{background:#e0a100}
+.tag.rv-ok{background:#1f9d55}.tag.rv-ko{background:#e0a100;color:#1a1500}
+.tag.rv-ok::after,.tag.rv-ko::after{position:absolute;right:-8px;top:-8px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;font:900 12px/14px system-ui,sans-serif;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.tag.rv-ok::after{content:"✓";background:#1f9d55;color:#fff}.tag.rv-ko::after{content:"!";background:#ffc400;color:#1a1500}
+body.revm .tabs,body.revm #galT,body.revm #galT+*,body.revm #v3d>h3,body.revm #v3d>.note,body.revm #allBtn,body.revm #vrev>.card:first-child{display:none!important}
+body.revm #vrev{margin-top:14px}
+.rchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:10px}
+.rchip{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:2px solid var(--line,#ddd);border-radius:14px;background:var(--card);overflow:hidden;text-align:left;color:inherit}
+.rchip .im{display:block;height:58px;background:#1d2433 center/cover no-repeat;color:#fff;font:800 22px/58px "Barlow Condensed",sans-serif;text-align:center}
+.rchip b{display:block;padding:5px 8px 0;font-size:14px}.rchip small{display:block;padding:0 8px 6px;font-size:11.5px;color:var(--mut)}
+.rchip.ok{border-color:#1f9d55}.rchip.ko{border-color:#e0a100}
+.rchip.ok::after,.rchip.ko::after{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;font:900 15px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rchip.ok::after{content:"✓";background:#1f9d55;color:#fff}.rchip.ko::after{content:"!";background:#ffc400;color:#1a1500}
+.rvh .rvim{flex:none;width:46px;height:46px;border-radius:10px;background:#1d2433 center/cover no-repeat;color:#fff;font:800 16px/46px "Barlow Condensed",sans-serif;text-align:center}
+body.revm .rvh{grid-template-columns:auto 1fr auto}body.revm .rvh .rvt{text-align:left}
+.rshead{display:flex;gap:12px;align-items:center;margin:4px 0 10px;padding-right:46px}.rshead h2{margin:0}.rshead .st{margin-left:auto;font-weight:700;font-size:14px}
+.rsph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}.rsph img{width:100%;height:96px;object-fit:cover;border-radius:12px;display:block}
+.rsend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-160%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 /* cuadro de la bomba */
@@ -268,7 +284,6 @@ details.dot li{break-inside:avoid;margin:2px 0}
   <button role="tab" data-tab="v3d" aria-selected="true">Camión</button>
   <button role="tab" data-tab="vpan" aria-selected="false">Bomba</button>
   <button role="tab" data-tab="vman" aria-selected="false">Maniobras</button>
-  <button role="tab" data-tab="vrev" aria-selected="false">Revisión</button>
   <button role="tab" data-tab="vfic" aria-selected="false">Ficha</button>
  </nav>
 
@@ -363,12 +378,14 @@ function showTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b
  ['v3d','vpan','vman','vrev','vfic'].forEach(id=>$(id).hidden=id!==t);closeSheet(true);if(t==='vrev')revRender();
  if(t==='v3d'&&window.G3D)G3D.resize();try{history.replaceState(null,'','#'+t)}catch(e){}window.scrollTo(0,0)}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-$('back').addEventListener('click',()=>{if(window.parent!==window){parent.postMessage('nav:veh','*')}else location.href='index.html#vehiculos'});
+const REVM=/[?&]rev\b/.test(location.search);
+if(REVM){document.body.classList.add('revm');$('back').textContent='‹ Revisión';$('back').setAttribute('aria-label','Volver a revisión');document.querySelector('.top small').textContent='Revisión diaria del material · toca un armario para revisarlo';$('vrev').hidden=false;document.querySelector('#v3d .hintline').textContent='Toca un armario (o un botón de abajo) y revisa su material. Verde ✓ = todo bien · amarillo ! = incidencia'}
+$('back').addEventListener('click',()=>{const m=REVM?'nav:rev':'nav:veh';if(window.parent!==window){parent.postMessage(m,'*')}else location.href='index.html#'+(REVM?'revision':'vehiculos')});
 
 /* ===================== HOJA INFERIOR Y AVISOS ===================== */
 let sheetOn=null;
 function openSheet(html,key,mini){const sh=$('sheet');$('shBody').innerHTML=html;sh.classList.toggle('mini',!!mini);sh.classList.add('open');sheetOn=key||'x';sh.scrollTop=0;requestAnimationFrame(()=>{document.body.style.paddingBottom=sh.offsetHeight+'px'})}
-function closeSheet(silent){if(!sheetOn)return;const k=sheetOn;sheetOn=null;$('sheet').classList.remove('open');document.body.style.paddingBottom='';if(!silent&&window.G3D&&ARM[k]&&!G3D.allOpen)G3D.close(k)}
+function closeSheet(silent){if(!sheetOn)return;const k=sheetOn;sheetOn=null;$('sheet').classList.remove('open');document.body.style.paddingBottom='';const kk=String(k).replace('rv:','');if(!silent&&window.G3D&&ARM[kk]&&!G3D.allOpen)G3D.close(kk)}
 $('shX').addEventListener('click',()=>closeSheet());
 function showPh(f){$('lbi').src='img/bup/f_'+f+'.jpg';$('lb').hidden=false;$('lbs').classList.remove('z');$('lbs').scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){showPh(b.dataset.ph)}});
@@ -432,7 +449,7 @@ const INV={
  roof:{n:'Techo',sub:'',s:[['Techo',['Arcón de almacenamiento (vacío)','1 escalera multifunción','1 escalera de asalto','1 bichero','2 batefuegos forestales']]]}
 };
 const INV_ORDER=['cab','G1','G3','G5','G2','G4','G6','G7','roof'];
-const invList=k=>INV[k]?'<h3>Inventario'+(INV[k].sub?' · '+esc(INV[k].sub):'')+'</h3>'+INV[k].s.map(x=>'<p class="ish">'+esc(x[0])+'</p><ul>'+x[1].map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>').join('')+'<button class="btn alt" data-rev="'+k+'">✓ Revisar este '+(k==='cab'?'espacio':k==='roof'?'techo':'armario')+'</button>':'';
+const invList=k=>INV[k]?'<h3>Inventario'+(INV[k].sub?' · '+esc(INV[k].sub):'')+'</h3>'+INV[k].s.map(x=>'<p class="ish">'+esc(x[0])+'</p><ul>'+x[1].map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>').join('')+'':'';
 
 /* ===================== REVISIÓN DIARIA ===================== */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -452,9 +469,20 @@ revLoad();
 
 function revCount(k,r){r=r||REV;let n=0,ok=0,ko=0;INV[k].s.forEach((x,i)=>x[1].forEach((y,j)=>{n++;const v=r.st[iid(k,i,j)];if(v==='ok')ok++;else if(v==='ko')ko++}));return{n,ok,ko}}
 let revOpen=null;
+const RPH={G1:'A1p',G2:'A2u',G3:'A3u',G4:'A4u',G5:'A5u',G6:'A6u',G7:'Bu'},RLB={cab:'Cab',roof:'Techo',G7:'B'};
+const rvIm=(k,c)=>'<span class="'+c+'" style="'+(RPH[k]?'background-image:url(img/bup/t_'+RPH[k]+'.jpg)':'')+'">'+(RPH[k]?'':(RLB[k]||''))+'</span>';
+const inv2arm=k=>ARM[k]?k:k==='cab'?'cab':(k==='lad'||k==='box'||k==='mast')?'roof':null;
+function revItems(k){let h='';INV[k].s.forEach((x,i)=>{h+='<p class="ish">'+esc(x[0])+'</p>';x[1].forEach((y,j)=>{const id=iid(k,i,j),v=REV.st[id]||'';h+='<div class="rvi '+v+'"><button class="rvk" data-ri="'+id+'" aria-pressed="'+(v==='ok')+'"><span class="ck">'+(v==='ok'?'✓':v==='ko'?'!':'')+'</span><span>'+esc(y)+'</span></button><button class="rvx" data-rx="'+id+'" aria-label="Marcar incidencia: '+esc(y)+'" title="Falta o no funciona">⚠</button>'+(v==='ko'?'<input class="rvn" data-rn="'+id+'" placeholder="¿Qué le pasa? (falta, roto, sin batería…)" value="'+esc(REV.nt[id]||'')+'">':'')+'</div>'})});return h}
+function revSheetHtml(k){const c=revCount(k);const ph=k==='G1'?[['A1','Panel cerrado'],['A1g','Panel girado']]:(PH[k]||[]);
+ return '<div class="rshead">'+rvIm(k,'rvim')+'<div><h2 id="shT">'+esc(INV[k].n)+'</h2><p class="sub" style="margin:0">'+esc(INV[k].sub||'')+'</p></div><span class="st">'+(c.ok+c.ko)+'/'+c.n+(c.ko?' · ⚠ '+c.ko:'')+'</span></div>'+
+ (ph.length?gal(ph):'')+'<div class="rvl"><div class="rva"><div class="rvb">'+revItems(k)+'</div></div></div>'+
+ '<div class="rsend"><button class="btn" data-rall="'+k+'">Todo correcto</button><button class="btn alt" data-rdone="'+k+'">Listo</button></div>'}
+function revSheet(k,keep){const y=keep?$('sheet').scrollTop:0;openSheet(revSheetHtml(k),'rv:'+k);if(keep)$('sheet').scrollTop=y}
+function revMarks(){if(window.G3D&&G3D.mark)Object.keys(ARM).forEach(k=>{const c=revCount(k);G3D.mark(k,c.ok+c.ko===c.n?(c.ko?'ko':'ok'):'')});
+ const rc=$('rchips');if(rc)rc.innerHTML=INV_ORDER.map(k=>{const c=revCount(k),done=c.ok+c.ko===c.n;return '<button class="rchip'+(done?(c.ko?' ko':' ok'):'')+'" data-rk="'+k+'">'+rvIm(k,'im')+'<b>'+({cab:'Cabina',G7:'Bomba',roof:'Techo'}[k]||INV[k].n.replace('Armario ',''))+'</b><small>'+(c.ok+c.ko)+'/'+c.n+(c.ko?' · '+c.ko+' ⚠':'')+'</small></button>'}).join('')}
 function revRender(){revLoad0();let N=0,OK=0,KO=0;const parts=INV_ORDER.map(k=>{const c=revCount(k);N+=c.n;OK+=c.ok;KO+=c.ko;const done=c.ok+c.ko===c.n;const open=revOpen===k;
-  let h='<div class="rva'+(done?(c.ko?' warn':' done'):'')+'" id="rva_'+k+'"><button class="rvh" data-rvh="'+k+'" aria-expanded="'+open+'"><span class="rvt"><b>'+esc(INV[k].n)+'</b><small>'+esc(INV[k].sub||'')+'</small></span><span class="rvc">'+(c.ko?'<i class="ko">'+c.ko+' ⚠</i>':'')+(c.ok+c.ko)+'/'+c.n+'</span><span class="rvbar"><i style="width:'+((c.ok+c.ko)/c.n*100).toFixed(0)+'%"></i></span></button>';
-  if(open){h+='<div class="rvb">';INV[k].s.forEach((x,i)=>{h+='<p class="ish">'+esc(x[0])+'</p>';x[1].forEach((y,j)=>{const id=iid(k,i,j),v=REV.st[id]||'';h+='<div class="rvi '+v+'"><button class="rvk" data-ri="'+id+'" aria-pressed="'+(v==='ok')+'"><span class="ck">'+(v==='ok'?'✓':v==='ko'?'!':'')+'</span><span>'+esc(y)+'</span></button><button class="rvx" data-rx="'+id+'" aria-label="Marcar incidencia: '+esc(y)+'" title="Falta o no funciona">⚠</button>'+(v==='ko'?'<input class="rvn" data-rn="'+id+'" placeholder="¿Qué le pasa? (falta, roto, sin batería…)" value="'+esc(REV.nt[id]||'')+'">':'')+'</div>'})});
+  let h='<div class="rva'+(done?(c.ko?' warn':' done'):'')+'" id="rva_'+k+'"><button class="rvh" data-rvh="'+k+'" aria-expanded="'+open+'">'+(REVM?rvIm(k,'rvim'):'')+'<span class="rvt"><b>'+esc(INV[k].n)+'</b><small>'+esc(INV[k].sub||'')+'</small></span><span class="rvc">'+(c.ko?'<i class="ko">'+c.ko+' ⚠</i>':'')+(c.ok+c.ko)+'/'+c.n+'</span><span class="rvbar"><i style="width:'+((c.ok+c.ko)/c.n*100).toFixed(0)+'%"></i></span></button>';
+  if(open){h+='<div class="rvb">'+revItems(k);
    h+='<div class="rvf"><button class="btn" data-rall="'+k+'">Todo correcto en '+esc(INV[k].n)+'</button></div></div>'}
   return h+'</div>'}).join('');
  const pct=N?Math.round((OK+KO)/N*100):0;
@@ -463,15 +491,19 @@ function revRender(){revLoad0();let N=0,OK=0,KO=0;const parts=INV_ORDER.map(k=>{
  $('revEnd').hidden=OK+KO===0;
  const bi=$('revBy'),di=$('revDate');if(document.activeElement!==bi)bi.value=REV.by||'';if(document.activeElement!==di)di.value=REV.date;
  histRender();
- if(window.G3D&&G3D.mark)Object.keys(ARM).forEach(k=>{const c=revCount(k);G3D.mark(k,c.ok+c.ko===c.n?(c.ko?'ko':'ok'):'')})}
+ revMarks();if(sheetOn&&String(sheetOn).startsWith('rv:'))revSheet(sheetOn.slice(3),true)}
 function revLoad0(){}
 
 function revText(r){r=r||REV;let t='BUP-1 · Revisión diaria '+fmtD(r.date)+'\nRevisada por: '+(r.by||'(sin indicar)')+'\n';let N=0,OK=0;const inc=[],pend=[];INV_ORDER.forEach(k=>{const c=revCount(k,r);N+=c.n;OK+=c.ok;INV[k].s.forEach((x,i)=>x[1].forEach((y,j)=>{const id=iid(k,i,j);if(r.st[id]==='ko')inc.push('• '+INV[k].n+': '+y+(r.nt[id]?' → '+r.nt[id]:''))}));if(c.ok+c.ko<c.n)pend.push(INV[k].n+' ('+(c.n-c.ok-c.ko)+')')});
  t+='Correcto: '+OK+' de '+N+'\n';t+=inc.length?'\nIncidencias:\n'+inc.join('\n')+'\n':'\nSin incidencias.\n';if(pend.length)t+='\nSin revisar: '+pend.join(', ')+'\n';return t}
-$('revList').addEventListener('click',e=>{const h=e.target.closest('[data-rvh]');if(h){revOpen=revOpen===h.dataset.rvh?null:h.dataset.rvh;revRender();if(revOpen)$('rva_'+revOpen).scrollIntoView({block:'start',behavior:'smooth'});return}
+function revClick(e){const inSh=!!e.target.closest('#shBody');const h=e.target.closest('[data-rvh]');if(h){revOpen=revOpen===h.dataset.rvh?null:h.dataset.rvh;revRender();if(revOpen)$('rva_'+revOpen).scrollIntoView({block:'start',behavior:'smooth'});return}
  const it=e.target.closest('[data-ri]');if(it){const id=it.dataset.ri;REV.st[id]=REV.st[id]==='ok'?'':'ok';if(!REV.st[id])delete REV.st[id];revSave();revRender();return}
  const x=e.target.closest('[data-rx]');if(x){const id=x.dataset.rx;if(REV.st[id]==='ko'){delete REV.st[id];delete REV.nt[id]}else REV.st[id]='ko';revSave();revRender();const inp=document.querySelector('[data-rn="'+id+'"]');if(inp)inp.focus();return}
- const al=e.target.closest('[data-rall]');if(al){const k=al.dataset.rall;INV[k].s.forEach((s2,i)=>s2[1].forEach((y,j)=>{const id=iid(k,i,j);if(REV.st[id]!=='ko')REV.st[id]='ok'}));revSave();const idx=INV_ORDER.indexOf(k),nx=INV_ORDER.slice(idx+1).find(q=>{const c=revCount(q);return c.ok+c.ko<c.n});revOpen=nx||null;revRender();toast(INV[k].n+' revisado');if(nx)setTimeout(()=>$('rva_'+nx).scrollIntoView({block:'start',behavior:'smooth'}),60)}});
+ const al=e.target.closest('[data-rall]');if(al){const k=al.dataset.rall;INV[k].s.forEach((s2,i)=>s2[1].forEach((y,j)=>{const id=iid(k,i,j);if(REV.st[id]!=='ko')REV.st[id]='ok'}));revSave();const idx=INV_ORDER.indexOf(k),nx=INV_ORDER.slice(idx+1).find(q=>{const c=revCount(q);return c.ok+c.ko<c.n});if(inSh){toast(INV[k].n+(revCount(k).ko?' revisado con incidencias':' revisado ✓'));closeSheet();revRender();return}
+ revOpen=nx||null;revRender();toast(INV[k].n+' revisado');if(nx)setTimeout(()=>$('rva_'+nx).scrollIntoView({block:'start',behavior:'smooth'}),60);return}
+ const dn=e.target.closest('[data-rdone]');if(dn){closeSheet();revRender()}}
+$('revList').addEventListener('click',revClick);$('shBody').addEventListener('click',e=>{if(sheetOn&&String(sheetOn).startsWith('rv:'))revClick(e)});
+$('shBody').addEventListener('input',e=>{const n=e.target.closest('[data-rn]');if(n){REV.nt[n.dataset.rn]=n.value;revSave()}});
 $('revList').addEventListener('input',e=>{const n=e.target.closest('[data-rn]');if(n){REV.nt[n.dataset.rn]=n.value;revSave()}});
 $('revCopy').addEventListener('click',async()=>{const t=revText();try{if(navigator.share){await navigator.share({title:'Revisión BUP-1',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resumen copiado: pégalo en el grupo')}catch(e){$('revOut').hidden=false;$('revOut').value=t;$('revOut').select()}});
 $('revReset').addEventListener('click',()=>{if(hasMarks(REV)&&!HIST.some(h=>h.id===REV.id)&&!confirm('Esta revisión no está guardada. ¿Empezar una nueva y perderla?'))return;REV=newRev();revSave();revOpen=null;revRender();window.scrollTo(0,0)});
@@ -489,8 +521,10 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-rev]');if(
 /* chips */
 $('galT').innerHTML=gal([['ext_izq','Lateral izquierdo'],['izq','Izquierdo abierto'],['ext_der','Lateral derecho'],['der','Derecho abierto'],['trasera','Trasera'],['B','Bomba']]);
 $('chips').innerHTML=Object.keys(ARM).map(k=>'<button data-arm="'+k+'" class="'+(k==='G7'?'t7':'')+'"><b>'+(k==='G7'?'B':ARM[k].tag)+'</b>'+(k==='G7'?'Bomba':ARM[k].side==='L'?'Izq.':'Der.')+'</button>').join('')+['cab','mast','lad','box'].map(k=>'<button data-ex="'+k+'" class="ex"><b>·</b>'+EXTRA[k].name+'</button>').join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.arm)pick(b.dataset.arm);else pick(b.dataset.ex);document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})});
-function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,true)}else if(EXTRA[k]){openSheet(extraHtml(k),k);if(window.G3D)G3D.focus(k)}}
+if(REVM){$('chips').outerHTML='<div class="rchips" id="rchips"></div>';$('rchips').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk;revSheet(k);if(window.G3D){if(ARM[k])G3D.open(k,true);else G3D.focus(k==='roof'?'box':k)}})}
+else $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.arm)pick(b.dataset.arm);else pick(b.dataset.ex);document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})});
+function pick(k){if(REVM){const ik=inv2arm(k);if(!ik)return;revSheet(ik);if(window.G3D){if(ARM[k])G3D.open(k,true);else G3D.focus(k)}return}
+ if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,true)}else if(EXTRA[k]){openSheet(extraHtml(k),k);if(window.G3D)G3D.focus(k)}}
 
 /* ===================== ESCENA 3D ===================== */
 (function(){
@@ -812,7 +846,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
   const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const hit=ray.intersectObjects(hits,false)[0];
   if(!hit){return}const k=hit.object.userData.k;
   if(k==='panel'){showTab('vpan');return}
-  if(A[k]){if(A[k].to>.5&&sheetOn===k){closeSheet()}else pick(k)}else if(EXTRA[k])pick(k)});
+  if(A[k]){if(A[k].to>.5&&(sheetOn===k||sheetOn==='rv:'+k)){closeSheet()}else pick(k)}else if(EXTRA[k])pick(k)});
  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down)return;const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);cv.style.cursor=ray.intersectObjects(hits,false).length?'pointer':'grab'});
 
  /* cámara animada */
@@ -838,7 +872,7 @@ function pick(k){if(ARM[k]){openSheet(armHtml(k),k);if(window.G3D)G3D.open(k,tru
 
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?42:36;const a=w/h;fitK=a<.8?1.3:a<1.2?1.12:1;cam.updateProjectionMatrix()}
  addEventListener('resize',resize);
- window.G3D={mark:(k,v)=>{if(A[k]){A[k].tag.classList.toggle('rv-ok',v==='ok');A[k].tag.classList.toggle('rv-ko',v==='ko')}},open,close,resize,swing:k=>{const a=A[k];if(!a||!a.swing)return false;if(a.to<.5)open(k,true);a.swing.to=a.swing.to>.5?0:1;if(a.swing.to)flyTo(new THREE.Vector3(a.ctr.x+3.5,a.ctr.y+.4,a.ctr.z-4.6),new THREE.Vector3(a.ctr.x-.45,a.ctr.y-.2,a.ctr.z-.5),900);return a.swing.to>.5},focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};
+ window.G3D={mark:(k,v)=>{if(A[k]){A[k].tag.classList.toggle('rv-ok',v==='ok');A[k].tag.classList.toggle('rv-ko',v==='ko')}},open,close,resize,swing:k=>{const a=A[k];if(!a||!a.swing)return false;if(a.to<.5)open(k,true);a.swing.to=a.swing.to>.5?0:1;if(a.swing.to)flyTo(new THREE.Vector3(a.ctr.x+3.5,a.ctr.y+.4,a.ctr.z-4.6),new THREE.Vector3(a.ctr.x-.45,a.ctr.y-.2,a.ctr.z-.5),900);return a.swing.to>.5},focus:k=>{const v=EXF[k];if(v){const t=new THREE.Vector3(...v[1]);flyTo(fitPos(new THREE.Vector3(...v[0]),t),t)}},get allOpen(){return allOpen}};if(REVM)setTimeout(revMarks,0);
  resize();{const t=new THREE.Vector3(...VIEWS.iso[1]);cam.position.copy(fitPos(new THREE.Vector3(...VIEWS.iso[0]),t));ctl.target.copy(t)}$('loading').remove();
 
  const tmp=new THREE.Vector3(),toCam=new THREE.Vector3();let last=performance.now();
@@ -1172,7 +1206,7 @@ $('dotList').innerHTML=DOT.map(x=>'<li>'+esc(x)+'</li>').join('');
 
 /* arranque */
 ui();revRender();
-{const h=location.hash.slice(1);if(['vpan','vman','vrev','vfic'].includes(h))showTab(h)}
+if(!REVM){const h=location.hash.slice(1);if(['vpan','vman','vfic'].includes(h))showTab(h)}
 </script>
 </body>
 </html>
