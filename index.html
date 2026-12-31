@@ -396,6 +396,25 @@ button.pri svg{width:18px;height:18px}
 .warnb b{display:block;font:800 18px/1.2 var(--f-head);color:#b54708;letter-spacing:-.01em}
 .warnb p{margin:2px 0 0;font-size:15px;font-weight:600;line-height:1.35}
 .hhint{margin:0 0 2px;color:var(--muted);font-size:15px}
+.home2{max-width:520px;margin:6px auto 0;display:grid;gap:14px}
+.warn2{display:flex;gap:10px;align-items:center;background:#fff4d6;border:1.5px solid #f4b400;border-radius:14px;padding:9px 12px;color:#4a3400}
+.warn2>span{flex:none;width:26px;height:26px;border-radius:50%;background:#e8a400;color:#fff;display:grid;place-items:center;font:800 16px/1 var(--f-head)}
+.warn2 p{margin:0;font-size:13.5px;line-height:1.3;font-weight:500}.warn2 b{color:#b54708}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;overflow:hidden;aspect-ratio:1/.9;border:0;border-radius:20px;padding:14px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px rgba(13,20,66,.18);transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
+.tile.wide{grid-column:1/-1;aspect-ratio:auto;min-height:92px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.tic{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.tic svg{width:24px;height:24px}
+.ttx b{display:block;font:800 19px/1.1 var(--f-head);letter-spacing:-.01em}
+.ttx small{display:block;margin-top:3px;font-size:12.5px;line-height:1.25;opacity:.85}
+.tile.h0{background:linear-gradient(140deg,var(--navy),var(--navy2))}
+.tile.h1{background:linear-gradient(140deg,#ffe36b,#f4c900);color:#1a1500;box-shadow:0 8px 20px rgba(201,154,0,.28)}
+.tile.h1 .tic{background:rgba(255,255,255,.55)}
+.tile.h2{background:linear-gradient(140deg,#b3122a,#e0362c)}
+.tile.h3{background:linear-gradient(140deg,#0f7a3d,#22a35a)}
+.tile.h4{background:linear-gradient(140deg,#1d2433,#c8141c)}
 .hbig{display:flex;align-items:center;gap:16px;text-align:left;width:100%;min-height:112px;padding:20px 20px;border:0;border-radius:22px;color:#fff;box-shadow:0 10px 28px rgba(13,20,66,.22);position:relative;overflow:hidden}
 .hbig:hover{transform:translateY(-2px)}
 .hbig::after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
@@ -1030,12 +1049,12 @@ function savedView(){if(svOpen){var o=savedOne(svOpen);if(o)return o}
   return realYearsHtml()+'<section class="card"><h2>Nóminas guardadas</h2><p class="hint">Pulsa <b class="pdfr">PDF</b> para subir la nómina real de cada mes. Con las que subas se calculan los totales del año.</p><div class="list">'+ks.map(function(k){var s=S.saved[k],up=hasSlip(k);return '<div class="row svr"><div class="lb"><b style="text-transform:capitalize">'+lbl(k)+'</b><small>Guardada el '+new Date(s.guardada).toLocaleDateString("es-ES")+'</small><small class="'+(up?'upok':'upno')+'">'+(up?'✓ Nómina real subida':'Sin nómina real')+'</small></div><div class="amt">Bruto '+fmt(s.total)+'<br><b>Líquido '+fmt(s.net)+'</b></div>'+(up?svDiff(k,s):'')+'<div class="svb"><button data-open="'+k+'">Ver</button><button class="pdfb'+(up?' done':'')+'" data-svpdf="'+k+'" aria-label="Subir PDF de la nómina real de '+lbl(k)+'">PDF'+(up?' <span aria-hidden="true">✓</span>':'')+'</button><button class="ghost" data-delsv="'+k+'">Borrar</button></div></div>'}).join("")+'</div><input type="file" id="svpdf" accept="application/pdf,.pdf" hidden><p class="note" id="svmsg" aria-live="polite"></p></section>';
 }
 var SECT={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuad",reten:"reten",esc:"esc",bup:"bup",veh:"veh",home:"home"};
-function homeView(){var it=[["nomina","Nómina","Calcula y guarda tu nómina, calendario personal y ajustes.",'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
- ["red","RED","Horas extra de guardias de red por bombero y por mes.",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
- ["cuad","Cuadrante","Quién está de guardia y quién localizado cada día.",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>'],
- ["reten","Retén diario","Sube la foto del tablón y mira la alineación de día y de noche.",'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="13" r="2.5"/><path d="M3 21c0-3 2-5 4-5s4 2 4 5M13 21c0-3 2-5 4-5s4 2 4 5"/>'],
- ["veh","Vehículos","AEA-1, AEA-2 y BUP-1 en 3D: plantillas, armarios y bomba.",'<path d="M2 17V7h11v10"/><path d="M13 10h4.5l3.5 4v3h-8"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M4 10h3M4 13h6"/>']];
- return '<section class="home"><div class="warnb" role="note"><span class="wic" aria-hidden="true">!</span><div><b>¡Atención!</b><p>¡Toda la información de esta app es meramente informativa y no tiene carácter oficial!</p></div></div><p class="hhint">¿Qué quieres ver?</p>'+it.map(function(x,i){return '<button class="hbig h'+i+'" data-go="'+x[0]+'"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span><span class="htx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="harr" aria-hidden="true">›</span></button>'}).join('')+'</section>'}
+function homeView(){var it=[["nomina","Nómina","Calcula y guarda",'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',"h0"],
+ ["red","RED","Horas extra por mes",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',"h1"],
+ ["cuad","Cuadrante","Guardias y localizados",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',"h2"],
+ ["reten","Retén","Alineación del día",'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="13" r="2.5"/><path d="M3 21c0-3 2-5 4-5s4 2 4 5M13 21c0-3 2-5 4-5s4 2 4 5"/>',"h3"],
+ ["veh","Vehículos","AEA-1 · AEA-2 · BUP-1 en 3D",'<path d="M2 17V7h11v10"/><path d="M13 10h4.5l3.5 4v3h-8"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M4 10h3M4 13h6"/>',"h4 wide"]];
+ return '<section class="home2"><div class="warn2" role="note"><span aria-hidden="true">!</span><p><b>Solo informativa.</b> Nada de esta app tiene carácter oficial.</p></div><div class="tiles">'+it.map(function(x){return '<button class="tile '+x[4]+'" data-go="'+x[0]+'"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[3]+'</svg></span><span class="ttx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span></button>'}).join('')+'</div></section>'}
 var HASH={nomina:"nomina",cal:"nomina",cfg:"nomina",saved:"nomina",red:"red",cuad:"cuadrante",reten:"reten",esc:"escalas",bup:"bup1",veh:"vehiculos",home:""};
 function vehView(){var v=[["aea1","AEA-1","Autoescala Magirus 32L AT · plantilla de trabajo en 3D","h4"],["aea2","AEA-2","Autoescala Magirus DLA K 37 · plantilla de trabajo en 3D","hv2"],["bup1","BUP-1","Autobomba Rosenbauer · armarios en 3D y cuadro de la bomba","h2"]];
  return '<section class="home"><p class="hhint">Vehículos del parque</p>'+v.map(function(x){return '<button class="hbig '+x[3]+'" data-veh="'+x[0]+'"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(x[0]==="bup1"?'<path d="M2 17V8h12v9"/><path d="M14 10h4l3 4v3h-7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M4 11h8M4 14h8M8 8v9"/>':'<path d="M2 17V11h12v6"/><path d="M14 13h4l3 3v1h-7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M4 10L18 3M6 11l13-6.5"/>')+'</svg></span><span class="htx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="harr" aria-hidden="true">›</span></button>'}).join("")+'</section>'}
