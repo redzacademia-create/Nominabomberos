@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Revisión del vehículo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#121212);--card:light-dark(#fff,#1d1d1d);--card2:light-dark(#f7f5f2,#242424);--ink:light-dark(#171615,#f2efea);--mut:light-dark(#6b6660,#a29d96);--line:light-dark(#e2ddd6,#2e2c2a);--red:#d7261e;--ok:#1f9d55;--ko:#e0a100}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:0 12px 40px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 2px 8px}
+.back{flex:none;border:0;border-radius:99px;padding:8px 14px 8px 10px;background:#1d2433;color:#fff;font-weight:700}
+.top h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.top small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
+.warn{display:flex;gap:10px;align-items:center;background:light-dark(#fff4d6,#33280f);border:1.5px solid #f4b400;border-radius:14px;padding:9px 12px;font-size:14px;margin-top:6px}
+.warn b{flex:none;width:24px;height:24px;border-radius:50%;background:#e8a400;color:#fff;display:grid;place-items:center}
+.grp{margin-top:14px}
+.grp h3{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 2px 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;text-align:left}
+.tile .lb{display:block;height:50px;background:#1d2433;color:#fff;font:800 24px/50px "Barlow Condensed",sans-serif;text-align:center}
+.tile.g-der .lb{background:linear-gradient(135deg,#b3122a,#e0362c)}.tile.g-izq .lb{background:linear-gradient(135deg,#8c1020,#c0262e)}
+.tile.g-techo .lb{background:#3a4660}.tile.g-tras .lb{background:#1d2433}.tile.g-otro .lb{background:#0b6e7a}
+.tile b{display:block;padding:5px 8px 0;font-size:14px;line-height:1.2}
+.tile small{display:block;padding:1px 8px 7px;font-size:12px;color:var(--mut)}
+.tile .bar{height:4px;background:var(--card2)}.tile .bar i{display:block;height:100%;background:var(--ok)}
+.tile.ok{border-color:var(--ok)}.tile.ko{border-color:var(--ko)}
+.tile.ok::after,.tile.ko::after{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;font:900 15px/20px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tile.ok::after{content:"✓";background:var(--ok);color:#fff}.tile.ko::after{content:"!";background:#ffc400;color:#1a1500}
+.rvwho{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.rvwho label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}
+.rvwho input{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.rvsum{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.rvsum>div:first-child{display:flex;align-items:baseline;gap:10px}
+.rvsum b{font:800 34px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--ok)}
+.rvsum small{color:var(--mut)}
+.rvbig{height:10px;border-radius:9px;background:var(--card2);overflow:hidden;margin:8px 0}.rvbig i{display:block;height:100%;background:var(--ok)}
+.rvst{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mut)}.rvst .okc{color:var(--ok);font-weight:700}.rvst .koc{color:#b07800;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.card h2{font-size:22px}.lead{margin:4px 0 0;color:var(--mut);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:14px;padding:11px 14px;font-weight:700;background:var(--ok);color:#fff;font-size:14.5px}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.hl{display:grid;gap:6px;margin-top:10px}
+.hi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.hi .d{font-weight:800}.hi .w{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi .r{font-weight:700;color:var(--ok)}.hi .r b{color:#b07800}
+.note{margin:12px 2px 0;color:var(--mut);font-size:13px;line-height:1.35}
+/* hoja */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:82vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:8px 16px calc(22px + env(safe-area-inset-bottom));max-width:820px;margin:0 auto;overscroll-behavior:contain}
+.sheet.open{transform:none}
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 8px}
+.shx{position:absolute;right:10px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);font-size:22px;line-height:1}
+.sh-h{display:flex;gap:12px;align-items:center;padding-right:46px}
+.sh-h .lb{flex:none;width:48px;height:48px;border-radius:12px;background:#1d2433;color:#fff;font:800 20px/48px "Barlow Condensed",sans-serif;text-align:center}
+.sh-h h2{font-size:26px}.sh-h p{margin:0;color:var(--mut);font-size:13.5px}
+.nt{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:light-dark(#fdecec,#3a1616);color:light-dark(#9b1c1c,#ffb4b4);font-size:13.5px;font-style:italic}
+.ish{margin:14px 0 2px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.rvi{display:grid;grid-template-columns:1fr 46px;gap:6px;margin-top:6px}
+.rvk{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 12px;font-size:15px;line-height:1.25;min-height:48px}
+.rvk .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.rvk .q{flex:none;min-width:30px;padding:1px 6px;border-radius:8px;background:light-dark(#e9e5df,#333);font-weight:800;font-size:14px;text-align:center}
+.rvi.ok .rvk{background:light-dark(#e6f6ec,#123222);border-color:var(--ok)}.rvi.ok .ck{background:var(--ok);border-color:var(--ok)}
+.rvi.ko .rvk{background:light-dark(#fff4dc,#33280f);border-color:var(--ko)}.rvi.ko .ck{background:var(--ko);border-color:var(--ko)}
+.rvx{border:1px solid var(--line);background:var(--card2);border-radius:12px;font-size:18px;color:var(--mut)}
+.rvi.ko .rvx{background:var(--ko);border-color:var(--ko);color:#fff}
+.rvn{grid-column:1/-1;border:1px solid var(--ko);border-radius:10px;padding:9px 10px;font:inherit;font-size:14.5px;background:var(--card);color:var(--ink)}
+pre.txt{white-space:pre-wrap;font:14px/1.45 Barlow,sans-serif;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0 0}
+.toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-160%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><button class="back" id="back">‹ Revisión</button><div><h1 id="vn">Vehículo</h1><small id="vs"></small></div></div>
+ <div id="warn"></div>
+ <div id="zones"></div>
+ <div class="rvwho"><label>Bombero que revisa<input id="by" autocomplete="off" placeholder="Nombre o número"></label><label>Fecha de la revisión<input id="dt" type="date"></label></div>
+ <div id="sum"></div>
+ <div class="card" id="end" hidden><h2>Terminar</h2><p class="lead">Guarda la revisión con tu nombre y la fecha, y comparte el resumen con el grupo o el jefe de turno.</p><div class="btns"><button class="btn" id="save">Guardar revisión</button><button class="btn alt" id="share">Compartir resumen</button><button class="btn alt" id="reset">Empezar de nuevo</button></div></div>
+ <div class="card" id="hist" hidden><h2>Revisiones guardadas</h2><p class="lead">Quién la hizo, qué día y cómo quedó.</p><div class="hl" id="hl"></div></div>
+ <p class="note">Toca una zona, marca cada elemento que esté y funcione (verde) o ⚠ si falta o no va. Se guarda solo en este teléfono. Listado: hojas de material del parque.</p>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><button class="shx" id="shx" aria-label="Cerrar">×</button><div id="shB"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="vehiculos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vid=(new URLSearchParams(location.search)).get('v');
+const V=(window.VEHS||[]).find(x=>x.id===vid);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+$('back').onclick=()=>{if(window.parent!==window)parent.postMessage('nav:rev','*');else location.href='index.html#revision'};
+if(!V){$('vn').textContent='Vehículo no encontrado';throw 0}
+document.title='Revisión '+V.n;$('vn').textContent=V.n;$('vs').textContent=[V.pl,V.d].filter(Boolean).join(' · ')||'Revisión del material';
+if(V.warn)$('warn').innerHTML='<div class="warn"><b>!</b><span>'+esc(V.warn)+'</span></div>';
+const GR=[['cab','Cabina'],['der','Lateral derecho'],['izq','Lateral izquierdo'],['techo','Techo'],['tras','Trasera'],['otro','Otros']];
+const lab=z=>{let m=z.n.match(/^Armario (\d+)/);if(m)return 'A'+m[1];m=z.n.match(/^Estribo (\d+)/);if(m)return 'E'+m[1];if(/^Cabina/.test(z.n))return 'Cab';if(/^Techo/.test(z.n))return 'Techo';if(/^Entrecabina/.test(z.n))return 'EC';if(/^Delantera/.test(z.n))return 'Del';if(/^Trasera$/.test(z.n))return 'Tras';
+ m=z.n.match(/Nº\s*(\d+)/);if(m)return 'S'+m[1];return z.n.replace(/[^A-Za-zÁÉÍÓÚÑ ]/g,'').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'•'};
+const iid=(a,b,c)=>a+'.'+b+'.'+c;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const lsG=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const RK='rev_'+V.id,HK='revh_'+V.id,BY='bup1_bombero';
+let HIST=lsG(HK,[]),REV;
+const newRev=()=>({id:Date.now().toString(36),date:today(),by:lsG(BY,''),st:{},nt:{},dateSet:false});
+const hasMarks=r=>r&&Object.keys(r.st||{}).length>0;
+function cnt(zi,r){r=r||REV;let n=0,ok=0,ko=0;V.z[zi].s.forEach((s,si)=>s[1].forEach((it,ii)=>{n++;const v=r.st[iid(zi,si,ii)];if(v==='ok')ok++;else if(v==='ko')ko++}));return{n,ok,ko}}
+function tot(r){let n=0,ok=0,ko=0;V.z.forEach((z,zi)=>{const c=cnt(zi,r);n+=c.n;ok+=c.ok;ko+=c.ko});return{n,ok,ko}}
+function txt(r){r=r||REV;const t=tot(r);let s=V.n+(V.pl?' ('+V.pl+')':'')+' · Revisión '+fmtD(r.date)+'\nRevisada por: '+(r.by||'(sin indicar)')+'\nCorrecto: '+t.ok+' de '+t.n+'\n';const inc=[],pend=[];
+ V.z.forEach((z,zi)=>{const c=cnt(zi,r);z.s.forEach((se,si)=>se[1].forEach((it,ii)=>{const id=iid(zi,si,ii);if(r.st[id]==='ko')inc.push('• '+z.n+': '+it[0]+' '+it[1]+(r.nt[id]?' → '+r.nt[id]:''))}));if(c.ok+c.ko<c.n)pend.push(z.n+' ('+(c.n-c.ok-c.ko)+')')});
+ s+=inc.length?'\nIncidencias:\n'+inc.join('\n')+'\n':'\nSin incidencias.\n';if(pend.length)s+='\nSin revisar: '+pend.join(', ')+'\n';return s}
+function histPut(r,auto){const t=tot(r);const e={id:r.id,date:r.date,by:r.by||'',n:t.n,ok:t.ok,ko:t.ko,txt:txt(r),ts:Date.now(),auto:!!auto};HIST=HIST.filter(x=>x.id!==r.id);HIST.unshift(e);HIST.sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);HIST=HIST.slice(0,90);lsS(HK,HIST)}
+function load(){REV=lsG(RK,null);if(!REV||!REV.st){REV=newRev();return}if(REV.date!==today()&&!REV.dateSet){if(hasMarks(REV))histPut(REV,true);REV=newRev();save()}}
+function save(){lsS(RK,REV)}
+load();
+let open=null;
+function render(){
+ $('zones').innerHTML=GR.map(([g,t])=>{const zs=V.z.map((z,zi)=>[z,zi]).filter(([z])=>z.l===g);if(!zs.length)return '';
+  return '<div class="grp"><h3>'+t+'</h3><div class="tiles">'+zs.map(([z,zi])=>{const c=cnt(zi),d=c.ok+c.ko===c.n;return '<button class="tile g-'+g+(d?(c.ko?' ko':' ok'):'')+'" data-z="'+zi+'"><span class="lb">'+esc(lab(z))+'</span><b>'+esc(z.n)+'</b><small>'+(c.ok+c.ko)+'/'+c.n+(c.ko?' · '+c.ko+' ⚠':'')+'</small><span class="bar"><i style="width:'+((c.ok+c.ko)/c.n*100).toFixed(0)+'%"></i></span></button>'}).join('')+'</div></div>'}).join('');
+ const t=tot(),p=t.n?Math.round((t.ok+t.ko)/t.n*100):0;
+ $('sum').innerHTML='<div class="rvsum"><div><b>'+p+'%</b><small>'+(t.ok+t.ko)+' de '+t.n+' revisados</small></div><div class="rvbig"><i style="width:'+p+'%"></i></div><div class="rvst"><span class="okc">✓ '+t.ok+' correctos</span><span class="koc">⚠ '+t.ko+' incidencias</span><span>'+(REV.by?esc(REV.by)+' · ':'')+fmtD(REV.date)+'</span></div></div>';
+ $('end').hidden=t.ok+t.ko===0;
+ if(document.activeElement!==$('by'))$('by').value=REV.by||'';if(document.activeElement!==$('dt'))$('dt').value=REV.date;
+ $('hist').hidden=!HIST.length;$('hl').innerHTML=HIST.map(h=>'<button class="hi" data-h="'+h.id+'"><span class="d">'+fmtD(h.date)+'</span><span class="w">'+esc(h.by||'(sin indicar)')+(h.auto?' · archivada sola':'')+'</span><span class="r">'+h.ok+'/'+h.n+(h.ko?' <b>⚠ '+h.ko+'</b>':h.ok===h.n?' ✓':'')+'</span></button>').join('');
+ if(open!=null)sheetZone(open,true)}
+function showSheet(html){$('shB').innerHTML=html;$('sheet').classList.add('open');$('scrim').classList.add('on')}
+function closeSheet(){open=null;$('sheet').classList.remove('open');$('scrim').classList.remove('on')}
+function sheetZone(zi,keep){open=zi;const z=V.z[zi],c=cnt(zi),y=$('sheet').scrollTop;
+ let h='<div class="sh-h"><span class="lb">'+esc(lab(z))+'</span><div><h2 id="shT">'+esc(z.n)+'</h2><p>'+(c.ok+c.ko)+' de '+c.n+' revisados'+(c.ko?' · '+c.ko+' incidencias':'')+'</p></div></div>';
+ z.nt.forEach(n=>h+='<p class="nt">'+esc(n)+'</p>');
+ z.s.forEach((se,si)=>{if(se[0])h+='<p class="ish">'+esc(se[0])+'</p>';se[1].forEach((it,ii)=>{const id=iid(zi,si,ii),v=REV.st[id]||'';h+='<div class="rvi '+v+'"><button class="rvk" data-i="'+id+'" aria-pressed="'+(v==='ok')+'"><span class="ck">'+(v==='ok'?'✓':v==='ko'?'!':'')+'</span><span class="q">'+it[0]+'</span><span>'+esc(it[1])+'</span></button><button class="rvx" data-x="'+id+'" aria-label="Incidencia: '+esc(it[1])+'">⚠</button>'+(v==='ko'?'<input class="rvn" data-n="'+id+'" placeholder="¿Qué le pasa? (falta, roto, sin batería…)" value="'+esc(REV.nt[id]||'')+'">':'')+'</div>'})});
+ h+='<div class="btns"><button class="btn" data-all="'+zi+'">Todo correcto</button><button class="btn alt" data-done>Listo</button></div>';
+ showSheet(h);$('sheet').scrollTop=keep?y:0}
+$('zones').onclick=e=>{const b=e.target.closest('[data-z]');if(b)sheetZone(+b.dataset.z)};
+$('shx').onclick=closeSheet;$('scrim').onclick=closeSheet;
+$('shB').addEventListener('click',async e=>{const i=e.target.closest('[data-i]'),x=e.target.closest('[data-x]'),a=e.target.closest('[data-all]'),hs=e.target.closest('[data-hs]'),hd=e.target.closest('[data-hd]');
+ if(i){const id=i.dataset.i;if(REV.st[id]==='ok')delete REV.st[id];else REV.st[id]='ok';save();render();return}
+ if(x){const id=x.dataset.x;if(REV.st[id]==='ko'){delete REV.st[id];delete REV.nt[id]}else REV.st[id]='ko';save();render();const inp=document.querySelector('[data-n="'+id+'"]');if(inp)inp.focus();return}
+ if(a){const zi=+a.dataset.all;V.z[zi].s.forEach((se,si)=>se[1].forEach((it,ii)=>{const id=iid(zi,si,ii);if(REV.st[id]!=='ko')REV.st[id]='ok'}));save();const c=cnt(zi);closeSheet();render();toast(V.z[zi].n+(c.ko?' revisado con incidencias':' revisado ✓'));return}
+ if(e.target.closest('[data-done]')){closeSheet();render();return}
+ if(hs){const h=HIST.find(q=>q.id===hs.dataset.hs);shareT(h.txt)}
+ if(hd){if(!confirm('¿Borrar esta revisión guardada?'))return;HIST=HIST.filter(q=>q.id!==hd.dataset.hd);lsS(HK,HIST);closeSheet();render()}});
+$('shB').addEventListener('input',e=>{const n=e.target.closest('[data-n]');if(n){REV.nt[n.dataset.n]=n.value;save()}});
+async function shareT(t){try{if(navigator.share){await navigator.share({title:'Revisión '+V.n,text:t});return}}catch(er){if(er&&er.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resumen copiado: pégalo en el grupo')}catch(er){showSheet('<h2 id="shT">Resumen</h2><pre class="txt">'+esc(t)+'</pre>')}}
+$('share').onclick=()=>shareT(txt());
+$('save').onclick=()=>{if(!(REV.by||'').trim()){toast('Escribe arriba quién hace la revisión');$('by').focus();return}histPut(REV);render();toast('Revisión guardada: '+REV.by+' · '+fmtD(REV.date))};
+$('reset').onclick=()=>{if(hasMarks(REV)&&!HIST.some(h=>h.id===REV.id)&&!confirm('Esta revisión no está guardada. ¿Empezar una nueva y perderla?'))return;REV=newRev();save();render();scrollTo(0,0)};
+$('by').oninput=e=>{REV.by=e.target.value;lsS(BY,REV.by.trim());save()};
+$('by').onchange=render;
+$('dt').onchange=e=>{if(!e.target.value)return;REV.date=e.target.value;REV.dateSet=REV.date!==today();save();render()};
+$('hl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=HIST.find(q=>q.id===b.dataset.h);if(!h)return;open=null;
+ showSheet('<h2 id="shT">Revisión del '+fmtD(h.date)+'</h2><p class="lead">'+esc(h.by||'Sin indicar quién')+' · '+h.ok+' de '+h.n+' correctos'+(h.ko?' · '+h.ko+' incidencias':'')+'</p><pre class="txt">'+esc(h.txt)+'</pre><div class="btns"><button class="btn" data-hs="'+h.id+'">Compartir</button><button class="btn alt" data-hd="'+h.id+'">Borrar</button></div>')};
+render();
+</script>
+</body>
+</html>
