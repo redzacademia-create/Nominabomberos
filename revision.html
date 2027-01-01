@@ -163,7 +163,7 @@ $('dt').onchange=e=>{if(!e.target.value)return;REV.date=e.target.value;REV.dateS
 $('hl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=HIST.find(q=>q.id===b.dataset.h);if(!h)return;open=null;
  showSheet('<h2 id="shT">Revisión del '+fmtD(h.date)+'</h2><p class="lead">'+esc(h.by||'Sin indicar quién')+' · '+h.ok+' de '+h.n+' correctos'+(h.ko?' · '+h.ko+' incidencias':'')+'</p><pre class="txt">'+esc(h.txt)+'</pre><div class="btns"><button class="btn" data-hs="'+h.id+'">Compartir</button><button class="btn alt" data-hd="'+h.id+'">Borrar</button></div>')};
 render();
-if(window.NUBE)CAL=NUBE.calendario($('ncal'),V.id,V.n);
+if(window.NUBE){NUBE.migrar(V.id,HIST);CAL=NUBE.calendario($('ncal'),V.id,V.n)}
 </script>
 </body>
 </html>

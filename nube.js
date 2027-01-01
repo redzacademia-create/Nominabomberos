@@ -50,5 +50,6 @@ function calendario(el,veh,nombre){if(!document.getElementById('ncalcss')){const
   const d=e.target.closest('[data-nd]');if(d){sel=sel===d.dataset.nd?null:d.dataset.nd;draw();return}
   const v=e.target.closest('[data-nv]');if(v){const pre=v.nextElementSibling;pre.hidden=!pre.hidden;v.textContent=pre.hidden?'Ver resumen':'Ocultar resumen'}});
  load();return{reload:load}}
-window.NUBE={guardar,listar,flush,calendario,pendientes:()=>lsG(PK,[]).length};
+function migrar(veh,hist){const f='nube_mig_'+veh;if(lsG(f,false)||!hist||!hist.length)return;const q=lsG(PK,[]);hist.forEach(h=>{if(!q.some(x=>x.id===h.id&&x.vehiculo===veh))q.push({id:h.id,vehiculo:veh,fecha:h.date,bombero:h.by||'',total:h.n||0,ok:h.ok||0,ko:h.ko||0,estado:{},notas:{},resumen:h.txt||''})});lsS(PK,q);lsS(f,true);flush()}
+window.NUBE={migrar,guardar,listar,flush,calendario,pendientes:()=>lsG(PK,[]).length};
 })();

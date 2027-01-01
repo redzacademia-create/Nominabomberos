@@ -1209,7 +1209,7 @@ const DOT=['Extintores: polvo ABC 9 kg, CO₂ 5 kg e hídrico 9 l','4 mangotes d
 $('dotList').innerHTML=DOT.map(x=>'<li>'+esc(x)+'</li>').join('');
 
 /* arranque */
-ui();revRender();if(REVM&&window.NUBE)CAL=NUBE.calendario($('ncal'),'bup1','el BUP-1');
+ui();revRender();if(REVM&&window.NUBE){NUBE.migrar('bup1',HIST);CAL=NUBE.calendario($('ncal'),'bup1','el BUP-1')}
 if(!REVM){const h=location.hash.slice(1);if(['vpan','vman','vfic'].includes(h))showTab(h)}
 </script>
 </body>
