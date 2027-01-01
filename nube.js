@@ -24,7 +24,7 @@ const css=`.ncal{background:var(--card);border:1px solid var(--line);border-radi
 .ncal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .ncal .dw{font-size:11px;font-weight:700;color:var(--mut);text-align:center}
 .ncal .d{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-weight:700;font-size:14px;display:grid;place-items:center;padding:0}
-.ncal .d.e{visibility:hidden}.ncal .d.hoy{outline:2px solid #d7261e;outline-offset:-2px}
+.ncal .d.e{visibility:hidden}.ncal .d.sel{box-shadow:0 0 0 3px #1d2433}.ncal .dh{font:700 17px "Barlow Condensed",Barlow,sans-serif;margin:14px 0 0;scroll-margin-top:70px}.ncal .d.hoy{outline:2px solid #d7261e;outline-offset:-2px}
 .ncal .d.ok{background:#1f9d55;border-color:#1f9d55;color:#fff}.ncal .d.ko{background:#ffc400;border-color:#e0a100;color:#1a1500}.ncal .d.pa{background:light-dark(#dbeee2,#1c3a28);border-color:#1f9d55}
 .ncal .d i{position:absolute;right:3px;top:1px;font-style:normal;font-size:10px;font-weight:800}
 .ncal .st{margin-top:8px;font-size:13px;color:var(--mut)}.ncal .st.err{color:#b3261e}
@@ -50,6 +50,28 @@ function calendario(el,veh,nombre){if(!document.getElementById('ncalcss')){const
   const d=e.target.closest('[data-nd]');if(d){sel=sel===d.dataset.nd?null:d.dataset.nd;draw();return}
   const v=e.target.closest('[data-nv]');if(v){const pre=v.nextElementSibling;pre.hidden=!pre.hidden;v.textContent=pre.hidden?'Ver resumen':'Ocultar resumen'}});
  load();return{reload:load}}
+
+/* Calendario general: un día concreto y quién revisó cada vehículo */
+function calendarioDia(el,vehs){if(!document.getElementById('ncalcss')){const s=document.createElement('style');s.id='ncalcss';s.textContent=css;document.head.appendChild(s)}
+ const now=new Date();let y=now.getFullYear(),m=now.getMonth(),data=[],state='';
+ const hoy=now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate());let sel=hoy;
+ const nom={};vehs.forEach(v=>nom[v[0]]=v[1]);
+ async function load(){state='Cargando…';draw();const d0=y+'-'+p2(m+1)+'-01',d1=y+'-'+p2(m+1)+'-'+p2(new Date(y,m+1,0).getDate());
+  try{await flush();data=await listar(null,d0,d1)||[];state=''}catch(e){data=[];state=navigator.onLine?'No se pudo cargar: '+e.message:'Sin conexión: el calendario necesita internet.'}draw()}
+ function draw(){const by={};data.forEach(r=>{(by[r.fecha]=by[r.fecha]||[]).push(r)});
+  const first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();let g='';['L','M','X','J','V','S','D'].forEach(w=>g+='<span class="dw">'+w+'</span>');
+  for(let i=0;i<first;i++)g+='<span class="d e"></span>';
+  for(let d=1;d<=nd;d++){const k=y+'-'+p2(m+1)+'-'+p2(d),rs=by[k]||[],nv=new Set(rs.map(r=>r.vehiculo)).size,ko=rs.some(r=>r.ko>0);
+   g+='<button class="d'+(nv?(ko?' ko':' ok'):'')+(k===hoy?' hoy':'')+(k===sel?' sel':'')+'" data-nd="'+k+'" aria-label="'+d+' de '+MES[m]+': '+nv+' vehículos revisados">'+d+(nv?'<i>'+nv+'</i>':'')+'</button>'}
+  let day='';if(sel&&sel.slice(0,7)===y+'-'+p2(m+1)){const rs=by[sel]||[],gv={};rs.forEach(r=>{(gv[r.vehiculo]=gv[r.vehiculo]||[]).push(r)});
+   const f=sel.split('-').reverse().join('/'),hechos=vehs.filter(v=>gv[v[0]]),falta=vehs.filter(v=>!gv[v[0]]&&v[2]!==false);
+   day='<h3 class="dh">'+f+' · '+hechos.length+' de '+vehs.filter(v=>v[2]!==false).length+' revisados</h3><div class="day">'+(hechos.length?hechos.map(v=>gv[v[0]].map(r=>'<div class="it"><b>'+esc(v[1])+'</b> · '+esc(r.bombero||'Sin nombre')+' <small>· '+new Date(r.actualizado).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+' · '+r.ok+'/'+r.total+(r.ko?' · ⚠ '+r.ko+' incidencias':(r.ok>=r.total?' ✓':' (a medias)'))+'</small><br><button data-nv>Ver resumen</button><pre hidden>'+esc(r.resumen)+'</pre></div>').join('')).join(''):'<div class="it"><small>Nadie guardó revisiones ese día.</small></div>')+
+   (falta.length&&hechos.length?'<div class="it"><small><b>Sin revisar:</b> '+falta.map(v=>esc(v[1])).join(', ')+'</small></div>':'')+'</div>'}
+  el.innerHTML='<div class="ncal"><h2>¿Quién revisó qué?</h2><p class="lead">Elige un día y verás quién revisó cada vehículo. El número es cuántos vehículos se revisaron.</p><div class="nav"><button data-nm="-1" aria-label="Mes anterior">‹</button><b>'+MES[m]+' '+y+'</b><button data-nm="1" aria-label="Mes siguiente">›</button></div><div class="g">'+g+'</div><div class="lg"><span style="--c:#1f9d55">Revisado</span><span style="--c:#ffc400">Alguna incidencia</span></div>'+(state?'<p class="st'+(state!=='Cargando…'?' err':'')+'">'+state+'</p>':'')+day+'</div>'}
+ el.addEventListener('click',e=>{const nm=e.target.closest('[data-nm]');if(nm){m+=+nm.dataset.nm;if(m<0){m=11;y--}if(m>11){m=0;y++}sel=null;load();return}
+  const d=e.target.closest('[data-nd]');if(d){sel=d.dataset.nd;draw();const h=el.querySelector('.dh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const v=e.target.closest('[data-nv]');if(v){const pre=v.nextElementSibling;pre.hidden=!pre.hidden;v.textContent=pre.hidden?'Ver resumen':'Ocultar resumen'}});
+ load();return{reload:load}}
 function migrar(veh,hist){const f='nube_mig_'+veh;if(lsG(f,false)||!hist||!hist.length)return;const q=lsG(PK,[]);hist.forEach(h=>{if(!q.some(x=>x.id===h.id&&x.vehiculo===veh))q.push({id:h.id,vehiculo:veh,fecha:h.date,bombero:h.by||'',total:h.n||0,ok:h.ok||0,ko:h.ko||0,estado:{},notas:{},resumen:h.txt||''})});lsS(PK,q);lsS(f,true);flush()}
-window.NUBE={migrar,guardar,listar,flush,calendario,pendientes:()=>lsG(PK,[]).length};
+window.NUBE={calendarioDia,migrar,guardar,listar,flush,calendario,pendientes:()=>lsG(PK,[]).length};
 })();
