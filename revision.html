@@ -102,7 +102,7 @@ if(!V){$('vn').textContent='Vehículo no encontrado';throw 0}
 document.title='Revisión '+V.n;$('vn').textContent=V.n;$('vs').textContent=[V.pl,V.d].filter(Boolean).join(' · ')||'Revisión del material';
 if(V.warn)$('warn').innerHTML='<div class="warn"><b>!</b><span>'+esc(V.warn)+'</span></div>';
 const GR=[['cab','Cabina'],['der','Lateral derecho'],['izq','Lateral izquierdo'],['techo','Techo'],['tras','Trasera'],['otro','Otros']];
-const lab=z=>{let m=z.n.match(/^Armario (\d+)/);if(m)return 'A'+m[1];m=z.n.match(/^Estribo (\d+)/);if(m)return 'E'+m[1];if(/^Cabina/.test(z.n))return 'Cab';if(/^Techo/.test(z.n))return 'Techo';if(/^Entrecabina/.test(z.n))return 'EC';if(/^Delantera/.test(z.n))return 'Del';if(/^Trasera$/.test(z.n))return 'Tras';
+const lab=z=>{let m=z.n.match(/^Armario (\d+)( (inf|sup))?/);if(m)return 'A'+m[1]+(m[3]?(m[3]==='inf'?'·i':'·s'):'');m=z.n.match(/^Estribo (\d+)/);if(m)return 'E'+m[1];if(/^Cabina/.test(z.n))return 'Cab';if(/^Techo/.test(z.n))return 'Techo';if(/^Entrecabina/.test(z.n))return 'EC';if(/^Delantera/.test(z.n))return 'Del';if(/^Trasera/.test(z.n))return 'Tras';
  m=z.n.match(/Nº\s*(\d+)/);if(m)return 'S'+m[1];return z.n.replace(/[^A-Za-zÁÉÍÓÚÑ ]/g,'').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'•'};
 const iid=(a,b,c)=>a+'.'+b+'.'+c;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
