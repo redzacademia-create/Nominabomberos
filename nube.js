@@ -73,5 +73,7 @@ function calendarioDia(el,vehs){if(!document.getElementById('ncalcss')){const s=
   const v=e.target.closest('[data-nv]');if(v){const pre=v.nextElementSibling;pre.hidden=!pre.hidden;v.textContent=pre.hidden?'Ver resumen':'Ocultar resumen'}});
  load();return{reload:load}}
 function migrar(veh,hist){const f='nube_mig_'+veh;if(lsG(f,false)||!hist||!hist.length)return;const q=lsG(PK,[]);hist.forEach(h=>{if(!q.some(x=>x.id===h.id&&x.vehiculo===veh))q.push({id:h.id,vehiculo:veh,fecha:h.date,bombero:h.by||'',total:h.n||0,ok:h.ok||0,ko:h.ko||0,estado:{},notas:{},resumen:h.txt||''})});lsS(PK,q);lsS(f,true);flush()}
-window.NUBE={calendarioDia,migrar,guardar,listar,flush,calendario,pendientes:()=>lsG(PK,[]).length};
+const rtGuardar=(fecha,datos,autor)=>rpc('rt_guardar',{fecha,datos,autor:autor||''});
+const rtListar=(desde,hasta)=>rpc('rt_listar',{desde:desde||null,hasta:hasta||null});
+window.NUBE={rtGuardar,rtListar,calendarioDia,migrar,guardar,listar,flush,calendario,pendientes:()=>lsG(PK,[]).length};
 })();
