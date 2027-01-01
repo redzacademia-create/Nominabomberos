@@ -332,6 +332,7 @@ details.dot li{break-inside:avoid;margin:2px 0}
   <div id="revList" class="rvl"></div>
   <div id="revEnd" class="card" hidden><h2>Terminar</h2><p class="lead">Guarda la revisión con tu nombre y la fecha, y comparte el resumen con el grupo o el jefe de turno.</p><div class="rvbtns"><button class="btn" id="revSave">Guardar revisión</button><button class="btn alt" id="revCopy">Compartir resumen</button><button class="btn alt" id="revReset">Empezar de nuevo</button></div><textarea id="revOut" hidden rows="8" style="width:100%;margin-top:10px"></textarea></div>
   <div class="card" id="revHist" hidden><h2>Revisiones guardadas</h2><p class="lead">Quién la hizo, qué día y cómo quedó. Toca una para ver el resumen.</p><div id="revHL" class="rvhl"></div></div>
+  <div id="ncal"></div>
   <p class="note">Las revisiones se guardan solo en este teléfono. Al empezar un día nuevo, la del día anterior se archiva sola en «Revisiones guardadas». Listado: hoja de material del SEIS Cartagena.</p>
  </section>
 
@@ -350,6 +351,7 @@ details.dot li{break-inside:avoid;margin:2px 0}
 
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
+<script src="nube.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -464,7 +466,9 @@ let REV;function revLoad(){REV=lsG(REV_KEY,null);if(!REV||!REV.st){REV=newRev();
  if(REV.date!==today()&&!REV.dateSet){if(hasMarks(REV))histPut(REV,true);REV=newRev();revSave()}}
 function revSave(){lsS(REV_KEY,REV)}
 function revStats(r){let n=0,ok=0,ko=0;INV_ORDER.forEach(k=>INV[k].s.forEach((x,i)=>x[1].forEach((y,j)=>{n++;const v=r.st[iid(k,i,j)];if(v==='ok')ok++;else if(v==='ko')ko++})));return{n,ok,ko}}
-function histPut(r,auto){const st=revStats(r);const e={id:r.id,date:r.date,by:r.by||'',n:st.n,ok:st.ok,ko:st.ko,txt:revText(r),ts:Date.now(),auto:!!auto};HIST=HIST.filter(x=>x.id!==r.id);HIST.unshift(e);HIST.sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);HIST=HIST.slice(0,90);lsS(HIST_KEY,HIST)}
+function histPut(r,auto){const st=revStats(r);const e={id:r.id,date:r.date,by:r.by||'',n:st.n,ok:st.ok,ko:st.ko,txt:revText(r),ts:Date.now(),auto:!!auto};HIST=HIST.filter(x=>x.id!==r.id);HIST.unshift(e);HIST.sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);HIST=HIST.slice(0,90);lsS(HIST_KEY,HIST);return nubeUp(r,st)}
+let CAL=null;
+function nubeUp(r,st){if(!window.NUBE)return Promise.resolve(false);return NUBE.guardar({id:r.id,vehiculo:'bup1',fecha:r.date,bombero:r.by||'',total:st.n,ok:st.ok,ko:st.ko,estado:r.st,notas:r.nt,resumen:revText(r)}).then(ok=>{if(CAL)CAL.reload();return ok}).catch(()=>false)}
 revLoad();
 
 function revCount(k,r){r=r||REV;let n=0,ok=0,ko=0;INV[k].s.forEach((x,i)=>x[1].forEach((y,j)=>{n++;const v=r.st[iid(k,i,j)];if(v==='ok')ok++;else if(v==='ko')ko++}));return{n,ok,ko}}
@@ -507,7 +511,7 @@ $('shBody').addEventListener('input',e=>{const n=e.target.closest('[data-rn]');i
 $('revList').addEventListener('input',e=>{const n=e.target.closest('[data-rn]');if(n){REV.nt[n.dataset.rn]=n.value;revSave()}});
 $('revCopy').addEventListener('click',async()=>{const t=revText();try{if(navigator.share){await navigator.share({title:'Revisión BUP-1',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resumen copiado: pégalo en el grupo')}catch(e){$('revOut').hidden=false;$('revOut').value=t;$('revOut').select()}});
 $('revReset').addEventListener('click',()=>{if(hasMarks(REV)&&!HIST.some(h=>h.id===REV.id)&&!confirm('Esta revisión no está guardada. ¿Empezar una nueva y perderla?'))return;REV=newRev();revSave();revOpen=null;revRender();window.scrollTo(0,0)});
-$('revSave').addEventListener('click',()=>{if(!REV.by.trim()){toast('Escribe arriba quién hace la revisión');$('revBy').focus();return}histPut(REV);revRender();toast('Revisión guardada: '+REV.by+' · '+fmtD(REV.date))});
+$('revSave').addEventListener('click',()=>{if(!REV.by.trim()){toast('Escribe arriba quién hace la revisión');$('revBy').focus();return}histPut(REV).then(ok=>toast(ok?'Guardada y compartida con el parque ✓':'Guardada en el móvil. Se compartirá al tener conexión'));revRender();toast('Guardando…')});
 $('revBy').addEventListener('input',e=>{REV.by=e.target.value;lsS(BY_KEY,REV.by.trim());revSave();const sp=document.querySelector('.rvst span:last-child');if(sp)sp.textContent=(REV.by?REV.by+' · ':'')+fmtD(REV.date)});
 $('revDate').addEventListener('change',e=>{if(!e.target.value)return;REV.date=e.target.value;REV.dateSet=REV.date!==today();revSave();revRender()});
 function histRender(){const box=$('revHist');box.hidden=!HIST.length;$('revHL').innerHTML=HIST.map(h=>'<button class="rvhi" data-hi="'+h.id+'"><span class="d">'+fmtD(h.date)+'</span><span class="w">'+esc(h.by||'(sin indicar)')+(h.auto?' <i>· archivada sola</i>':'')+'</span><span class="r">'+h.ok+'/'+h.n+(h.ko?' <b>⚠ '+h.ko+'</b>':h.ok===h.n?' ✓':'')+'</span></button>').join('')}
@@ -1205,7 +1209,7 @@ const DOT=['Extintores: polvo ABC 9 kg, CO₂ 5 kg e hídrico 9 l','4 mangotes d
 $('dotList').innerHTML=DOT.map(x=>'<li>'+esc(x)+'</li>').join('');
 
 /* arranque */
-ui();revRender();
+ui();revRender();if(REVM&&window.NUBE)CAL=NUBE.calendario($('ncal'),'bup1','el BUP-1');
 if(!REVM){const h=location.hash.slice(1);if(['vpan','vman','vfic'].includes(h))showTab(h)}
 </script>
 </body>

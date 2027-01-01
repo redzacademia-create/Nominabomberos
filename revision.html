@@ -85,12 +85,14 @@ pre.txt{white-space:pre-wrap;font:14px/1.45 Barlow,sans-serif;background:var(--c
  <div id="sum"></div>
  <div class="card" id="end" hidden><h2>Terminar</h2><p class="lead">Guarda la revisión con tu nombre y la fecha, y comparte el resumen con el grupo o el jefe de turno.</p><div class="btns"><button class="btn" id="save">Guardar revisión</button><button class="btn alt" id="share">Compartir resumen</button><button class="btn alt" id="reset">Empezar de nuevo</button></div></div>
  <div class="card" id="hist" hidden><h2>Revisiones guardadas</h2><p class="lead">Quién la hizo, qué día y cómo quedó.</p><div class="hl" id="hl"></div></div>
+ <div id="ncal"></div>
  <p class="note">Toca una zona, marca cada elemento que esté y funcione (verde) o ⚠ si falta o no va. Se guarda solo en este teléfono. Listado: hojas de material del parque.</p>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><button class="shx" id="shx" aria-label="Cerrar">×</button><div id="shB"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="vehiculos.js"></script>
+<script src="nube.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -117,7 +119,9 @@ function tot(r){let n=0,ok=0,ko=0;V.z.forEach((z,zi)=>{const c=cnt(zi,r);n+=c.n;
 function txt(r){r=r||REV;const t=tot(r);let s=V.n+(V.pl?' ('+V.pl+')':'')+' · Revisión '+fmtD(r.date)+'\nRevisada por: '+(r.by||'(sin indicar)')+'\nCorrecto: '+t.ok+' de '+t.n+'\n';const inc=[],pend=[];
  V.z.forEach((z,zi)=>{const c=cnt(zi,r);z.s.forEach((se,si)=>se[1].forEach((it,ii)=>{const id=iid(zi,si,ii);if(r.st[id]==='ko')inc.push('• '+z.n+': '+it[0]+' '+it[1]+(r.nt[id]?' → '+r.nt[id]:''))}));if(c.ok+c.ko<c.n)pend.push(z.n+' ('+(c.n-c.ok-c.ko)+')')});
  s+=inc.length?'\nIncidencias:\n'+inc.join('\n')+'\n':'\nSin incidencias.\n';if(pend.length)s+='\nSin revisar: '+pend.join(', ')+'\n';return s}
-function histPut(r,auto){const t=tot(r);const e={id:r.id,date:r.date,by:r.by||'',n:t.n,ok:t.ok,ko:t.ko,txt:txt(r),ts:Date.now(),auto:!!auto};HIST=HIST.filter(x=>x.id!==r.id);HIST.unshift(e);HIST.sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);HIST=HIST.slice(0,90);lsS(HK,HIST)}
+function histPut(r,auto){const t=tot(r);const e={id:r.id,date:r.date,by:r.by||'',n:t.n,ok:t.ok,ko:t.ko,txt:txt(r),ts:Date.now(),auto:!!auto};HIST=HIST.filter(x=>x.id!==r.id);HIST.unshift(e);HIST.sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);HIST=HIST.slice(0,90);lsS(HK,HIST);return nubeUp(r,t)}
+let CAL=null;
+function nubeUp(r,t){if(!window.NUBE)return Promise.resolve(false);return NUBE.guardar({id:r.id,vehiculo:V.id,fecha:r.date,bombero:r.by||'',total:t.n,ok:t.ok,ko:t.ko,estado:r.st,notas:r.nt,resumen:txt(r)}).then(ok=>{if(CAL)CAL.reload();return ok}).catch(()=>false)}
 function load(){REV=lsG(RK,null);if(!REV||!REV.st){REV=newRev();return}if(REV.date!==today()&&!REV.dateSet){if(hasMarks(REV))histPut(REV,true);REV=newRev();save()}}
 function save(){lsS(RK,REV)}
 load();
@@ -151,7 +155,7 @@ $('shB').addEventListener('click',async e=>{const i=e.target.closest('[data-i]')
 $('shB').addEventListener('input',e=>{const n=e.target.closest('[data-n]');if(n){REV.nt[n.dataset.n]=n.value;save()}});
 async function shareT(t){try{if(navigator.share){await navigator.share({title:'Revisión '+V.n,text:t});return}}catch(er){if(er&&er.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resumen copiado: pégalo en el grupo')}catch(er){showSheet('<h2 id="shT">Resumen</h2><pre class="txt">'+esc(t)+'</pre>')}}
 $('share').onclick=()=>shareT(txt());
-$('save').onclick=()=>{if(!(REV.by||'').trim()){toast('Escribe arriba quién hace la revisión');$('by').focus();return}histPut(REV);render();toast('Revisión guardada: '+REV.by+' · '+fmtD(REV.date))};
+$('save').onclick=()=>{if(!(REV.by||'').trim()){toast('Escribe arriba quién hace la revisión');$('by').focus();return}histPut(REV).then(ok=>toast(ok?'Guardada y compartida con el parque ✓':'Guardada en el móvil. Se compartirá al tener conexión'));render();toast('Guardando…')};
 $('reset').onclick=()=>{if(hasMarks(REV)&&!HIST.some(h=>h.id===REV.id)&&!confirm('Esta revisión no está guardada. ¿Empezar una nueva y perderla?'))return;REV=newRev();save();render();scrollTo(0,0)};
 $('by').oninput=e=>{REV.by=e.target.value;lsS(BY,REV.by.trim());save()};
 $('by').onchange=render;
@@ -159,6 +163,7 @@ $('dt').onchange=e=>{if(!e.target.value)return;REV.date=e.target.value;REV.dateS
 $('hl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=HIST.find(q=>q.id===b.dataset.h);if(!h)return;open=null;
  showSheet('<h2 id="shT">Revisión del '+fmtD(h.date)+'</h2><p class="lead">'+esc(h.by||'Sin indicar quién')+' · '+h.ok+' de '+h.n+' correctos'+(h.ko?' · '+h.ko+' incidencias':'')+'</p><pre class="txt">'+esc(h.txt)+'</pre><div class="btns"><button class="btn" data-hs="'+h.id+'">Compartir</button><button class="btn alt" data-hd="'+h.id+'">Borrar</button></div>')};
 render();
+if(window.NUBE)CAL=NUBE.calendario($('ncal'),V.id,V.n);
 </script>
 </body>
 </html>
